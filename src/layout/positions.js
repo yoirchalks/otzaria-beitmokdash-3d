@@ -58,6 +58,16 @@ function calculatePositions() {
       z: centerZ + D.azarah.depth / 2 - 60.5 - D.mizbeach.depth / 2,
     },
 
+    // Middot 3:6: between the Ulam and the Mizbeach, drawn toward the
+    // south. Rashi, Zevachim 59a: not opposite the Mizbeach at all.
+    // Reconstruction: midway along the 22 amot, its 2-amah radius plus one
+    // amah of clearance south of the Mizbeach's south edge.
+    kiyor: {
+      x: westEdge + 11 + D.heichal.width + 11,
+      y: Y.ezratKohanim,
+      z: centerZ + D.azarah.depth / 2 - 60.5 - D.mizbeach.depth - 3,
+    },
+
     nikanor: {
       x: sharedWallEast,
       y: Y.ezratYisrael,

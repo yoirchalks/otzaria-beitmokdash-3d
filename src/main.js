@@ -9,6 +9,7 @@ import { createAzarah } from "./buildings/azarah/index.js";
 import { createNikanor } from "./buildings/nikanor/index.js";
 import { createHeichal } from "./buildings/heichal/index.js";
 import { createMizbeach } from "./buildings/mizbeach/index.js";
+import { createKiyor } from "./buildings/kiyor/index.js";
 import { mergeStaticMeshes } from "./scene/mergeStaticMeshes.js";
 
 import { POSITIONS, placeStructure } from "./layout/index.js";
@@ -47,6 +48,8 @@ placeStructure(
   materials,
   POSITIONS.mizbeach,
 );
+
+placeStructure(scene, "kiyor", createKiyor, materials, POSITIONS.kiyor);
 
 // The soreg and hel are built in world X/Z coordinates (from
 // precinctBounds) and rise from the Temple Mount surface.

@@ -2,30 +2,47 @@ import { createBlock } from "../../buildingBlocks.js";
 import { AZARAH as A } from "./dimensions.js";
 
 // A wall running east-west at `z`, from `fromX` to `toX`, with gate
-// openings centred on each of `gateXs`.
-function createGatedWall(scene, material, z, fromX, toX, gateXs) {
+// openings. Each gate is `{ x, sill }`: its centre, and the floor level
+// its threshold is raised to.
+function createGatedWall(scene, material, z, fromX, toX, gates) {
   const t = A.wallThickness;
   const h = A.wallHeight;
   const halfGate = A.gateWidth / 2;
-  const lintel = h - A.gateHeight;
 
-  const sorted = [...gateXs].sort((a, b) => a - b);
+  const sorted = [...gates].sort((a, b) => a.x - b.x);
 
   let start = fromX;
 
-  for (const gateX of sorted) {
+  for (const { x: gateX, sill } of sorted) {
     const end = gateX - halfGate;
 
-    createBlock(scene, end - start, h, t, (start + end) / 2, h / 2, z, material);
+    createBlock(
+      scene,
+      end - start,
+      h,
+      t,
+      (start + end) / 2,
+      h / 2,
+      z,
+      material,
+    );
+
+    // Threshold, level with the court floor inside.
+    if (sill > 0) {
+      createBlock(scene, A.gateWidth, sill, t, gateX, sill / 2, z, material);
+    }
 
     // Wall above the opening.
+    const top = sill + A.gateHeight;
+    const lintel = h - top;
+
     createBlock(
       scene,
       A.gateWidth,
       lintel,
       t,
       gateX,
-      A.gateHeight + lintel / 2,
+      top + lintel / 2,
       z,
       material,
     );
@@ -45,7 +62,11 @@ export function createAzarahWalls(scene, materials) {
   const fromX = A.west - t;
   const toX = A.east;
 
-  const gateX = (gates) => gates.map((gate) => A.east - gate.fromEast);
+  const gateX = (gates) =>
+    gates.map((gate) => ({
+      x: A.east - gate.fromEast,
+      sill: A.floorLevelAt(gate.fromEast),
+    }));
 
   createGatedWall(
     scene,
@@ -66,14 +87,5 @@ export function createAzarahWalls(scene, materials) {
   );
 
   // West wall, behind the Heichal; no gates.
-  createBlock(
-    scene,
-    t,
-    h,
-    A.depth,
-    A.west - t / 2,
-    h / 2,
-    0,
-    materials.stone,
-  );
+  createBlock(scene, t, h, A.depth, A.west - t / 2, h / 2, 0, materials.stone);
 }

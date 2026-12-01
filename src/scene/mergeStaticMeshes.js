@@ -36,8 +36,16 @@ export function mergeStaticMeshes(scene) {
   const batches = new Map();
   const center = new THREE.Vector3();
 
-  scene.traverseVisible((object) => {
+  // Like traverseVisible, but skipBatching on any object excludes its whole subtree.
+  const visit = (object) => {
+    if (!object.visible || object.userData.skipBatching) return;
+    collect(object);
+    for (const child of object.children) visit(child);
+  };
+
+  const collect = (object) => {
     if (
+      object.isInstancedMesh ||
       !object.isMesh ||
       !object.material ||
       Array.isArray(object.material) ||
@@ -59,7 +67,9 @@ export function mergeStaticMeshes(scene) {
     } else {
       batches.set(key, [object]);
     }
-  });
+  };
+
+  visit(scene);
 
   const geometriesToDispose = new Set();
 
@@ -78,7 +88,9 @@ export function mergeStaticMeshes(scene) {
     geometries.forEach((geometry) => geometry.dispose());
 
     if (!mergedGeometry) {
-      throw new Error("Unable to merge static meshes with incompatible geometry.");
+      throw new Error(
+        "Unable to merge static meshes with incompatible geometry.",
+      );
     }
 
     mergedGeometry.computeBoundingBox();

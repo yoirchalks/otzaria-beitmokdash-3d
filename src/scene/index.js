@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createCamera } from "./camera.js";
 import { createRenderer } from "./renderer.js";
 import { createControls } from "./controls.js";
+import { createKeyboardControls } from "./keyboard.js";
 import { createEnvironment } from "./environment.js";
 import { createLighting } from "./lighting.js";
 import { createTerrain } from "./terrain.js";
@@ -23,10 +24,11 @@ export function createScene(viewport, materials) {
   createEnvironment(scene, renderer);
 
   const controls = createControls(camera, renderer);
+  const keyboard = createKeyboardControls(camera, controls);
   createLighting(scene);
   createTerrain(scene, materials.terrain);
 
   const observer = createResizeHandler(viewport, camera, renderer);
 
-  return { scene, camera, renderer, controls, observer };
+  return { scene, camera, renderer, controls, keyboard, observer };
 }

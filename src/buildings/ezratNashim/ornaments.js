@@ -3,7 +3,11 @@ import { createCornice, createColumn } from "../../architecture/index.js";
 import { TEMPLE_DIMENSIONS } from "../../constants.js";
 
 export function createOrnaments(scene, materials) {
-  const { courtyardSize, wallHeight, wallThickness } = TEMPLE_DIMENSIONS;
+  const { courtyardSize, wallHeight, wallThickness, gateWidth } =
+    TEMPLE_DIMENSIONS;
+
+  // Depth of the eastern gateway's pillars (see gateway.js).
+  const gatewayPillarDepth = 2;
 
   const half = courtyardSize / 2;
   const outer = half + wallThickness / 2;
@@ -22,15 +26,21 @@ export function createOrnaments(scene, materials) {
     });
   }
 
-  // East wall cornice
-  createCornice(scene, material, {
-    x: outer,
-    y: wallHeight,
-    z: 0,
-    length: courtyardSize,
-    thickness: wallThickness,
-    axis: "z",
-  });
+  // East wall cornices, stopping at the gateway pillars so they do not
+  // cross the gate opening.
+  const pillarEdge = gateWidth / 2 + gatewayPillarDepth;
+  const segment = half - pillarEdge;
+
+  for (const direction of [-1, 1]) {
+    createCornice(scene, material, {
+      x: outer,
+      y: wallHeight,
+      z: direction * (pillarEdge + segment / 2),
+      length: segment,
+      thickness: wallThickness,
+      axis: "z",
+    });
+  }
 
   // Decorative columns flanking the Nikanor steps
   for (const direction of [-1, 1]) {

@@ -27,16 +27,21 @@ export function createEzratWalls(scene, materials) {
     -half - 1,
     materials.stone,
   );
-  createBlock(
-    scene,
-    wallThickness,
-    wallHeight,
-    courtyardSize,
-    half + 1,
-    wallHeight / 2,
-    0,
-    materials.stone,
-  );
+
+  // East wall: split around the gate at the top of the hel stairs.
+  for (const side of [1, -1]) {
+    createBlock(
+      scene,
+      wallThickness,
+      wallHeight,
+      segment,
+      half + 1,
+      wallHeight / 2,
+      side * (gateWidth / 2 + segment / 2),
+      materials.stone,
+    );
+  }
+
   createBlock(
     scene,
     wallThickness,

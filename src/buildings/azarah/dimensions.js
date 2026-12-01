@@ -73,9 +73,9 @@ export const AZARAH = {
 // Local X coordinates (from the Azarah centre).
 AZARAH.west = -width / 2;
 
-// The eastern edge of the Azarah floor stops at the inner face of the
-// Ezrat Nashim's western wall, which is shared with the Azarah.
-AZARAH.east = width / 2 - wallThickness;
+// Middot 5:1: the 187 amot are interior; the wall shared with the Ezrat
+// Nashim (Nikanor) stands east of them.
+AZARAH.east = width / 2;
 
 // Western edge of the Ezrat Yisrael, where the steps up to the Ezrat
 // Kohanim begin.

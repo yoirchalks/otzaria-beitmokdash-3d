@@ -1,5 +1,6 @@
 import { LAYOUT_DIMENSIONS as D } from "./dimensions.js";
 import { ELEVATIONS as Y } from "./elevations.js";
+import { TEMPLE_DIMENSIONS as T } from "../constants.js";
 
 function calculatePositions() {
   const mountHalfWidth = D.templeMount.width / 2;
@@ -17,8 +18,10 @@ function calculatePositions() {
   // Azarah centre
   const azarahX = westEdge + D.azarah.width / 2;
 
-  // Ezrat Nashim is immediately east of the Azarah
-  const ezratNashimX = westEdge + D.azarah.width + D.ezratNashim.width / 2;
+  // The shared (Nikanor) wall stands outside the Azarah's 187 amot; the
+  // Ezrat Nashim begins at its eastern face.
+  const sharedWallEast = westEdge + D.azarah.width + T.wallThickness;
+  const ezratNashimX = sharedWallEast + D.ezratNashim.width / 2;
 
   return {
     templeMount: {
@@ -56,7 +59,7 @@ function calculatePositions() {
     },
 
     nikanor: {
-      x: westEdge + D.azarah.width,
+      x: sharedWallEast,
       y: Y.ezratYisrael,
       z: centerZ,
     },

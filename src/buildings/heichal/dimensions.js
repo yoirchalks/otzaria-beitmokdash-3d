@@ -1,0 +1,67 @@
+import { ELEVATIONS } from "../../layout/elevations.js";
+import { LAYOUT_DIMENSIONS } from "../../layout/dimensions.js";
+
+// Local frame: origin at the centre of the building's 100 x 100
+// footprint, on the Ulam/Heichal floor. +X is east, towards the Mizbeach.
+export const HEICHAL = {
+  // Middot 4:6-7: 100 long, 100 wide (at the Ulam) and 100 high.
+  length: LAYOUT_DIMENSIONS.heichal.width,
+  ulamWidth: LAYOUT_DIMENSIONS.heichal.depth,
+  height: 100,
+
+  // Middot 4:7: behind the Ulam the building is 70 wide; the Ulam
+  // projects 15 amot to the north and south ("narrow behind and wide in
+  // front, like a lion").
+  bodyWidth: 70,
+
+  // Middot 4:7, east to west: the Ulam wall 5, the Ulam 11.
+  ulamWallThickness: 5,
+  ulamDepth: 11,
+
+  // Middot 3:7: the Ulam opening is 40 high and 20 wide.
+  ulamOpeningWidth: 20,
+  ulamOpeningHeight: 40,
+
+  // Middot 4:7: the Heichal walls are 6 thick.
+  heichalWallThickness: 6,
+
+  // Reconstruction: the back wall of the Ulam's wings, where they project
+  // beyond the body, is not specified; it matches the Ulam wall (5).
+  ulamBackWallThickness: 5,
+
+  // Reconstruction: thickness of the Ulam's roof; no source found.
+  ulamRoofThickness: 4,
+
+  // Middot 2:3: every gateway had doors except the Ulam's.
+  // Middot 4:1: the Heichal opening is 20 high and 10 wide, with four
+  // gold-covered leaves, two outer and two inner. The outer ones open into
+  // the doorway to cover the thickness of the wall; the inner ones open
+  // into the house. Tamid 3:7: opened before the morning service, so they
+  // are shown open.
+  heichalDoorWidth: 10,
+  heichalDoorHeight: 20,
+
+  // Middot 3:6 / Rambam, Beit HaBechirah 6:4: the Ulam floor is 6 amot
+  // above the Azarah, reached by 12 steps of half an amah rise and half an
+  // amah tread (Rambam). Bartenura on Middot 3:6 instead reads treads of
+  // 1,1,1,3 / 1,1,3 / 1,1,1,1,4 (the "revadim" as landings); the Rambam
+  // reads the revadim as projections on the Ulam walls.
+  baseHeight: ELEVATIONS.heichal - ELEVATIONS.ezratKohanim,
+  stepCount: 12,
+  stepRise: 0.5,
+  stepTread: 0.5,
+
+  // Tiferet Yisrael: the steps span the full width of the building.
+  stepsWidth: LAYOUT_DIMENSIONS.heichal.depth,
+};
+
+const H = HEICHAL;
+
+H.east = H.length / 2;
+H.west = -H.length / 2;
+
+// The Ulam occupies the eastern 16 amot; the body is west of it.
+H.ulamWest = H.east - H.ulamWallThickness - H.ulamDepth;
+
+// Height of the walls above the floor (the base makes up the rest).
+H.wallHeight = H.height - H.baseHeight;

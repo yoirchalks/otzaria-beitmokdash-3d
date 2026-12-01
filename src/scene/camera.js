@@ -8,6 +8,6 @@ export function createCamera(viewport) {
     2000,
   );
 
-  camera.position.set(180, 150, 180);
+  camera.position.set(420, 260, 420);
   return camera;
 }

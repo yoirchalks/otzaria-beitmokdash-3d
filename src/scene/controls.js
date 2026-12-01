@@ -4,9 +4,9 @@ export function createControls(camera, renderer) {
   const controls = new OrbitControls(camera, renderer.domElement);
 
   controls.enableDamping = true;
-  controls.target.set(0, 5, 0);
+  controls.target.set(0, 20, 0);
   controls.minDistance = 5;
-  controls.maxDistance = 500;
+  controls.maxDistance = 1200;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
 
   return controls;

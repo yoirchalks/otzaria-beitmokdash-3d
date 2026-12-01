@@ -1,6 +1,18 @@
 export const TEMPLE_DIMENSIONS = {
+  // Temple Mount
   templeMountSize: 500,
+  templeMountWallHeight: 18,
+  templeMountWallThickness: 6,
+  templeMountFloorThickness: 2,
 
+  porticoDepth: 32,
+  porticoRoofHeight: 16,
+  porticoRoofThickness: 2,
+  porticoColumnRadius: 1.2,
+  porticoColumnHeight: 14,
+  porticoColumnSpacing: 18,
+
+  // Existing Ezrat Nashim
   courtyardSize: 135,
   wallHeight: 10,
   wallThickness: 2,

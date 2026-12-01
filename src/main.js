@@ -6,6 +6,7 @@ import { createTempleMount } from "./buildings/templeMount.js";
 import { createSoreg } from "./buildings/soreg/index.js";
 import { createHel } from "./buildings/hel/index.js";
 import { createAzarah } from "./buildings/azarah/index.js";
+import { createNikanor } from "./buildings/nikanor/index.js";
 import { mergeStaticMeshes } from "./scene/mergeStaticMeshes.js";
 
 import { POSITIONS, placeStructure } from "./layout/index.js";
@@ -33,6 +34,8 @@ placeStructure(
 );
 
 placeStructure(scene, "azarah", createAzarah, materials, POSITIONS.azarah);
+
+placeStructure(scene, "nikanor", createNikanor, materials, POSITIONS.nikanor);
 
 // The soreg and hel are built in world X/Z coordinates (from
 // precinctBounds) and rise from the Temple Mount surface.

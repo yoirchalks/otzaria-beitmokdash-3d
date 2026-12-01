@@ -42,24 +42,5 @@ export function createEzratWalls(scene, materials) {
     );
   }
 
-  createBlock(
-    scene,
-    wallThickness,
-    wallHeight,
-    segment,
-    -half - 1,
-    wallHeight / 2,
-    gateWidth / 2 + segment / 2,
-    materials.stone,
-  );
-  createBlock(
-    scene,
-    wallThickness,
-    wallHeight,
-    segment,
-    -half - 1,
-    wallHeight / 2,
-    -gateWidth / 2 - segment / 2,
-    materials.stone,
-  );
+  // The west wall is shared with the Azarah and built with Nikanor.
 }

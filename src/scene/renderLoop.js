@@ -6,6 +6,8 @@ export function startRenderLoop({
   renderer,
   controls,
   keyboard,
+  dayNight,
+  timeControls,
 }) {
   const clock = new THREE.Clock();
 
@@ -17,6 +19,8 @@ export function startRenderLoop({
 
     keyboard?.update(delta);
     controls.update();
+    dayNight?.update(delta);
+    timeControls?.update();
     renderer.render(scene, camera);
   }
 

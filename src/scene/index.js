@@ -5,6 +5,8 @@ import { createControls } from "./controls.js";
 import { createKeyboardControls } from "./keyboard.js";
 import { createEnvironment } from "./environment.js";
 import { createLighting } from "./lighting.js";
+import { createDayNight } from "./dayNight.js";
+import { createTimeControls } from "./timeControls.js";
 import { createTerrain } from "./terrain.js";
 import { createResizeHandler } from "./resize.js";
 import { startRenderLoop } from "./renderLoop.js";
@@ -25,10 +27,22 @@ export function createScene(viewport, materials) {
 
   const controls = createControls(camera, renderer);
   const keyboard = createKeyboardControls(camera, controls);
-  createLighting(scene);
+  const lights = createLighting(scene);
   createTerrain(scene, materials.terrain);
+
+  const dayNight = createDayNight({ scene, lights, camera });
+  const timeControls = createTimeControls(viewport, dayNight);
 
   const observer = createResizeHandler(viewport, camera, renderer);
 
-  return { scene, camera, renderer, controls, keyboard, observer };
+  return {
+    scene,
+    camera,
+    renderer,
+    controls,
+    keyboard,
+    dayNight,
+    timeControls,
+    observer,
+  };
 }

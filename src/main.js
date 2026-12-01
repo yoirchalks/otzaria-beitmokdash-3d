@@ -3,6 +3,8 @@ import { createMaterials } from "./materials.js";
 
 import { createEzratNashim } from "./buildings/ezratNashim.js";
 import { createTempleMount } from "./buildings/templeMount.js";
+import { createSoreg } from "./buildings/soreg/index.js";
+import { createHel } from "./buildings/hel/index.js";
 import { mergeStaticMeshes } from "./scene/mergeStaticMeshes.js";
 
 import { POSITIONS, placeStructure } from "./layout/index.js";
@@ -28,6 +30,12 @@ placeStructure(
   materials,
   POSITIONS.ezratNashim,
 );
+
+// The soreg and hel are built in world X/Z coordinates (from
+// precinctBounds) and rise from the Temple Mount surface.
+placeStructure(scene, "soreg", createSoreg, materials, POSITIONS.templeMount);
+
+placeStructure(scene, "hel", createHel, materials, POSITIONS.templeMount);
 
 // Start rendering
 startRenderLoop(sceneSetup);

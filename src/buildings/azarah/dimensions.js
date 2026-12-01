@@ -61,12 +61,13 @@ export const AZARAH = {
   // raised level may itself have been the boundary.
   showPispasin: true,
 
-  // Tosafot Yom Tov: about a handbreadth. Count, spacing and projection
-  // are reconstruction.
-  pispasinSize: 1 / 6,
-  pispasinProjection: 0.5,
+  // Tosafot Yom Tov: about a handbreadth (1/6 amah). Drawn larger here
+  // so they can be seen; count, spacing and projection are
+  // reconstruction.
+  pispasinSize: 0.75,
+  pispasinProjection: 2,
   pispasinCount: 5,
-  pispasinSpacing: 2,
+  pispasinSpacing: 3,
 };
 
 // Local X coordinates (from the Azarah centre).

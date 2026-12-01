@@ -45,6 +45,16 @@ function calculatePositions() {
       z: centerZ,
     },
 
+    // Middot 5:1: 22 amot from the Ulam to the Mizbeach. Rambam: 60.5 amot
+    // from the north wall of the Azarah to the Mizbeach, leaving 12.5
+    // between the ramp and the south wall. Rambam 6:4: its base is at the
+    // level of the Ezrat Kohanim.
+    mizbeach: {
+      x: westEdge + 11 + D.heichal.width + 22 + D.mizbeach.width / 2,
+      y: Y.ezratKohanim,
+      z: centerZ + D.azarah.depth / 2 - 60.5 - D.mizbeach.depth / 2,
+    },
+
     nikanor: {
       x: westEdge + D.azarah.width,
       y: Y.ezratYisrael,

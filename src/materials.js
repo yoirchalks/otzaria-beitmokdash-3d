@@ -442,6 +442,24 @@ export function createMaterials() {
   concrete.userData.tileWidth = 12;
   concrete.userData.tileHeight = 6;
 
+  // Middot 3:4: the Mizbeach was built of unhewn stones and whitewashed
+  // twice a year.
+  const whitewash = new THREE.MeshStandardMaterial({
+    ...createStoneTextures({
+      seed: 7,
+      columns: 5,
+      rows: 5,
+      drafted: false,
+      baseColor: [238, 234, 225],
+      mortar: "#d9d3c6",
+    }),
+    roughness: 0.95,
+    bumpScale: 0.05,
+  });
+
+  whitewash.userData.tileWidth = 8;
+  whitewash.userData.tileHeight = 8;
+
   const copper = new THREE.MeshStandardMaterial({
     map: createBronzeTexture(),
     color: 0xffffff,
@@ -479,6 +497,7 @@ export function createMaterials() {
     stone,
     paving,
     concrete,
+    whitewash,
     copper,
     gold,
     wood,

@@ -7,7 +7,7 @@ const LATITUDE = THREE.MathUtils.degToRad(31.8);
 
 // One shadow-casting light plays the sun by day and a full moon (opposite
 // the sun) by night, so there is only ever one shadow map.
-const LIGHT_DISTANCE = 250;
+const LIGHT_DISTANCE = 450;
 
 // A full day takes four real minutes while playing.
 const HOURS_PER_SECOND = 24 / 240;

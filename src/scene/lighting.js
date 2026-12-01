@@ -9,14 +9,16 @@ export function createLighting(scene) {
   const sun = new THREE.DirectionalLight(0xffe4bd, 3.2);
   sun.position.set(130, 100, 70);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -120;
-  sun.shadow.camera.right = 120;
-  sun.shadow.camera.top = 120;
-  sun.shadow.camera.bottom = -120;
-  sun.shadow.camera.near = 0.5;
-  sun.shadow.camera.far = 600;
-  sun.shadow.normalBias = 0.035;
+  // The shadow box must cover the whole 500-amah mount (half-diagonal
+  // ~354) from any sun angle, or shadows get clipped as the sun moves.
+  sun.shadow.mapSize.set(4096, 4096);
+  sun.shadow.camera.left = -360;
+  sun.shadow.camera.right = 360;
+  sun.shadow.camera.top = 360;
+  sun.shadow.camera.bottom = -360;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 1000;
+  sun.shadow.normalBias = 0.05;
   sun.shadow.bias = -0.0002;
   scene.add(sun);
 

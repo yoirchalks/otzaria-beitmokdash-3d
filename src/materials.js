@@ -226,6 +226,12 @@ export function createMaterials() {
     baseColor: [215, 201, 178],
   });
 
+  const carvedStone = new THREE.MeshStandardMaterial({
+    color: 0xd8c8a9,
+    roughness: 0.74,
+    metalness: 0,
+  });
+
   const pavingTextures = createStoneTextures({
     seed: 123,
     columns: 4,
@@ -251,8 +257,8 @@ export function createMaterials() {
     bumpScale: 0.045,
   });
 
-  paving.userData.tileWidth = 12;
-  paving.userData.tileHeight = 12;
+  paving.userData.tileWidth = 36;
+  paving.userData.tileHeight = 36;
 
   const copper = new THREE.MeshStandardMaterial({
     map: createBronzeTexture(),
@@ -283,5 +289,6 @@ export function createMaterials() {
     copper,
     gold,
     wood,
+    carvedStone,
   };
 }

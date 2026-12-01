@@ -1,4 +1,6 @@
 export const TEMPLE_DIMENSIONS = {
+  templeMountSize: 500,
+
   courtyardSize: 135,
   wallHeight: 10,
   wallThickness: 2,

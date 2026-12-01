@@ -16,18 +16,9 @@ body {
   background: var(--color-background);
 }
 
-#header {
-  height: 70px;
-  padding: 0.5rem 1rem;
-}
-
-#header h2 {
-  margin: 0;
-}
-
 #viewport {
   width: 100vw;
-  height: calc(100vh - 70px);
+  height: 100vh;
 }
 
 canvas {

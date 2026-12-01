@@ -9,5 +9,5 @@ export function createFoundation(scene, materials) {
 
   const size = courtyardSize + wallThickness * 2;
 
-  createBlock(scene, size, height, size, 0, -height / 2, 0, materials.stone);
+  createBlock(scene, size, height, size, 0, -height / 2, 0, materials.concrete);
 }

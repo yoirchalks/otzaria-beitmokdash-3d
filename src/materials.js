@@ -187,6 +187,141 @@ function createStoneTextures({
 }
 
 // ============================================
+// LIME CONCRETE TEXTURE
+// ============================================
+
+// Herodian-era lime concrete (opus caementicium): a grey-beige mass
+// with visible aggregate, laid in horizontal lifts against timber
+// formwork, which leaves faint lift lines and board seams.
+function createConcreteTextures({
+  seed = 7,
+  lifts = 4,
+  boards = 3,
+  baseColor = [176, 168, 152],
+} = {}) {
+  const size = 1024;
+  const random = randomGenerator(seed);
+
+  const colorCanvas = createCanvas(size);
+  const bumpCanvas = createCanvas(size);
+
+  const ctx = colorCanvas.getContext("2d");
+  const bump = bumpCanvas.getContext("2d");
+
+  const [r, g, b] = baseColor;
+
+  ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+  ctx.fillRect(0, 0, size, size);
+
+  bump.fillStyle = "#808080";
+  bump.fillRect(0, 0, size, size);
+
+  // Broad tonal variation between pours.
+  const liftHeight = size / lifts;
+
+  for (let lift = 0; lift < lifts; lift++) {
+    const shade = (random() - 0.5) * 18;
+
+    ctx.fillStyle = `rgba(${shade > 0 ? 255 : 0}, ${shade > 0 ? 250 : 0}, ${
+      shade > 0 ? 240 : 0
+    }, ${Math.abs(shade) / 255})`;
+    ctx.fillRect(0, lift * liftHeight, size, liftHeight);
+  }
+
+  // Soft blotches.
+  for (let i = 0; i < 260; i++) {
+    const x = random() * size;
+    const y = random() * size;
+    const radius = 20 + random() * 90;
+    const dark = random() < 0.5;
+
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(
+      0,
+      dark ? "rgba(90, 82, 70, 0.08)" : "rgba(235, 228, 214, 0.08)",
+    );
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  // Exposed aggregate and air pockets.
+  for (let i = 0; i < 9000; i++) {
+    const x = random() * size;
+    const y = random() * size;
+    const radius = 0.6 + random() ** 3 * 4;
+    const kind = random();
+
+    if (kind < 0.55) {
+      const tone = 120 + random() * 110;
+      ctx.fillStyle = `rgba(${tone}, ${tone * 0.95}, ${tone * 0.88}, 0.55)`;
+      bump.fillStyle = "rgba(180, 180, 180, 0.6)";
+    } else if (kind < 0.9) {
+      ctx.fillStyle = "rgba(240, 234, 222, 0.45)";
+      bump.fillStyle = "rgba(160, 160, 160, 0.5)";
+    } else {
+      ctx.fillStyle = "rgba(70, 64, 56, 0.6)";
+      bump.fillStyle = "rgba(30, 30, 30, 0.8)";
+    }
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    bump.beginPath();
+    bump.arc(x, y, radius, 0, Math.PI * 2);
+    bump.fill();
+  }
+
+  // Lift lines between pours.
+  for (let lift = 0; lift <= lifts; lift++) {
+    const y = lift * liftHeight;
+
+    ctx.fillStyle = "rgba(95, 87, 74, 0.45)";
+    ctx.fillRect(0, y - 2, size, 4);
+
+    bump.fillStyle = "#3a3a3a";
+    bump.fillRect(0, y - 2, size, 4);
+  }
+
+  // Formwork board seams, staggered per lift.
+  const boardWidth = size / boards;
+
+  for (let lift = 0; lift < lifts; lift++) {
+    const offset = (lift % 2) * (boardWidth / 2);
+
+    for (let board = 0; board <= boards; board++) {
+      const x = (board * boardWidth + offset) % size;
+
+      ctx.fillStyle = "rgba(110, 101, 88, 0.25)";
+      ctx.fillRect(x - 1, lift * liftHeight, 2, liftHeight);
+
+      bump.fillStyle = "#6a6a6a";
+      bump.fillRect(x - 1, lift * liftHeight, 2, liftHeight);
+    }
+  }
+
+  // Fine grain.
+  const pixels = ctx.getImageData(0, 0, size, size);
+
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const noise = (random() - 0.5) * 14;
+
+    pixels.data[i] += noise;
+    pixels.data[i + 1] += noise;
+    pixels.data[i + 2] += noise;
+  }
+
+  ctx.putImageData(pixels, 0, 0);
+
+  return {
+    map: canvasTexture(colorCanvas),
+    bumpMap: canvasTexture(bumpCanvas, false),
+  };
+}
+
+// ============================================
 // BRONZE TEXTURE
 // ============================================
 
@@ -291,6 +426,22 @@ export function createMaterials() {
   paving.userData.tileWidth = 36;
   paving.userData.tileHeight = 36;
 
+  const concrete = new THREE.MeshStandardMaterial({
+    ...createConcreteTextures(),
+    roughness: 0.95,
+    bumpScale: 0.08,
+
+    // Foundations share their top face with the floors laid on them;
+    // push the concrete back in depth so the floor always wins.
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 4,
+  });
+
+  // Four 1.5-amah lifts per tile.
+  concrete.userData.tileWidth = 12;
+  concrete.userData.tileHeight = 6;
+
   const copper = new THREE.MeshStandardMaterial({
     map: createBronzeTexture(),
     color: 0xffffff,
@@ -327,6 +478,7 @@ export function createMaterials() {
   return {
     stone,
     paving,
+    concrete,
     copper,
     gold,
     wood,

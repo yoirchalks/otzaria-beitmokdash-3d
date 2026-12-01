@@ -10,7 +10,7 @@ import { startRenderLoop } from "./renderLoop.js";
 
 export { startRenderLoop };
 
-export function createScene(viewport) {
+export function createScene(viewport, materials) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xc4daeb);
   scene.fog = new THREE.Fog(0xc4daeb, 450, 1300);
@@ -24,7 +24,7 @@ export function createScene(viewport) {
 
   const controls = createControls(camera, renderer);
   createLighting(scene);
-  createTerrain(scene);
+  createTerrain(scene, materials.terrain);
 
   const observer = createResizeHandler(viewport, camera, renderer);
 

@@ -213,6 +213,37 @@ function createBronzeTexture() {
   return canvasTexture(canvas);
 }
 
+function createRoofTexture() {
+  const size = 512;
+  const canvas = createCanvas(size);
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#754332";
+  ctx.fillRect(0, 0, size, size);
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const x = col * 64;
+      const y = row * 64;
+      const gradient = ctx.createLinearGradient(x, y, x + 64, y);
+
+      gradient.addColorStop(0, "#784432");
+      gradient.addColorStop(0.25, "#b87755");
+      gradient.addColorStop(0.5, "#c58a68");
+      gradient.addColorStop(0.8, "#a66448");
+      gradient.addColorStop(1, "#754332");
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(x + 1, y + 1, 62, 61);
+    }
+  }
+
+  const texture = canvasTexture(canvas);
+  texture.repeat.set(100, 5);
+
+  return texture;
+}
+
 // ============================================
 // MATERIAL DEFINITIONS
 // ============================================
@@ -283,6 +314,16 @@ export function createMaterials() {
     roughness: 0.9,
   });
 
+  const roof = new THREE.MeshStandardMaterial({
+    map: createRoofTexture(),
+    roughness: 0.85,
+  });
+
+  const terrain = new THREE.MeshStandardMaterial({
+    color: 0xb6a58b,
+    roughness: 1,
+  });
+
   return {
     stone,
     paving,
@@ -290,5 +331,7 @@ export function createMaterials() {
     gold,
     wood,
     carvedStone,
+    roof,
+    terrain,
   };
 }

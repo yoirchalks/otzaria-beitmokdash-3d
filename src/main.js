@@ -6,8 +6,8 @@ import { createChambers } from "./buildings/chambers.js";
 import { createTempleMount } from "./buildings/templeMount.js";
 
 const viewport = document.getElementById("viewport");
-const sceneSetup = createScene(viewport);
 const materials = createMaterials();
+const sceneSetup = createScene(viewport, materials);
 
 // Construct the Temple
 createTempleMount(sceneSetup.scene, materials);

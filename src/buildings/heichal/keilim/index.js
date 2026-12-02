@@ -70,69 +70,77 @@ function createShulchan(scene, materials) {
 
   // Two stacks of loaves along the table, each loaf lying across it in
   // the shape of an open box: a flat floor on the table with its ends
-  // turned up into walls (the horns).
+  // turned up into walls, a horn rising from each corner. Each loaf rests
+  // on the horns of the one below.
   const bread = new THREE.MeshStandardMaterial({
     color: 0xc89a5c,
     roughness: 0.9,
   });
   const floorLength = s.loafLength - 2 * s.loafTurnUp;
   const t = s.loafThickness;
+  const pitch = s.loafTurnUp + s.hornHeight;
   const floor = new THREE.BoxGeometry(s.loafWidth, t, floorLength);
-  const wall = new THREE.BoxGeometry(s.loafWidth, s.loafHeight, t);
+  const wall = new THREE.BoxGeometry(s.loafWidth, s.loafTurnUp, t);
+  const horn = new THREE.BoxGeometry(t, s.hornHeight, t);
   const centre = s.stackGap / 2 + s.loafWidth / 2;
 
   for (const dx of [-1, 1]) {
     for (let i = 0; i < s.loavesPerStack; i++) {
       const loaf = new THREE.Group();
 
-      loaf.position.set(dx * centre, s.height + s.loafHeight * i, 0);
+      loaf.position.set(dx * centre, s.height + pitch * i, 0);
       group.add(loaf);
       mesh(loaf, floor, bread, 0, t / 2, 0);
 
       for (const dz of [-1, 1]) {
-        mesh(
-          loaf,
-          wall,
-          bread,
-          0,
-          s.loafHeight / 2,
-          dz * (floorLength / 2 - t / 2),
-        );
+        const z = dz * (floorLength / 2 - t / 2);
+
+        mesh(loaf, wall, bread, 0, s.loafTurnUp / 2, z);
+
+        for (const hx of [-1, 1]) {
+          mesh(
+            loaf,
+            horn,
+            bread,
+            hx * (s.loafWidth / 2 - t / 2),
+            s.loafTurnUp + s.hornHeight / 2,
+            z,
+          );
+        }
       }
     }
 
-    // Vayikra 24:7: frankincense on each stack, in a gold bowl
-    // (bazach) with two handles. Shape is reconstruction.
-    const bowlY = s.height + s.loafHeight * s.loavesPerStack + t;
+    // Vayikra 24:7: frankincense on each stack, in a gold bowl (bazach)
+    // with one long handle, standing on the floor of the top loaf. The
+    // handle reaches out over the open side, toward the end of the table.
+    // Shape is reconstruction.
+    const bowlY = s.height + pitch * (s.loavesPerStack - 1) + t;
     const bowlHeight = TEFACH * 0.6;
+    const bowlRadius = TEFACH;
+    const handleLength = 4 * TEFACH;
     const bazach = new THREE.Group();
 
     bazach.position.set(dx * centre, bowlY, 0);
     group.add(bazach);
     mesh(
       bazach,
-      new THREE.CylinderGeometry(TEFACH, TEFACH * 0.7, bowlHeight, 16),
+      new THREE.CylinderGeometry(bowlRadius, TEFACH * 0.7, bowlHeight, 16),
       gold,
       0,
       bowlHeight / 2,
       0,
     );
 
-    const handle = new THREE.TorusGeometry(TEFACH * 0.3, TEFACH * 0.06, 8, 16);
+    const handle = mesh(
+      bazach,
+      new THREE.CylinderGeometry(TEFACH * 0.08, TEFACH * 0.12, handleLength, 8),
+      gold,
+      dx * (bowlRadius + handleLength / 2 - TEFACH * 0.1),
+      bowlHeight * 0.8,
+      0,
+    );
 
-    for (const side of [-1, 1]) {
-      // Upright loops on the north and south of the rim.
-      const h = mesh(
-        bazach,
-        handle,
-        gold,
-        0,
-        bowlHeight * 0.75,
-        side * TEFACH * 1.05,
-      );
-
-      h.rotation.y = Math.PI / 2;
-    }
+    handle.rotation.z = Math.PI / 2;
 
     // The frankincense heaped in the bowl.
     mesh(

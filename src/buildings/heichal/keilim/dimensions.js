@@ -26,11 +26,13 @@ export const KEILIM = {
     // Menachot 11:4, 94b, 96a: two stacks of six loaves, each loaf ten
     // tefachim long and five wide, shaped like an open box (teivah
     // perutzah): laid across the table, two tefachim turned up at each
-    // end, its horns seven fingerbreadths high.
+    // end, with horns of seven fingerbreadths. Reconstruction: the horns
+    // as points rising from the four corners of the turned-up ends, on
+    // which the loaf above rests.
     loafLength: 10 * TEFACH,
     loafWidth: 5 * TEFACH,
-    loafHeight: 7 * ETZBA,
     loafTurnUp: 2 * TEFACH,
+    hornHeight: 7 * ETZBA,
     // Reconstruction: thickness of the dough.
     loafThickness: 2 * ETZBA,
     loavesPerStack: 6,

@@ -134,7 +134,7 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
   scene.add(stars);
 
   let hours = startHours;
-  let playing = true;
+  let playing = false;
 
   const direction = new THREE.Vector3();
   const look = {

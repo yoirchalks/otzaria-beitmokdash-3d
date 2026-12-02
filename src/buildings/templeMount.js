@@ -7,6 +7,7 @@ import { part } from "../layout/placement.js";
 import { createGuardPosts } from "./templeMount/precinct/guardPosts.js";
 import { createCourts } from "./templeMount/precinct/courts.js";
 import { createOffices } from "./templeMount/precinct/offices.js";
+import { createCisterns } from "./templeMount/precinct/cisterns.js";
 import { createChuldahPassages } from "./templeMount/chuldah/index.js";
 
 export function createTempleMount(scene, materials) {
@@ -19,4 +20,5 @@ export function createTempleMount(scene, materials) {
   createGuardPosts(scene, materials);
   createCourts(scene, materials);
   createOffices(scene, materials);
+  createCisterns(scene, materials);
 }

@@ -167,3 +167,19 @@ canvas {
 .view-help[hidden] {
   display: none;
 }
+
+.view-modes .view-modes__viewpoints {
+  margin-inline-start: 4px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.12);
+  color: #f4f1ea;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.view-modes__viewpoints option {
+  color: #1d1d1b;
+}

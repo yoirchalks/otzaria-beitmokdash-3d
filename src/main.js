@@ -15,6 +15,7 @@ import { mergeStaticMeshes } from "./scene/mergeStaticMeshes.js";
 
 import { POSITIONS, placeStructure } from "./layout/index.js";
 import { createViewModes } from "./ui/viewModes.js";
+import { createViewpoints } from "./ui/viewpoints.js";
 import { CHULDAH } from "./buildings/templeMount/chuldah/dimensions.js";
 
 const viewport = document.getElementById("viewport");
@@ -63,9 +64,11 @@ placeStructure(scene, "hel", createHel, materials, POSITIONS.templeMount);
 // Start rendering
 // Walking starts at the top of the western Chuldah passage, facing north
 // towards the Temple.
-createViewModes(viewport, sceneSetup, {
+const viewModes = createViewModes(viewport, sceneSetup, {
   spawn: new THREE.Vector3(CHULDAH.gates[0].at, 0, CHULDAH.exitZ + 6),
   heading: 0,
 });
+
+createViewpoints(viewModes.panel, sceneSetup, viewModes);
 
 startRenderLoop(sceneSetup);

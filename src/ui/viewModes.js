@@ -149,5 +149,5 @@ export function createViewModes(
 
   refresh();
 
-  return { setMode, getMode: () => mode };
+  return { panel, setMode, getMode: () => mode };
 }

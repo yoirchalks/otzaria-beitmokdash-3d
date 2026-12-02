@@ -28,5 +28,10 @@ jobs:
           otzaria-user: ${{ secrets.OTZARIA_USER }}
           otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
           reports-consent: 'true'
-          # Required on the first publish only: at least one screenshot.
-          # screenshots: screenshots/main.png
+          # Sent on the first publish; on later versions only if update-screenshots is 'true'.
+          screenshots: |
+            screenshots/מבט_כללי.png
+            screenshots/מבט_להיכל.png
+            screenshots/מחזור_יום_לילה.png
+            screenshots/מקורות_רחוות.png
+            screenshots/קישור_לכל_מקור.png

@@ -21,7 +21,10 @@ export function createKeyboardControls(camera, controls) {
   const pressed = new Set();
   let fast = false;
 
+  let enabled = true;
+
   function onKeyDown(event) {
+    if (!enabled) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
 
     fast = event.shiftKey;
@@ -47,7 +50,7 @@ export function createKeyboardControls(camera, controls) {
   const offset = new THREE.Vector3();
 
   function update(delta) {
-    if (pressed.size === 0) return;
+    if (!enabled || pressed.size === 0) return;
 
     let x = 0;
     let y = 0;
@@ -96,5 +99,10 @@ export function createKeyboardControls(camera, controls) {
     window.removeEventListener("blur", clear);
   }
 
-  return { update, dispose };
+  function setEnabled(value) {
+    enabled = value;
+    clear();
+  }
+
+  return { update, dispose, setEnabled };
 }

@@ -27,8 +27,8 @@ export const KEILIM = {
     // tefachim long and five wide, shaped like an open box (teivah
     // perutzah): laid across the table, two tefachim turned up at each
     // end, with horns of seven fingerbreadths. Reconstruction: the horns
-    // as points rising from the four corners of the turned-up ends, on
-    // which the loaf above rests.
+    // as the four top corners of the turned-up ends, folded inward over
+    // the loaf; the loaf above rests on the turned-up ends.
     loafLength: 10 * TEFACH,
     loafWidth: 5 * TEFACH,
     loafTurnUp: 2 * TEFACH,

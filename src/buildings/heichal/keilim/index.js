@@ -70,18 +70,18 @@ function createShulchan(scene, materials) {
 
   // Two stacks of loaves along the table, each loaf lying across it in
   // the shape of an open box: a flat floor on the table with its ends
-  // turned up into walls, a horn rising from each corner. Each loaf rests
-  // on the horns of the one below.
+  // turned up into walls, the top corners of each wall folded inward over
+  // the loaf as horns. Each loaf rests on the walls of the one below.
   const bread = new THREE.MeshStandardMaterial({
     color: 0xc89a5c,
     roughness: 0.9,
   });
   const floorLength = s.loafLength - 2 * s.loafTurnUp;
   const t = s.loafThickness;
-  const pitch = s.loafTurnUp + s.hornHeight;
+  const pitch = s.loafTurnUp;
   const floor = new THREE.BoxGeometry(s.loafWidth, t, floorLength);
   const wall = new THREE.BoxGeometry(s.loafWidth, s.loafTurnUp, t);
-  const horn = new THREE.BoxGeometry(t, s.hornHeight, t);
+  const horn = new THREE.BoxGeometry(t, t, s.hornHeight);
   const centre = s.stackGap / 2 + s.loafWidth / 2;
 
   for (const dx of [-1, 1]) {
@@ -103,8 +103,8 @@ function createShulchan(scene, materials) {
             horn,
             bread,
             hx * (s.loafWidth / 2 - t / 2),
-            s.loafTurnUp + s.hornHeight / 2,
-            z,
+            s.loafTurnUp - t / 2,
+            z - dz * (t / 2 + s.hornHeight / 2),
           );
         }
       }

@@ -3,8 +3,11 @@ import { createBlock } from "../../buildingBlocks.js";
 import { TEMPLE_DIMENSIONS } from "../../constants.js";
 import { STOA } from "./royalStoa/dimensions.js";
 
-// Single porticoes along the north, east and west walls. The south side
-// is taken by the Royal Stoa, so the east and west porticoes stop at it.
+// Pesachim 13b: the Temple Mount had a double stoa, a stoa within a stoa.
+// Double porticoes along the north, east and west walls: two aisles in the
+// same depth, divided by a middle row of columns under the roof. The south
+// side is taken by the Royal Stoa, so the east and west porticoes stop at
+// it.
 export function createTempleMountPorticoes(scene, materials) {
   const {
     templeMountSize,
@@ -17,21 +20,27 @@ export function createTempleMountPorticoes(scene, materials) {
   } = TEMPLE_DIMENSIONS;
 
   const half = templeMountSize / 2;
+  // Mid-depth: the roof's center line and the row between the aisles.
   const center = half - porticoDepth / 2;
   const columnLine = half - porticoDepth;
   const roofY = porticoRoofHeight - porticoRoofThickness / 2;
 
-  const addRow = (from, to, place) => {
+  // The side rows leave out the column at the corner, which the north row
+  // already has.
+  const addColumns = (from, to, place, { toCorner = true } = {}) => {
     const length = to - from;
-    const middle = (from + to) / 2;
     const count = Math.floor(length / porticoColumnSpacing);
     const spacing = length / count;
+    const last = toCorner ? count : count - 1;
 
-    place.roof(length, middle);
-
-    for (let index = 0; index <= count; index++) {
-      place.column(from + index * spacing);
+    for (let index = 0; index <= last; index++) {
+      place(from + index * spacing);
     }
+  };
+
+  const addRow = (from, to, place, options) => {
+    place.roof(to - from, (from + to) / 2);
+    addColumns(from, to, (at) => place.column(at, columnLine), options);
   };
 
   // North portico, between the east and west ones.
@@ -47,11 +56,11 @@ export function createTempleMountPorticoes(scene, materials) {
         center,
         materials.carvedStone,
       ),
-    column: (x) =>
+    column: (x, line) =>
       createColumn(scene, materials.carvedStone, {
         x,
         y: 0,
-        z: columnLine,
+        z: line,
         height: porticoColumnHeight,
         radius: porticoColumnRadius,
       }),
@@ -61,26 +70,49 @@ export function createTempleMountPorticoes(scene, materials) {
   const stoaNorth = STOA.southZ + STOA.depth;
 
   for (const direction of [-1, 1]) {
-    addRow(stoaNorth, columnLine, {
-      roof: (length, middle) =>
-        createBlock(
-          scene,
-          porticoDepth,
-          porticoRoofThickness,
-          length,
-          direction * center,
-          roofY,
-          middle,
-          materials.carvedStone,
-        ),
-      column: (z) =>
-        createColumn(scene, materials.carvedStone, {
-          x: direction * columnLine,
-          y: 0,
-          z,
-          height: porticoColumnHeight,
-          radius: porticoColumnRadius,
-        }),
+    addRow(
+      stoaNorth,
+      columnLine,
+      {
+        roof: (length, middle) =>
+          createBlock(
+            scene,
+            porticoDepth,
+            porticoRoofThickness,
+            length,
+            direction * center,
+            roofY,
+            middle,
+            materials.carvedStone,
+          ),
+        column: (z, line) =>
+          createColumn(scene, materials.carvedStone, {
+            x: direction * line,
+            y: 0,
+            z,
+            height: porticoColumnHeight,
+            radius: porticoColumnRadius,
+          }),
+      },
+      { toCorner: false },
+    );
+  }
+
+  // The middle rows, meeting at the corners.
+  const middleColumn = (x, z) =>
+    createColumn(scene, materials.carvedStone, {
+      x,
+      y: 0,
+      z,
+      height: porticoColumnHeight,
+      radius: porticoColumnRadius,
+    });
+
+  addColumns(-center, center, (x) => middleColumn(x, center));
+
+  for (const direction of [-1, 1]) {
+    addColumns(stoaNorth, center, (z) => middleColumn(direction * center, z), {
+      toCorner: false,
     });
   }
 }

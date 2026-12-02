@@ -1,232 +1,384 @@
 import * as THREE from "three";
 import { HEICHAL as H } from "./dimensions.js";
+import {
+  THREAD,
+  lion,
+  eagle,
+  rosette,
+  fleuron,
+  vineBand,
+} from "./parochetArt.js";
 
-const TILE = 256;
-// Reconstruction: each figure fills a square of four amot.
-const FIGURE_SIZE = 4;
-const COLOURS = ["#2b3f8f", "#6b2357", "#a3242b", "#e9e2cf"];
-const THREAD = "#d8b25a";
-const OUTLINE = "#3a2a12";
+// Texture density: pixels per amah.
+const PX = 256;
+// Reconstruction: a woven border an amah wide, and the figures in a field
+// of four across and nine up.
+const BORDER = 1;
+const COLUMNS = 4;
+const ROWS = 9;
+// Reconstruction: threads per amah, in a two-over-two twill.
+const THREADS = 128;
 
-// Woven in techelet, argaman, tola'at shani and shesh (Shemot 26:31). The
-// ground is a reconstruction: fine stripes of the four colours.
-function drawGround(ctx, width, height) {
-  for (let y = 0; y < height; y += 4) {
-    ctx.fillStyle = COLOURS[(y / 4) % COLOURS.length];
-    ctx.fillRect(0, y, width, 4);
-  }
-
-  // A faint vertical weave.
-  ctx.save();
-  ctx.globalAlpha = 0.18;
-  ctx.fillStyle = "#000";
-
-  for (let x = 0; x < width; x += 2) ctx.fillRect(x, 0, 1, height);
-
-  ctx.restore();
+function seeded(seed) {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
 }
 
-function finish(ctx) {
-  ctx.fillStyle = THREAD;
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = OUTLINE;
-  ctx.stroke();
-}
+function drawLayers(ctx, layers) {
+  for (const layer of layers) {
+    ctx.save();
 
-// A lion walking, in profile.
-function drawLion(ctx) {
-  // Tail, ending in a tuft.
-  ctx.beginPath();
-  ctx.moveTo(72, 132);
-  ctx.quadraticCurveTo(30, 130, 42, 84);
-  ctx.lineWidth = 9;
-  ctx.strokeStyle = OUTLINE;
-  ctx.stroke();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = THREAD;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(44, 80, 9, 12, -0.3, 0, Math.PI * 2);
-  finish(ctx);
+    if (layer.opacity !== undefined) ctx.globalAlpha *= layer.opacity;
 
-  // Legs.
-  for (const [x, lean] of [
-    [78, -6],
-    [98, 4],
-    [150, -4],
-    [170, 6],
-  ]) {
-    ctx.beginPath();
-    ctx.moveTo(x, 145);
-    ctx.lineTo(x + 16, 145);
-    ctx.lineTo(x + 16 + lean, 200);
-    ctx.lineTo(x + lean - 4, 206);
-    ctx.lineTo(x + lean - 4, 198);
-    ctx.closePath();
-    finish(ctx);
-  }
+    if (layer.clip) {
+      ctx.clip(new Path2D(layer.clip));
+      drawLayers(ctx, layer.layers);
+    } else if (layer.hatch) {
+      ctx.clip(new Path2D(layer.hatch));
+      ctx.strokeStyle = layer.color;
+      ctx.lineWidth = layer.width;
+      ctx.beginPath();
 
-  // Body.
-  ctx.beginPath();
-  ctx.ellipse(125, 135, 62, 26, 0, 0, Math.PI * 2);
-  finish(ctx);
+      for (let y = 0; y < 1100; y += layer.spacing) {
+        ctx.moveTo(-50, y);
+        ctx.lineTo(1100, y);
+      }
 
-  // Mane, a ring of points around the head.
-  ctx.beginPath();
+      ctx.stroke();
+    } else {
+      const path = new Path2D(layer.d);
 
-  for (let i = 0; i <= 24; i++) {
-    const angle = (i / 24) * Math.PI * 2;
-    const r = i % 2 === 0 ? 36 : 26;
-    const x = 186 + Math.cos(angle) * r;
-    const y = 108 + Math.sin(angle) * r;
+      if (layer.fill) {
+        ctx.fillStyle = layer.fill;
+        ctx.fill(path);
+      }
 
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-
-  finish(ctx);
-
-  // Head and muzzle.
-  ctx.beginPath();
-  ctx.arc(192, 108, 18, 0, Math.PI * 2);
-  finish(ctx);
-  ctx.beginPath();
-  ctx.ellipse(210, 116, 10, 8, 0, 0, Math.PI * 2);
-  finish(ctx);
-
-  // Eye and ear.
-  ctx.fillStyle = OUTLINE;
-  ctx.beginPath();
-  ctx.arc(198, 102, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(182, 92);
-  ctx.lineTo(178, 80);
-  ctx.lineTo(190, 88);
-  ctx.closePath();
-  finish(ctx);
-}
-
-// An eagle with its wings spread, seen from the front, head turned.
-function drawEagle(ctx) {
-  // Wings, each ending in a row of feathers.
-  for (const side of [-1, 1]) {
-    const x = (dx) => 128 + side * dx;
-
-    ctx.beginPath();
-    ctx.moveTo(x(12), 108);
-    ctx.quadraticCurveTo(x(60), 70, x(112), 52);
-
-    for (let i = 0; i < 6; i++) {
-      const outer = 112 - i * 15;
-      const y = 70 + i * 16;
-
-      ctx.lineTo(x(outer - 4), y + 14);
-      ctx.lineTo(x(outer - 12), y + 6);
+      if (layer.stroke) {
+        ctx.strokeStyle = layer.stroke;
+        ctx.lineWidth = layer.width;
+        ctx.lineJoin = "round";
+        ctx.lineCap = layer.cap ?? "butt";
+        ctx.stroke(path);
+      }
     }
 
-    ctx.lineTo(x(14), 150);
-    ctx.closePath();
-    finish(ctx);
+    ctx.restore();
+  }
+}
 
-    // Feather lines.
-    ctx.beginPath();
-
-    for (let i = 1; i < 5; i++) {
-      ctx.moveTo(x(24), 112 + i * 7);
-      ctx.lineTo(x(100 - i * 14), 66 + i * 16);
+// Draw `layers` at (x, y), scaled, and again a tile away on every side,
+// so ornament crossing an edge continues on the next tile.
+function drawWrapped(ctx, layers, width, height) {
+  for (const dx of [-width, 0, width]) {
+    for (const dy of [-height, 0, height]) {
+      ctx.save();
+      ctx.translate(dx, dy);
+      drawLayers(ctx, layers);
+      ctx.restore();
     }
-
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = OUTLINE;
-    ctx.stroke();
   }
-
-  // Tail, a fan.
-  ctx.beginPath();
-  ctx.moveTo(114, 168);
-  ctx.lineTo(142, 168);
-  ctx.lineTo(160, 214);
-  ctx.lineTo(128, 206);
-  ctx.lineTo(96, 214);
-  ctx.closePath();
-  finish(ctx);
-
-  // Talons.
-  for (const side of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(128 + side * 8, 170);
-    ctx.lineTo(128 + side * 20, 192);
-    ctx.lineTo(128 + side * 10, 192);
-    ctx.closePath();
-    finish(ctx);
-  }
-
-  // Body.
-  ctx.beginPath();
-  ctx.ellipse(128, 132, 18, 42, 0, 0, Math.PI * 2);
-  finish(ctx);
-
-  // Head in profile, with a hooked beak.
-  ctx.beginPath();
-  ctx.arc(130, 80, 15, 0, Math.PI * 2);
-  finish(ctx);
-  ctx.beginPath();
-  ctx.moveTo(142, 74);
-  ctx.quadraticCurveTo(160, 76, 156, 92);
-  ctx.lineTo(142, 86);
-  ctx.closePath();
-  finish(ctx);
-  ctx.fillStyle = OUTLINE;
-  ctx.beginPath();
-  ctx.arc(136, 76, 3, 0, Math.PI * 2);
-  ctx.fill();
 }
 
-function texture(canvas, repeatX, repeatY) {
-  const map = new THREE.CanvasTexture(canvas);
+// Thread by thread variation over the drawn design: each weft row and warp
+// thread a little lighter or darker, and here and there a fleck of another
+// of the four colours twisted into the thread.
+function weaveFinish(ctx, width, height, seed) {
+  const random = seeded(seed);
+  const image = ctx.getImageData(0, 0, width, height);
+  const data = image.data;
+  const pitch = PX / THREADS;
+  const rows = Array.from(
+    { length: Math.ceil(height / pitch) },
+    () => 1 + (random() - 0.5) * 0.08,
+  );
+  const columns = Array.from(
+    { length: Math.ceil(width / pitch) },
+    () => 1 + (random() - 0.5) * 0.04,
+  );
+  const flecks = [
+    THREAD.argaman,
+    THREAD.shani,
+    THREAD.shesh,
+    THREAD.techeletLight,
+  ].map((hex) => new THREE.Color(hex));
 
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = THREE.RepeatWrapping;
-  map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(repeatX, repeatY);
-  map.anisotropy = 8;
+  for (let y = 0; y < height; y++) {
+    const row = rows[Math.floor(y / pitch)];
 
-  return map;
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const k = row * columns[Math.floor(x / pitch)];
+
+      data[i] = Math.min(255, data[i] * k);
+      data[i + 1] = Math.min(255, data[i + 1] * k);
+      data[i + 2] = Math.min(255, data[i + 2] * k);
+    }
+  }
+
+  const cell = pitch * 2;
+
+  for (let y = 0; y < height; y += cell) {
+    for (let x = 0; x < width; x += cell) {
+      if (random() > 0.05) continue;
+
+      const fleck = flecks[Math.floor(random() * flecks.length)];
+
+      for (let dy = 0; dy < cell && y + dy < height; dy++) {
+        for (let dx = 0; dx < cell && x + dx < width; dx++) {
+          const i = ((y + dy) * width + x + dx) * 4;
+
+          data[i] = data[i] * 0.7 + fleck.r * 255 * 0.3;
+          data[i + 1] = data[i + 1] * 0.7 + fleck.g * 255 * 0.3;
+          data[i + 2] = data[i + 2] * 0.7 + fleck.b * 255 * 0.3;
+        }
+      }
+    }
+  }
+
+  ctx.putImageData(image, 0, 0);
 }
 
-// One face of the curtain: the woven ground with a figure repeated on it.
-function createFaceMaterial(drawFigure, width, height) {
+function colourTexture(canvas, repeatX, repeatY) {
+  const texture = new THREE.CanvasTexture(canvas);
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeatX, repeatY);
+  texture.anisotropy = 8;
+
+  return texture;
+}
+
+function canvasOf(width, height) {
   const canvas = document.createElement("canvas");
 
-  canvas.width = TILE;
-  canvas.height = TILE;
+  canvas.width = width;
+  canvas.height = height;
 
+  return canvas;
+}
+
+// One tile of the field, a figure in the middle, a rosette at the
+// corners and a small flower tone on tone between.
+function fieldTexture(figure, seed, fieldWidth, fieldHeight) {
+  const tileWidth = (PX * fieldWidth) / COLUMNS;
+  const tileHeight = (PX * fieldHeight) / ROWS;
+  const width = Math.round(tileWidth);
+  const height = Math.round(tileHeight);
+  const canvas = canvasOf(width, height);
   const ctx = canvas.getContext("2d");
 
-  drawGround(ctx, TILE, TILE);
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  drawFigure(ctx);
+  ctx.fillStyle = THREAD.techelet;
+  ctx.fillRect(0, 0, width, height);
 
-  return new THREE.MeshStandardMaterial({
-    map: texture(canvas, width / FIGURE_SIZE, height / FIGURE_SIZE),
-    roughness: 0.95,
+  drawWrapped(
+    ctx,
+    [
+      ...fleuron([0, height / 2], PX * 0.14),
+      ...fleuron([width / 2, 0], PX * 0.14),
+    ],
+    width,
+    height,
+  );
+  drawWrapped(ctx, rosette([0, 0], PX * 0.2), width, height);
+
+  const scale = (Math.min(width, height) * 0.8) / 1000;
+
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(scale, scale);
+  ctx.translate(-500, -500);
+  drawLayers(ctx, figure);
+  ctx.restore();
+
+  weaveFinish(ctx, width, height, seed);
+
+  return colourTexture(canvas, 1 / (width / PX), 1 / (height / PX));
+}
+
+// The border: a running vine between guard stripes, two amot to a repeat.
+function borderTexture() {
+  const length = 2 * PX;
+  const height = BORDER * PX;
+  const canvas = canvasOf(length, height);
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = THREAD.argaman;
+  ctx.fillRect(0, 0, length, height);
+
+  const stripes = [
+    [THREAD.shaniDeep, 8],
+    [THREAD.shesh, 5],
+    [THREAD.argamanDeep, 4],
+    [THREAD.shani, 6],
+    [THREAD.argamanDeep, 4],
+  ];
+  let y = 0;
+
+  for (const [colour, size] of stripes) {
+    ctx.fillStyle = colour;
+    ctx.fillRect(0, y, length, size);
+    ctx.fillRect(0, height - y - size, length, size);
+    y += size;
+  }
+
+  drawLayers(ctx, vineBand(length, height));
+  weaveFinish(ctx, length, height, 7);
+
+  return colourTexture(canvas, 1 / 2, 1 / BORDER);
+}
+
+// Plain ground, for the gathered edge.
+function groundTexture() {
+  const canvas = canvasOf(PX, PX);
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = THREAD.techelet;
+  ctx.fillRect(0, 0, PX, PX);
+  weaveFinish(ctx, PX, PX, 11);
+
+  return colourTexture(canvas, 1, 1);
+}
+
+// The thread structure, shared by every surface: a normal map and an
+// ambient-occlusion map of a two-over-two twill, an eighth of an amah to
+// a tile.
+function weaveMaps() {
+  const threadPx = 4;
+  const threads = THREADS / 8;
+  const size = threads * threadPx;
+  const height = new Float32Array(size * size);
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = Math.floor(x / threadPx);
+      const j = Math.floor(y / threadPx);
+      const fx = ((x % threadPx) + 0.5) / threadPx;
+      const fy = ((y % threadPx) + 0.5) / threadPx;
+      const step = (i + j) & 3;
+      let h;
+
+      if (step < 2) {
+        // Warp on top, floating over two weft threads.
+        h =
+          0.65 * Math.sin(Math.PI * fx) +
+          0.35 * Math.sin((Math.PI * (step + fy)) / 2);
+      } else {
+        h =
+          0.65 * Math.sin(Math.PI * fy) +
+          0.35 * Math.sin((Math.PI * (step - 2 + fx)) / 2);
+      }
+
+      height[y * size + x] = h;
+    }
+  }
+
+  const at = (x, y) => height[((y + size) % size) * size + ((x + size) % size)];
+  const normalCanvas = canvasOf(size, size);
+  const aoCanvas = canvasOf(size, size);
+  const normal = normalCanvas.getContext("2d").createImageData(size, size);
+  const ao = aoCanvas.getContext("2d").createImageData(size, size);
+  const strength = 2.2;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      // Canvas y runs down; the texture's v runs up.
+      const n = new THREE.Vector3(
+        -(at(x + 1, y) - at(x - 1, y)) * strength,
+        (at(x, y + 1) - at(x, y - 1)) * strength,
+        1,
+      ).normalize();
+      const i = (y * size + x) * 4;
+      const occlusion = 255 * (0.5 + 0.5 * at(x, y));
+
+      normal.data[i] = (n.x * 0.5 + 0.5) * 255;
+      normal.data[i + 1] = (n.y * 0.5 + 0.5) * 255;
+      normal.data[i + 2] = (n.z * 0.5 + 0.5) * 255;
+      normal.data[i + 3] = 255;
+      ao.data[i] = ao.data[i + 1] = ao.data[i + 2] = occlusion;
+      ao.data[i + 3] = 255;
+    }
+  }
+
+  normalCanvas.getContext("2d").putImageData(normal, 0, 0);
+  aoCanvas.getContext("2d").putImageData(ao, 0, 0);
+
+  const maps = [normalCanvas, aoCanvas].map((canvas) => {
+    const texture = new THREE.CanvasTexture(canvas);
+
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    // Surface UVs are in amot.
+    texture.repeat.set(8, 8);
+    texture.anisotropy = 8;
+
+    return texture;
+  });
+
+  return { normalMap: maps[0], aoMap: maps[1] };
+}
+
+// Wool and linen: matte, with a soft sheen at grazing angles.
+function cloth(map, weave) {
+  return new THREE.MeshPhysicalMaterial({
+    map,
+    ...weave,
+    normalScale: new THREE.Vector2(0.7, 0.7),
+    aoMapIntensity: 0.9,
+    roughness: 0.78,
+    specularIntensity: 0.35,
+    sheen: 0.6,
+    sheenRoughness: 0.5,
+    sheenColor: 0xffffff,
+    sheenColorMap: map,
   });
 }
 
-function createPlainMaterial() {
-  const canvas = document.createElement("canvas");
+// A flat strip with its UVs in amot, `length` along u.
+function strip(length, width) {
+  const geometry = new THREE.PlaneGeometry(length, width);
+  const uv = geometry.attributes.uv;
 
-  canvas.width = 64;
-  canvas.height = 256;
-  drawGround(canvas.getContext("2d"), 64, 256);
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, uv.getX(i) * length, uv.getY(i) * width);
+  }
 
-  return new THREE.MeshStandardMaterial({
-    map: texture(canvas, 4, 6),
-    roughness: 0.95,
-  });
+  return geometry;
+}
+
+function add(group, geometry, material, x, y, rotation = 0) {
+  const mesh = new THREE.Mesh(geometry, material);
+
+  mesh.position.set(x, y, 0);
+  mesh.rotation.z = rotation;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+}
+
+// One face of a curtain, `width` by `height`: the field of figures inside
+// the woven border. Built facing +z; u runs to the viewer's right.
+function createFace(field, border, width, height) {
+  const group = new THREE.Group();
+  const inner = height - 2 * BORDER;
+
+  add(group, strip(width - 2 * BORDER, inner), field, 0, 0);
+  add(group, strip(width, BORDER), border, 0, -(height - BORDER) / 2);
+  add(group, strip(width, BORDER), border, 0, (height - BORDER) / 2);
+
+  for (const side of [-1, 1]) {
+    add(
+      group,
+      strip(inner, BORDER),
+      border,
+      (side * (width - BORDER)) / 2,
+      0,
+      Math.PI / 2,
+    );
+  }
+
+  return group;
 }
 
 // Yoma 5:1; Rambam, Beit HaBechirah 4:2: in the Second Temple there was no
@@ -245,21 +397,26 @@ export function createParochot(scene) {
   const width = H.interiorWidth - opening;
   const height = H.interiorHeight;
 
-  const plain = createPlainMaterial();
-  const lion = createFaceMaterial(drawLion, width, height);
-  const eagle = createFaceMaterial(drawEagle, width, height);
-  const geometry = new THREE.BoxGeometry(thickness, height, width);
-  // Rolled-back edge at each opening.
-  const roll = new THREE.CylinderGeometry(
-    thickness * 0.9,
-    thickness * 0.9,
-    height,
-    10,
+  const weave = weaveMaps();
+  const fieldWidth = width - 2 * BORDER;
+  const fieldHeight = height - 2 * BORDER;
+  const lionField = cloth(
+    fieldTexture(lion(), 3, fieldWidth, fieldHeight),
+    weave,
   );
-
-  // Reconstruction: the lion faces east (toward the Heichal) on both.
-  // BoxGeometry faces: +x, -x, +y, -y, +z, -z.
-  const faces = [lion, eagle, plain, plain, plain, plain];
+  const eagleField = cloth(
+    fieldTexture(eagle(), 5, fieldWidth, fieldHeight),
+    weave,
+  );
+  const border = cloth(borderTexture(), weave);
+  const ground = cloth(groundTexture(), weave);
+  // Rolled-back edge at each opening, covering the curtain's edge.
+  const roll = new THREE.CylinderGeometry(
+    thickness * 0.65,
+    thickness * 0.65,
+    height,
+    12,
+  );
 
   const curtains = [
     // Outer: on the Heichal side of the amah, open at the south (-z).
@@ -269,17 +426,27 @@ export function createParochot(scene) {
   ];
 
   for (const { x, openSide } of curtains) {
-    const curtain = new THREE.Mesh(geometry, faces);
-    const edge = openSide * (H.interiorWidth / 2 - opening);
+    const z = -openSide * (opening / 2);
 
-    curtain.position.set(x, height / 2, -openSide * (opening / 2));
-    curtain.castShadow = true;
-    curtain.receiveShadow = true;
-    scene.add(curtain);
+    // Reconstruction: the lion faces east (toward the Heichal) on both.
+    for (const [facing, field] of [
+      [1, lionField],
+      [-1, eagleField],
+    ]) {
+      const face = createFace(field, border, width, height);
 
-    const gathered = new THREE.Mesh(roll, plain);
+      face.position.set(x + (facing * thickness) / 2, height / 2, z);
+      face.rotation.y = (facing * Math.PI) / 2;
+      scene.add(face);
+    }
 
-    gathered.position.set(x, height / 2, edge);
+    const gathered = new THREE.Mesh(roll, ground);
+
+    gathered.position.set(
+      x,
+      height / 2,
+      openSide * (H.interiorWidth / 2 - opening),
+    );
     gathered.castShadow = true;
     scene.add(gathered);
   }

@@ -115,19 +115,29 @@ function createMenorah(scene, materials) {
   // Lamps in a row east-west, or north-south.
   if (m.orientation !== "eastWest") arm.rotation.y = Math.PI / 2;
 
-  // Base on three legs.
+  // Base on three legs, splayed outward from under the stem.
+  const up = new THREE.Vector3(0, 1, 0);
+  const legTop = 0.1;
+  const legFoot = 0.32;
+
   for (let i = 0; i < 3; i++) {
     const angle = (i / 3) * Math.PI * 2 + Math.PI / 2;
+    const cx = Math.cos(angle);
+    const cz = Math.sin(angle);
+    const top = new THREE.Vector3(cx * legTop, baseHeight, cz * legTop);
+    const bottom = new THREE.Vector3(cx * legFoot, 0, cz * legFoot);
+    const along = top.clone().sub(bottom);
+    const mid = top.clone().add(bottom).multiplyScalar(0.5);
     const foot = mesh(
       arm,
-      new THREE.CylinderGeometry(0.04, 0.06, baseHeight * 1.1, 8),
+      new THREE.CylinderGeometry(0.04, 0.06, along.length(), 8),
       gold,
-      Math.cos(angle) * 0.22,
-      baseHeight / 2,
-      Math.sin(angle) * 0.22,
+      mid.x,
+      mid.y,
+      mid.z,
     );
 
-    foot.rotation.set(Math.sin(angle) * 0.5, 0, -Math.cos(angle) * 0.5);
+    foot.quaternion.setFromUnitVectors(up, along.normalize());
   }
 
   mesh(
@@ -232,6 +242,7 @@ function createMenorah(scene, materials) {
   const st = K.menorahStone;
   const stone = materials.carvedStone;
 
+  // Highest step nearest the Menorah, descending away from it.
   for (let i = 0; i < st.steps; i++) {
     const height = st.rise * (st.steps - i);
 
@@ -242,7 +253,7 @@ function createMenorah(scene, materials) {
       st.tread,
       0,
       height / 2,
-      0.6 + st.tread * (st.steps - i - 0.5),
+      0.6 + st.tread * (i + 0.5),
       stone,
     );
   }

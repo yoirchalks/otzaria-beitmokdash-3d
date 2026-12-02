@@ -17,17 +17,15 @@ export const MOUNT_GATES = [
     side: "south",
     // Reconstruction: placed symmetrically.
     at: -70,
-    // Reconstruction: low enough to open under the Royal Stoa's
-    // architrave (18), which stands on the south wall.
-    height: 16,
-    tower: false,
+    // The Chuldah gates open from the lower ground south of the mount into
+    // passages that climb under the Royal Stoa (see ../chuldah).
+    underground: true,
   },
   {
     name: "Chuldah (east)",
     side: "south",
     at: 70,
-    height: 16,
-    tower: false,
+    underground: true,
   },
   {
     name: "Kiponos",
@@ -94,5 +92,9 @@ for (const gate of MOUNT_GATES) {
   gate.towerHeight ??= GATE.towerHeight;
 }
 
+// Gates that open through the wall at the level of the mount.
 export const gatesOnSide = (side) =>
-  MOUNT_GATES.filter((gate) => gate.side === side);
+  MOUNT_GATES.filter((gate) => gate.side === side && !gate.underground);
+
+export const undergroundGates = () =>
+  MOUNT_GATES.filter((gate) => gate.underground);

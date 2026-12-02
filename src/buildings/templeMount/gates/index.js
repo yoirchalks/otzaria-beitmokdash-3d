@@ -182,6 +182,8 @@ function createGate(scene, materials, gate) {
 
 export function createTempleMountGates(scene, materials) {
   for (const gate of MOUNT_GATES) {
+    if (gate.underground) continue;
+
     createGate(scene, materials, gate);
   }
 }

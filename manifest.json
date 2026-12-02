@@ -5,9 +5,9 @@
   "version": "1.0.0",
   "description": "המחשה תלת ממדית אינטראקטיבית של בית המקדש",
   "entrypoint": "index.html",
-  "minAppVersion": "0.9.94",
+  "minAppVersion": "0.9.97",
   "sdkVersion": "1.x",
-  "permissions": [],
+  "permissions": ["library.books.read", "reader.open"],
   "network": {
     "enabled": false,
     "allowlist": []

@@ -22,6 +22,7 @@
   --color-crosshair-ring: #00000066;
   --color-source-heading: #e6c46a;
   --color-reconstruction-heading: #9fb8cf;
+  --color-cholkim-heading: #e0a07a;
 
   --font-size-base: 14px;
 
@@ -289,6 +290,21 @@ canvas {
   color: var(--color-hud-text-muted);
   font-size: 0.857em;
   font-style: normal;
+}
+
+.info-panel__ref {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-hud-text-muted);
+  text-underline-offset: 0.2em;
+}
+
+.info-panel__ref:hover {
+  color: var(--color-source-heading);
+}
+
+.info-panel__cholkim h3 {
+  color: var(--color-cholkim-heading);
 }
 
 .info-panel__reconstruction li {

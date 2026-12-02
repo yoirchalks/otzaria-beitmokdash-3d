@@ -5,6 +5,10 @@
 //   name           — Hebrew name
 //   sources        — facts from the sources, each with its reference
 //   reconstruction — choices made for the model that no source fixes
+//   cholkim        — optional: opinions that dispute what the model follows
+//
+// A reference may join several citations with "; ". Each becomes a link
+// that opens the text in Otzaria (see otzaria.js).
 import { KEILIM_CATALOG } from "./keilim.js";
 import { CHAMBERS_CATALOG } from "./chambers.js";
 import { MOUNT_CATALOG } from "./mount.js";
@@ -259,6 +263,13 @@ export const CATALOG = {
       ],
     ],
     reconstruction: ["עובי הכותל האחורי של הכתפיים", "עובי הגג"],
+    cholkim: [
+      [
+        "רום מעלה חצי אמה ושלחה אמה: אמה, אמה ורובד שלש, ואמה, אמה ורובד שלש, והעליונה אמה, אמה ורובד ארבע",
+        "מידות ג:ו",
+      ],
+      ["רבי יהודה אומר: העליונה אמה, אמה ורובד חמש", "מידות ג:ו"],
+    ],
   },
 
   heichal: {

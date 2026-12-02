@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CATALOG } from "../info/catalog.js";
+import { detectionHref, openRef, refQuery } from "../otzaria.js";
 
 const CLICK_TOLERANCE = 5;
 
@@ -73,19 +74,47 @@ export function createInfoPanel(
     body.append(wrapper);
   }
 
+  // The text, then each reference ("a; b") as a link into the library.
+  function sourceItem(li, [text, refs]) {
+    const cite = element("cite");
+
+    refs.split("; ").forEach((ref, i) => {
+      if (i) cite.append("; ");
+
+      const query = refQuery(ref);
+
+      if (!query) {
+        cite.append(ref);
+        return;
+      }
+
+      const link = element("a", "info-panel__ref", ref);
+      link.href = detectionHref(query);
+      link.title = "פתיחה בספרייה";
+      link.addEventListener("click", async (event) => {
+        event.preventDefault();
+
+        if (!(await openRef(query))) window.location.href = link.href;
+      });
+      cite.append(link);
+    });
+
+    li.append(element("span", null, text), cite);
+  }
+
   function show(id) {
     const entry = CATALOG[id];
 
     title.textContent = entry.name;
     body.replaceChildren();
 
+    section("מן המקורות", "info-panel__sources", entry.sources, sourceItem);
+
     section(
-      "מן המקורות",
-      "info-panel__sources",
-      entry.sources,
-      (li, [text, ref]) => {
-        li.append(element("span", null, text), element("cite", null, ref));
-      },
+      "חולקים",
+      "info-panel__sources info-panel__cholkim",
+      entry.cholkim ?? [],
+      sourceItem,
     );
 
     section(

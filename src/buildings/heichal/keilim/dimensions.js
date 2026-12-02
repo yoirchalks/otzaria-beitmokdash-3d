@@ -36,7 +36,8 @@ export const KEILIM = {
     // Reconstruction: thickness of the dough.
     loafThickness: 2 * ETZBA,
     loavesPerStack: 6,
-    // Menachot 96a (R. Yehuda): two tefachim between the stacks.
+    // Menachot 11:5, 96a (R. Meir): two tefachim between the stacks. R.
+    // Yehuda folds two and a half each side and leaves no gap.
     stackGap: 2 * TEFACH,
     // Menachot 11:6, 97a: four gold snifin, split at their tops, two for
     // each stack; twenty-eight kanim like half hollow reeds, fourteen to
@@ -59,7 +60,8 @@ export const KEILIM = {
     // "straight" — diagonal branches, as in the Rambam's drawing
     // (commentary on Menachot 3:7); "round" — arcs.
     branchStyle: "straight",
-    // Menachot 98b (Rabbi): its lamps in a row east-west.
+    // Menachot 98b (Rabbi): its lamps in a row east-west. R. Elazar b. R.
+    // Shimon, and the Rambam (Beit HaBechirah 3:12): north-south.
     orientation: "eastWest",
   },
 

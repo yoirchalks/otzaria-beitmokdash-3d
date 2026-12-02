@@ -141,3 +141,29 @@ canvas {
   display: none;
 }
 
+.view-modes .view-modes__help {
+  min-width: 32px;
+  padding-inline: 0;
+  margin-inline-start: 4px;
+  font-weight: 600;
+}
+
+.view-help {
+  position: absolute;
+  top: 60px;
+  inset-inline-start: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgb(20 24 32 / 0.55);
+  color: #f4f1ea;
+  font-size: 13px;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.view-help[hidden] {
+  display: none;
+}

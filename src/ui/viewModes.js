@@ -19,6 +19,36 @@ export function createViewModes(
     walk: button("הליכה"),
   };
 
+  const helpButton = button("?");
+  helpButton.className = "view-modes__help";
+  helpButton.setAttribute("aria-label", "הצג או הסתר הוראות");
+
+  panel.append(buttons.orbit, buttons.walk, helpButton);
+
+  // Instructions for the current mode; can be hidden, remembered across
+  // visits.
+  const help = document.createElement("div");
+  help.className = "view-help";
+
+  const HELP = {
+    orbit: `
+      <span>גרירה – סיבוב · גלגלת – זום · גרירה ימנית – הזזה</span>
+      <span>W A S D – תנועה · Q / E – למטה / למעלה · Shift – מהר</span>
+    `,
+    walk: `
+      <span>עכבר – הסתכלות · W A S D או חיצים – הליכה · Shift – ריצה</span>
+      <span>Esc – שחרור העכבר</span>
+    `,
+  };
+
+  let showHelp = localStorage.getItem("mikdash.showHelp") !== "false";
+
+  helpButton.addEventListener("click", () => {
+    showHelp = !showHelp;
+    localStorage.setItem("mikdash.showHelp", String(showHelp));
+    refresh();
+  });
+
   // Prompt shown while walking without the mouse captured.
   const prompt = document.createElement("div");
   prompt.className = "walk-prompt";
@@ -29,7 +59,7 @@ export function createViewModes(
   crosshair.className = "walk-crosshair";
   crosshair.hidden = true;
 
-  container.append(panel, prompt, crosshair);
+  container.append(panel, help, prompt, crosshair);
 
   function button(text) {
     const element = document.createElement("button");
@@ -57,6 +87,9 @@ export function createViewModes(
 
     const locked = walker.isLocked();
 
+    helpButton.setAttribute("aria-pressed", String(showHelp));
+    help.innerHTML = HELP[mode];
+    help.hidden = !showHelp;
 
     prompt.hidden = mode !== "walk" || locked;
     crosshair.hidden = mode !== "walk" || !locked;

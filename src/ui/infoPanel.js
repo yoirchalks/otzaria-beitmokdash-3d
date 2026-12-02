@@ -132,7 +132,7 @@ export function createInfoPanel(
 
     let id;
 
-    if (viewModes.getMode() === "walk") {
+    if (viewModes.getMode() === "walk" && !viewModes.isDragLook()) {
       // The click that captures the mouse does not also identify.
       if (!down.locked) return;
 

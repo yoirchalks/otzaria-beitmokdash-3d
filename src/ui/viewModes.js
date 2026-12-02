@@ -35,6 +35,9 @@ export function createViewModes(
       <span>גרירה – סיבוב · גלגלת – זום · גרירה ימנית – הזזה</span>
       <span>W A S D – תנועה · Q / E – למטה / למעלה · Shift – מהר</span>
     `,
+    drag: `
+      <span>גרירה – הסתכלות · W A S D או חיצים – הליכה · Shift – ריצה</span>
+    `,
     walk: `
       <span>עכבר – הסתכלות · W A S D או חיצים – הליכה · Shift – ריצה</span>
       <span>Esc – שחרור העכבר</span>
@@ -88,11 +91,13 @@ export function createViewModes(
     const locked = walker.isLocked();
 
     helpButton.setAttribute("aria-pressed", String(showHelp));
-    help.innerHTML = HELP[mode];
+    const dragLook = walker.isDragLook();
+
+    help.innerHTML = HELP[mode === "walk" && dragLook ? "drag" : mode];
     help.hidden = !showHelp;
 
-    prompt.hidden = mode !== "walk" || locked;
-    crosshair.hidden = mode !== "walk" || !locked;
+    prompt.hidden = mode !== "walk" || locked || dragLook;
+    crosshair.hidden = mode !== "walk" || (!locked && !dragLook);
   }
 
   function setMode(next) {
@@ -146,6 +151,7 @@ export function createViewModes(
 
   walker.on("lock", refresh);
   walker.on("unlock", refresh);
+  walker.on("fallback", refresh);
 
   refresh();
 
@@ -154,5 +160,6 @@ export function createViewModes(
     setMode,
     getMode: () => mode,
     isLocked: () => walker.isLocked(),
+    isDragLook: () => walker.isDragLook(),
   };
 }

@@ -29,6 +29,12 @@ const KEYS = {
 
 const DOWN = new THREE.Vector3(0, -1, 0);
 
+// Drag-to-look sensitivity (radians per pixel), used where pointer lock is
+// unavailable, e.g. inside the Otzaria app's web view.
+const DRAG_SENSITIVITY = 0.004;
+// How long to wait for pointer lock before falling back to dragging.
+const LOCK_TIMEOUT = 600;
+
 export function createFirstPerson({ scene, camera, renderer }) {
   const look = new PointerLockControls(camera, renderer.domElement);
   const raycaster = new THREE.Raycaster();
@@ -44,6 +50,9 @@ export function createFirstPerson({ scene, camera, renderer }) {
   let fallSpeed = 0;
   let last = 0;
   let frame = 0;
+  // True once pointer lock has failed: look by dragging instead.
+  let dragLook = false;
+  let lockTimer = 0;
 
   raycaster.params.Points.threshold = 0.01;
   raycaster.params.Line.threshold = 0.01;
@@ -183,6 +192,84 @@ export function createFirstPerson({ scene, camera, renderer }) {
     pressed.clear();
   }
 
+  function fallBack() {
+    clearTimeout(lockTimer);
+
+    if (dragLook) return;
+
+    dragLook = true;
+    look.dispatchEvent({ type: "fallback" });
+  }
+
+  function lock() {
+    if (!active || dragLook) return;
+
+    const element = renderer.domElement;
+
+    if (!element.requestPointerLock) {
+      fallBack();
+      return;
+    }
+
+    try {
+      const request = element.requestPointerLock();
+
+      // Newer browsers return a promise that rejects when refused.
+      request?.catch?.(fallBack);
+    } catch {
+      fallBack();
+      return;
+    }
+
+    // Some web views neither lock nor report an error.
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(() => {
+      if (document.pointerLockElement !== element) fallBack();
+    }, LOCK_TIMEOUT);
+  }
+
+  document.addEventListener("pointerlockerror", fallBack);
+  look.addEventListener("lock", () => clearTimeout(lockTimer));
+
+  // Drag to look, when pointer lock is unavailable.
+  const euler = new THREE.Euler(0, 0, 0, "YXZ");
+  let dragging = null;
+
+  function onPointerDown(event) {
+    if (!active || !dragLook || event.button !== 0) return;
+
+    dragging = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    renderer.domElement.setPointerCapture(event.pointerId);
+  }
+
+  function onPointerMove(event) {
+    if (!dragging || event.pointerId !== dragging.id) return;
+
+    const dx = event.clientX - dragging.x;
+    const dy = event.clientY - dragging.y;
+
+    dragging.x = event.clientX;
+    dragging.y = event.clientY;
+
+    euler.setFromQuaternion(camera.quaternion);
+    euler.y += dx * DRAG_SENSITIVITY;
+    euler.x += dy * DRAG_SENSITIVITY;
+    euler.x = Math.max(
+      -Math.PI / 2 + 0.01,
+      Math.min(Math.PI / 2 - 0.01, euler.x),
+    );
+    camera.quaternion.setFromEuler(euler);
+  }
+
+  function onPointerUp(event) {
+    if (dragging?.id === event.pointerId) dragging = null;
+  }
+
+  renderer.domElement.addEventListener("pointerdown", onPointerDown);
+  renderer.domElement.addEventListener("pointermove", onPointerMove);
+  renderer.domElement.addEventListener("pointerup", onPointerUp);
+  renderer.domElement.addEventListener("pointercancel", onPointerUp);
+
   // Start walking at `position` (feet), facing `heading` (radians, 0 =
   // +Z).
   function start(position, heading = 0) {
@@ -204,6 +291,8 @@ export function createFirstPerson({ scene, camera, renderer }) {
 
   function stop() {
     active = false;
+    dragging = null;
+    clearTimeout(lockTimer);
     clear();
     cancelAnimationFrame(frame);
     window.removeEventListener("keydown", onKeyDown);
@@ -216,7 +305,8 @@ export function createFirstPerson({ scene, camera, renderer }) {
   return {
     start,
     stop,
-    lock: () => active && look.lock(),
+    lock,
+    isDragLook: () => dragLook,
     isActive: () => active,
     // Read the document directly: PointerLockControls fires its lock and
     // unlock events before updating its own isLocked flag.

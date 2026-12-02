@@ -38,6 +38,17 @@ export const KEILIM = {
     loavesPerStack: 6,
     // Menachot 96a (R. Yehuda): two tefachim between the stacks.
     stackGap: 2 * TEFACH,
+    // Menachot 11:6, 97a: four gold snifin, split at their tops, two for
+    // each stack; twenty-eight kanim like half hollow reeds, fourteen to
+    // each stack: none under the bottom loaf, which lies on the table,
+    // three under each of the middle loaves, two under the top one.
+    kanimUnder: [0, 3, 3, 3, 3, 2],
+    // Reconstruction: the kanim lie along the loaves on their turned-up
+    // ends, their ends held in the snifin, which stand on the floor north
+    // and south of the table. Sizes are reconstruction.
+    kanehRadius: ETZBA,
+    snifWidth: 2 * ETZBA,
+    snifFromTable: TEFACH / 2,
   },
 
   menorah: {

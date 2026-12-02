@@ -71,24 +71,52 @@ function createShulchan(scene, materials) {
   // Two stacks of loaves along the table, each loaf lying across it in
   // the shape of an open box: a flat floor on the table with its ends
   // turned up into walls, the top corners of each wall folded inward over
-  // the loaf as horns. Each loaf rests on the walls of the one below.
+  // the loaf as horns. Each loaf above the bottom rests on kanim laid on
+  // the walls of the one below.
   const bread = new THREE.MeshStandardMaterial({
     color: 0xc89a5c,
     roughness: 0.9,
   });
   const floorLength = s.loafLength - 2 * s.loafTurnUp;
   const t = s.loafThickness;
-  const pitch = s.loafTurnUp;
+  // The loaves above the bottom one rest on their kanim.
+  const loafY = [s.height];
+
+  for (let i = 1; i < s.loavesPerStack; i++) {
+    loafY.push(loafY[i - 1] + s.loafTurnUp + s.kanehRadius);
+  }
+
+  const stackTop = loafY[s.loavesPerStack - 1] + s.loafTurnUp;
   const floor = new THREE.BoxGeometry(s.loafWidth, t, floorLength);
   const wall = new THREE.BoxGeometry(s.loafWidth, s.loafTurnUp, t);
   const horn = new THREE.BoxGeometry(t, t, s.hornHeight);
   const centre = s.stackGap / 2 + s.loafWidth / 2;
+  const sw = s.snifWidth;
+  const snifZ = s.width / 2 + s.snifFromTable;
+  const kaneh = new THREE.CylinderGeometry(
+    s.kanehRadius,
+    s.kanehRadius,
+    2 * snifZ,
+    12,
+    1,
+    true,
+    0,
+    Math.PI,
+  );
+
+  // Lay it along Z with the curved half on top.
+  kaneh.rotateX(Math.PI / 2);
+  kaneh.rotateZ(Math.PI / 2);
+
+  const kanehGold = gold.clone();
+
+  kanehGold.side = THREE.DoubleSide;
 
   for (const dx of [-1, 1]) {
     for (let i = 0; i < s.loavesPerStack; i++) {
       const loaf = new THREE.Group();
 
-      loaf.position.set(dx * centre, s.height + pitch * i, 0);
+      loaf.position.set(dx * centre, loafY[i], 0);
       group.add(loaf);
       mesh(loaf, floor, bread, 0, t / 2, 0);
 
@@ -110,11 +138,52 @@ function createShulchan(scene, materials) {
       }
     }
 
+    // Kanim: half reeds lying along the loaves on the turned-up ends of
+    // the loaf below, their open side down, ends held in the snifin.
+    for (let i = 1; i < s.loavesPerStack; i++) {
+      const count = s.kanimUnder[i];
+      const step = s.loafWidth / (count + 1);
+
+      for (let k = 0; k < count; k++) {
+        mesh(
+          group,
+          kaneh,
+          kanehGold,
+          dx * centre - s.loafWidth / 2 + step * (k + 1),
+          loafY[i - 1] + s.loafTurnUp,
+          0,
+        );
+      }
+    }
+
+    // Snifin: two to each stack, north and south of the table, split at
+    // the top.
+    for (const dz of [-1, 1]) {
+      const snif = new THREE.Group();
+
+      snif.position.set(dx * centre, 0, dz * snifZ);
+      group.add(snif);
+      box(snif, sw, stackTop, sw, 0, stackTop / 2, 0, gold);
+
+      for (const side of [-1, 1]) {
+        box(
+          snif,
+          sw / 3,
+          TEFACH,
+          sw,
+          (side * sw) / 3,
+          stackTop + TEFACH / 2,
+          0,
+          gold,
+        );
+      }
+    }
+
     // Vayikra 24:7: frankincense on each stack, in a gold bowl (bazach)
     // with one long handle, standing on the floor of the top loaf. The
     // handle reaches out over the open side, toward the end of the table.
     // Shape is reconstruction.
-    const bowlY = s.height + pitch * (s.loavesPerStack - 1) + t;
+    const bowlY = loafY[s.loavesPerStack - 1] + t;
     const bowlHeight = TEFACH * 0.6;
     const bowlRadius = TEFACH;
     const handleLength = 4 * TEFACH;

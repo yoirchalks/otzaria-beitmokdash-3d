@@ -8,6 +8,10 @@ An interactive 3D illustration of the Second Temple, built with Three.js and pac
 - The soreg, hel, Ezrat Nashim and its chambers, the Nikanor gate and steps
 - The Azarah with the Ezrat Yisrael, dukhan and Ezrat Kohanim
 - The Ulam and Heichal, the Mizbeach with its ramp, and the Kiyor with its mukheni
+- The Heichal interior with the Menorah, Shulchan, golden Mizbeach, the two parochot and the Even HaShetiyah; the Ulam's tables, golden vine and chains
+- The slaughter area north of the Mizbeach, the tables by the ramp, and the ash heap and ma'arachah on top
+- Each chamber on its own: the Ezrat Nashim's four, the six across the Azarah walls, Beit HaMoked, Beit HaNitzotz, Beit Avtinas, the two by Nikanor and the Levites' instrument chambers
+- On the mount: stairs up to the Azarah gates, Levite guard posts, the two lower courts, officials' chambers, cisterns, a conjectural market and the thirteen shekalim chests
 - Overview mode (orbit, zoom, pan, keyboard) and first-person walking with stairs and collisions
 - Preset viewpoints, including the view west from the Mount of Olives along the Temple's axis
 - Click any structure to see what the sources state about it, kept apart from what the model reconstructs

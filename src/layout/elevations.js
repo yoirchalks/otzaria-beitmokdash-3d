@@ -1,9 +1,17 @@
+// Floor levels in amot above the Temple Mount surface.
+const templeMount = 0;
+
+// Middot 2:3: the hel is a ten-amah strip at the level of the mount; twelve
+// steps of half an amah climb from it to the Ezrat Nashim.
+const hel = templeMount;
+const ezratNashim = hel + 12 * 0.5;
+
 export const ELEVATIONS = {
-  templeMount: 0,
+  templeMount,
 
-  hel: 6,
+  hel,
 
-  ezratNashim: 6,
+  ezratNashim,
 
   ezratYisrael: 13.5,
 

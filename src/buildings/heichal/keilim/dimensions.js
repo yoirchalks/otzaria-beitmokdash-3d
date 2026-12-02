@@ -23,12 +23,19 @@ export const KEILIM = {
     width: 1,
     height: 1.5,
     // Menachot 98b (Rabbi): its length along the house, east-west.
-    // Menachot 96a: two stacks of six loaves, each loaf ten tefachim long
-    // and five wide, its ends turned up seven fingerbreadths.
+    // Menachot 11:4, 94b, 96a: two stacks of six loaves, each loaf ten
+    // tefachim long and five wide, shaped like an open box (teivah
+    // perutzah): laid across the table, two tefachim turned up at each
+    // end, its horns seven fingerbreadths high.
     loafLength: 10 * TEFACH,
     loafWidth: 5 * TEFACH,
     loafHeight: 7 * ETZBA,
+    loafTurnUp: 2 * TEFACH,
+    // Reconstruction: thickness of the dough.
+    loafThickness: 2 * ETZBA,
     loavesPerStack: 6,
+    // Menachot 96a (R. Yehuda): two tefachim between the stacks.
+    stackGap: 2 * TEFACH,
   },
 
   menorah: {

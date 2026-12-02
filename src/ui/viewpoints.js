@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { POSITIONS } from "../layout/index.js";
 import { ELEVATIONS } from "../layout/elevations.js";
+import { HEICHAL } from "../buildings/heichal/dimensions.js";
 
 const { heichal, azarah, mizbeach, ezratNashim, nikanor } = POSITIONS;
 const axis = heichal.z;
@@ -28,6 +29,22 @@ const VIEWPOINTS = [
     label: "העזרה",
     position: [azarah.x + 95, 110, azarah.z - 95],
     target: [azarah.x - 10, ELEVATIONS.azarah + 15, azarah.z],
+  },
+  {
+    // Inside the Heichal, just within the doorway, looking west toward
+    // the keilim and the parochot.
+    id: "heichalInside",
+    label: "בתוך ההיכל",
+    position: [
+      heichal.x + HEICHAL.heichalEast - 3,
+      ELEVATIONS.heichal + 5,
+      axis,
+    ],
+    target: [
+      heichal.x + HEICHAL.heichalCentre - 8,
+      ELEVATIONS.heichal + 2,
+      axis,
+    ],
   },
   {
     // Standing on the Mizbeach's south-east side, by the Ulam.

@@ -1,0 +1,91 @@
+import { HEICHAL as H } from "../dimensions.js";
+
+const TEFACH = 1 / 6;
+const ETZBA = TEFACH / 4;
+
+export { TEFACH, ETZBA };
+
+// Local frame: the Heichal's (X east, Z north, Y up from its floor).
+export const KEILIM = {
+  // Menachot 98b: the Shulchan in the north and the Menorah in the south,
+  // each two and a half amot from the wall; the golden Mizbeach between
+  // them, drawn a little outward (east).
+  wallGap: 2.5,
+
+  // Reconstruction: how far west of the Heichal's centre they stand
+  // (Menachot 98b: from the middle of the house inward). Verify.
+  westOfCentre: 8,
+  mizbeachOutward: 2,
+
+  shulchan: {
+    // Shemot 25:23: two amot long, one wide, one and a half high.
+    length: 2,
+    width: 1,
+    height: 1.5,
+    // Menachot 98b (Rabbi): its length along the house, east-west.
+    // Menachot 96a: two stacks of six loaves, each loaf ten tefachim long
+    // and five wide, its ends turned up seven fingerbreadths.
+    loafLength: 10 * TEFACH,
+    loafWidth: 5 * TEFACH,
+    loafHeight: 7 * ETZBA,
+    loavesPerStack: 6,
+  },
+
+  menorah: {
+    // Menachot 28b: eighteen tefachim high.
+    height: 18 * TEFACH,
+    // Reconstruction: span of the branches.
+    span: 2,
+    // "straight" — diagonal branches, as in the Rambam's drawing
+    // (commentary on Menachot 3:7); "round" — arcs.
+    branchStyle: "straight",
+    // Menachot 98b (Rabbi): its lamps in a row east-west.
+    orientation: "eastWest",
+  },
+
+  // Tamid 3:9: a stone with three steps in front of the Menorah, on
+  // which the kohen stood to prepare the lamps. Size is reconstruction.
+  menorahStone: {
+    steps: 3,
+    rise: 1 / 3,
+    tread: 1 / 3,
+    width: 1,
+  },
+
+  mizbeachHazahav: {
+    // Shemot 30:2: one amah by one amah, two amot high, with horns.
+    side: 1,
+    height: 2,
+    horn: 1 / 6,
+  },
+
+  // Yoma 5:2: the foundation stone, three fingerbreadths above the floor,
+  // where the Aron had stood. Its extent is reconstruction.
+  evenShetiyah: {
+    height: 3 * ETZBA,
+    length: 4,
+    width: 3,
+  },
+};
+
+const K = KEILIM;
+
+// Positions in the Heichal frame.
+K.at = {
+  shulchan: {
+    x: H.heichalCentre - K.westOfCentre,
+    z: H.interiorWidth / 2 - K.wallGap - K.shulchan.width / 2,
+  },
+  menorah: {
+    x: H.heichalCentre - K.westOfCentre,
+    z: -(H.interiorWidth / 2 - K.wallGap),
+  },
+  mizbeachHazahav: {
+    x: H.heichalCentre - K.westOfCentre + K.mizbeachOutward,
+    z: 0,
+  },
+  evenShetiyah: {
+    x: (H.kodeshEast + H.kodeshWest) / 2,
+    z: 0,
+  },
+};

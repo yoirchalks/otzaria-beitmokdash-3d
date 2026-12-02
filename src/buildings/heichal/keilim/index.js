@@ -1,0 +1,320 @@
+import * as THREE from "three";
+import { part } from "../../../layout/placement.js";
+import { KEILIM as K, TEFACH } from "./dimensions.js";
+
+function mesh(parent, geometry, material, x, y, z) {
+  const m = new THREE.Mesh(geometry, material);
+
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+
+  return m;
+}
+
+function box(parent, w, h, d, x, y, z, material) {
+  return mesh(parent, new THREE.BoxGeometry(w, h, d), material, x, y, z);
+}
+
+// A group for one kli, placed at (x, z) on the Heichal floor.
+function placed(scene, id, { x, z }) {
+  const group = part(scene, id);
+
+  group.position.set(x, 0, z);
+
+  return group;
+}
+
+const flameMaterial = new THREE.MeshStandardMaterial({
+  color: 0xffc46b,
+  emissive: 0xffa53a,
+  emissiveIntensity: 2.5,
+  roughness: 1,
+});
+
+function createShulchan(scene, materials) {
+  const s = K.shulchan;
+  const group = placed(scene, "shulchan", K.at.shulchan);
+  const gold = materials.gold;
+  const top = TEFACH / 2;
+  const leg = TEFACH / 2;
+
+  // Top, with its frame (misgeret) of a handbreadth below.
+  box(group, s.length, top, s.width, 0, s.height - top / 2, 0, gold);
+  box(
+    group,
+    s.length - leg,
+    TEFACH,
+    s.width - leg,
+    0,
+    s.height - top - TEFACH / 2,
+    0,
+    gold,
+  );
+
+  for (const dx of [-1, 1]) {
+    for (const dz of [-1, 1]) {
+      box(
+        group,
+        leg,
+        s.height - top,
+        leg,
+        dx * (s.length / 2 - leg / 2),
+        (s.height - top) / 2,
+        dz * (s.width / 2 - leg / 2),
+        gold,
+      );
+    }
+  }
+
+  // Two stacks of loaves along the table, each loaf lying across it.
+  const bread = new THREE.MeshStandardMaterial({
+    color: 0xc89a5c,
+    roughness: 0.9,
+  });
+  const loaf = new THREE.BoxGeometry(s.loafWidth, s.loafHeight, s.loafLength);
+  const gap = s.length / 2 - s.loafWidth / 2 - TEFACH;
+
+  for (const dx of [-1, 1]) {
+    for (let i = 0; i < s.loavesPerStack; i++) {
+      mesh(
+        group,
+        loaf,
+        bread,
+        dx * gap,
+        s.height + s.loafHeight * (i + 0.5),
+        0,
+      );
+    }
+
+    // Vayikra 24:7: frankincense on each stack, in a gold bowl
+    // (bazach). Shape is reconstruction.
+    mesh(
+      group,
+      new THREE.CylinderGeometry(TEFACH, TEFACH * 0.7, TEFACH * 0.6, 16),
+      gold,
+      dx * gap,
+      s.height + s.loafHeight * s.loavesPerStack + TEFACH * 0.3,
+      0,
+    );
+  }
+}
+
+function createMenorah(scene, materials) {
+  const m = K.menorah;
+  const group = placed(scene, "menorah", K.at.menorah);
+  const gold = materials.gold;
+  const stem = 0.07;
+  const baseHeight = 3 * TEFACH;
+  const lampY = m.height;
+  const arm = new THREE.Group();
+
+  group.add(arm);
+
+  // Lamps in a row east-west, or north-south.
+  if (m.orientation !== "eastWest") arm.rotation.y = Math.PI / 2;
+
+  // Base on three legs.
+  for (let i = 0; i < 3; i++) {
+    const angle = (i / 3) * Math.PI * 2 + Math.PI / 2;
+    const foot = mesh(
+      arm,
+      new THREE.CylinderGeometry(0.04, 0.06, baseHeight * 1.1, 8),
+      gold,
+      Math.cos(angle) * 0.22,
+      baseHeight / 2,
+      Math.sin(angle) * 0.22,
+    );
+
+    foot.rotation.set(Math.sin(angle) * 0.5, 0, -Math.cos(angle) * 0.5);
+  }
+
+  mesh(
+    arm,
+    new THREE.CylinderGeometry(0.12, 0.15, 0.08, 16),
+    gold,
+    0,
+    baseHeight,
+    0,
+  );
+
+  // Central stem.
+  mesh(
+    arm,
+    new THREE.CylinderGeometry(stem, stem, lampY - baseHeight, 12),
+    gold,
+    0,
+    (lampY + baseHeight) / 2,
+    0,
+  );
+
+  // Knobs (kaftorim) on the stem.
+  const knob = new THREE.SphereGeometry(stem * 1.8, 12, 8);
+  const branchStart = [0.5, 0.65, 0.8].map(
+    (k) => baseHeight + (lampY - baseHeight) * k,
+  );
+
+  for (const y of branchStart) mesh(arm, knob, gold, 0, y - 0.06, 0);
+
+  // Three branches on each side, reaching the height of the stem.
+  const spacing = m.span / 6;
+  const lampXs = [0];
+
+  for (let i = 0; i < 3; i++) {
+    const reach = spacing * (3 - i);
+    const fromY = branchStart[i];
+
+    for (const side of [-1, 1]) {
+      const x = side * reach;
+
+      lampXs.push(x);
+
+      if (m.branchStyle === "round") {
+        // A curve outward from the stem, then up to the lamp.
+        const rise = lampY - fromY;
+        const curve = new THREE.CatmullRomCurve3(
+          Array.from({ length: 9 }, (_, j) => {
+            const angle = (j / 8) * (Math.PI / 2);
+
+            return new THREE.Vector3(
+              x * Math.sin(angle),
+              fromY + rise * (1 - Math.cos(angle)),
+              0,
+            );
+          }),
+        );
+
+        mesh(
+          arm,
+          new THREE.TubeGeometry(curve, 24, stem * 0.8, 8),
+          gold,
+          0,
+          0,
+          0,
+        );
+      } else {
+        // Straight, rising diagonally from the stem to the lamp.
+        const dx = x;
+        const dy = lampY - fromY;
+        const length = Math.hypot(dx, dy);
+        const branch = mesh(
+          arm,
+          new THREE.CylinderGeometry(stem * 0.8, stem * 0.8, length, 10),
+          gold,
+          dx / 2,
+          fromY + dy / 2,
+          0,
+        );
+
+        branch.rotation.z = -Math.atan2(dx, dy);
+      }
+
+      mesh(arm, knob, gold, x * 0.7, fromY + (lampY - fromY) * 0.7, 0);
+    }
+  }
+
+  // Lamps, turned toward the middle one (Menachot 98b), with flames.
+  const lamp = new THREE.CylinderGeometry(0.09, 0.05, 0.08, 12);
+  const flame = new THREE.ConeGeometry(0.03, 0.12, 8);
+
+  for (const x of lampXs) {
+    mesh(arm, lamp, gold, x, lampY + 0.04, 0);
+
+    const light = mesh(arm, flame, flameMaterial, x, lampY + 0.14, 0);
+
+    // Leaning toward the middle lamp.
+    light.rotation.z = Math.sign(x) * 0.35;
+    light.castShadow = false;
+  }
+
+  // Tamid 3:9: the stone with three steps in front of it, on the north.
+  const st = K.menorahStone;
+  const stone = materials.carvedStone;
+
+  for (let i = 0; i < st.steps; i++) {
+    const height = st.rise * (st.steps - i);
+
+    box(
+      group,
+      st.width,
+      height,
+      st.tread,
+      0,
+      height / 2,
+      0.6 + st.tread * (st.steps - i - 0.5),
+      stone,
+    );
+  }
+}
+
+function createMizbeachHazahav(scene, materials) {
+  const a = K.mizbeachHazahav;
+  const group = placed(scene, "mizbeachHazahav", K.at.mizbeachHazahav);
+  const gold = materials.gold;
+
+  box(group, a.side, a.height, a.side, 0, a.height / 2, 0, gold);
+
+  // Shemot 30:3: a crown (zer) around the top.
+  box(group, a.side + 0.08, 0.08, a.side + 0.08, 0, a.height - 0.12, 0, gold);
+
+  for (const dx of [-1, 1]) {
+    for (const dz of [-1, 1]) {
+      box(
+        group,
+        a.horn,
+        a.horn,
+        a.horn,
+        dx * (a.side / 2 - a.horn / 2),
+        a.height + a.horn / 2,
+        dz * (a.side / 2 - a.horn / 2),
+        gold,
+      );
+    }
+  }
+
+  // Coals and incense on top.
+  box(
+    group,
+    a.side * 0.6,
+    0.03,
+    a.side * 0.6,
+    0,
+    a.height + 0.015,
+    0,
+    flameMaterial,
+  );
+}
+
+function createEvenShetiyah(scene) {
+  const e = K.evenShetiyah;
+  const group = placed(scene, "evenShetiyah", K.at.evenShetiyah);
+  const rock = new THREE.MeshStandardMaterial({
+    color: 0x9d9284,
+    roughness: 1,
+    flatShading: true,
+  });
+
+  // An irregular low rock.
+  const geometry = new THREE.CylinderGeometry(1, 1.05, e.height, 9, 1);
+  geometry.scale(e.length / 2, 1, e.width / 2);
+
+  const position = geometry.attributes.position;
+
+  for (let i = 0; i < position.count; i++) {
+    const wobble = 1 + Math.sin(i * 12.9898) * 0.08;
+
+    position.setX(i, position.getX(i) * wobble);
+    position.setZ(i, position.getZ(i) * wobble);
+  }
+
+  geometry.computeVertexNormals();
+  mesh(group, geometry, rock, 0, e.height / 2, 0);
+}
+
+export function createHeichalKeilim(scene, materials) {
+  createShulchan(scene, materials);
+  createMenorah(scene, materials);
+  createMizbeachHazahav(scene, materials);
+  createEvenShetiyah(scene);
+}

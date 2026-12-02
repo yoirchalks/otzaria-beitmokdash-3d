@@ -51,6 +51,18 @@ export const HEICHAL = {
   stepRise: 0.5,
   stepTread: 0.5,
 
+  // Middot 4:7, east to west after the Ulam: the Heichal wall 6, the
+  // Heichal 40, the amah traksin 1, the Kodesh HaKodashim 20, the wall 6,
+  // the cell 6 and the cell's wall 5. North to south: 20 inside, with walls
+  // and cells on each side making up the 70.
+  heichalLength: 40,
+  traksin: 1,
+  kodeshHakodashimLength: 20,
+  interiorWidth: 20,
+
+  // Middot 4:6: the lower storey is 40 high.
+  interiorHeight: 40,
+
   // Tiferet Yisrael: the steps span the full width of the building.
   stepsWidth: LAYOUT_DIMENSIONS.heichal.depth,
 };
@@ -65,3 +77,10 @@ H.ulamWest = H.east - H.ulamWallThickness - H.ulamDepth;
 
 // Height of the walls above the floor (the base makes up the rest).
 H.wallHeight = H.height - H.baseHeight;
+
+// Interior, from east to west (local X).
+H.heichalEast = H.ulamWest - H.heichalWallThickness;
+H.heichalWest = H.heichalEast - H.heichalLength;
+H.kodeshEast = H.heichalWest - H.traksin;
+H.kodeshWest = H.kodeshEast - H.kodeshHakodashimLength;
+H.heichalCentre = (H.heichalEast + H.heichalWest) / 2;

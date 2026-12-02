@@ -5,7 +5,11 @@
 //   name           — Hebrew name
 //   sources        — facts from the sources, each with its reference
 //   reconstruction — choices made for the model that no source fixes
+import { KEILIM_CATALOG } from "./keilim.js";
+
 export const CATALOG = {
+  ...KEILIM_CATALOG,
+
   templeMount: {
     name: "הר הבית",
     sources: [
@@ -230,9 +234,15 @@ export const CATALOG = {
       ["מאה על מאה ברום מאה", "מידות ד:ו"],
       ["פתחו גובהו עשרים אמה ורוחבו עשר, וארבע דלתות לו", "מידות ד:א"],
       ["הדלתות נפתחות לפני עבודת הבוקר", "תמיד ג:ז"],
+      [
+        "ההיכל ארבעים אמה, אמה טרקסין, וקודש הקדשים עשרים; רחבו מבפנים עשרים",
+        "מידות ד:ז",
+      ],
+      ["גובה הקומה התחתונה ארבעים אמה", "מידות ד:ו"],
+      ["כולו מחופה זהב חוץ מאחורי הדלתות", "מידות ד:א"],
     ],
     reconstruction: [
-      "הבית ותאיו מוצגים כגוש אחד; פנים ההיכל טרם נבנה",
+      "התאים, המסיבה והעלייה מוצגים כבנייה מלאה סביב הקומה התחתונה",
       "צורת הגג",
     ],
   },

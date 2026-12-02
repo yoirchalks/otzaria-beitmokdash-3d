@@ -1,19 +1,23 @@
 import { createBlock } from "../../buildingBlocks.js";
 import { AZARAH as A } from "./dimensions.js";
 
-// A wall running east-west at `z`, from `fromX` to `toX`, with gate
-// openings. Each gate is `{ x, sill }`: its centre, and the floor level
-// its threshold is raised to.
+// A wall running east-west at `z`, from `fromX` to `toX`, with openings.
+// Each is `{ x, sill, width, height }`: its centre, the floor level its
+// threshold is raised to, and its size (a gate's by default). An opening
+// as tall as the wall leaves no lintel.
 function createGatedWall(scene, material, z, fromX, toX, gates) {
   const t = A.wallThickness;
   const h = A.wallHeight;
-  const halfGate = A.gateWidth / 2;
 
   const sorted = [...gates].sort((a, b) => a.x - b.x);
 
   let start = fromX;
 
-  for (const { x: gateX, sill } of sorted) {
+  for (const gate of sorted) {
+    const { x: gateX, sill } = gate;
+    const width = gate.width ?? A.gateWidth;
+    const height = gate.height ?? A.gateHeight;
+    const halfGate = width / 2;
     const end = gateX - halfGate;
 
     createBlock(
@@ -29,23 +33,25 @@ function createGatedWall(scene, material, z, fromX, toX, gates) {
 
     // Threshold, level with the court floor inside.
     if (sill > 0) {
-      createBlock(scene, A.gateWidth, sill, t, gateX, sill / 2, z, material);
+      createBlock(scene, width, sill, t, gateX, sill / 2, z, material);
     }
 
     // Wall above the opening.
-    const top = sill + A.gateHeight;
+    const top = sill + height;
     const lintel = h - top;
 
-    createBlock(
-      scene,
-      A.gateWidth,
-      lintel,
-      t,
-      gateX,
-      top + lintel / 2,
-      z,
-      material,
-    );
+    if (lintel > 0) {
+      createBlock(
+        scene,
+        width,
+        lintel,
+        t,
+        gateX,
+        top + lintel / 2,
+        z,
+        material,
+      );
+    }
 
     start = gateX + halfGate;
   }
@@ -62,11 +68,23 @@ export function createAzarahWalls(scene, materials) {
   const fromX = A.west - t;
   const toX = A.east;
 
-  const gateX = (gates) =>
-    gates.map((gate) => ({
-      x: A.east - gate.fromEast,
-      sill: A.floorLevelAt(gate.fromEast),
-    }));
+  // Gates, unless a building stands across them (Beit HaMoked), and the
+  // doors through the wall inside the chambers that straddle it.
+  const openings = (side, gates) => [
+    ...gates
+      .filter((gate) => !A.chambers.some((c) => c.overGate === gate.name))
+      .map((gate) => ({
+        x: A.east - gate.fromEast,
+        sill: A.floorLevelAt(gate.fromEast),
+      })),
+    ...A.chambers
+      .filter((c) => c.side === side && c.wallOpening)
+      .map((c) => ({
+        x: A.east - (c.from + c.to) / 2,
+        sill: A.floorLevelAt((c.from + c.to) / 2),
+        ...c.wallOpening,
+      })),
+  ];
 
   createGatedWall(
     scene,
@@ -74,7 +92,7 @@ export function createAzarahWalls(scene, materials) {
     A.depth / 2 + t / 2,
     fromX,
     toX,
-    gateX(A.northGates),
+    openings("north", A.northGates),
   );
 
   createGatedWall(
@@ -83,7 +101,7 @@ export function createAzarahWalls(scene, materials) {
     -A.depth / 2 - t / 2,
     fromX,
     toX,
-    gateX(A.southGates),
+    openings("south", A.southGates),
   );
 
   // West wall, behind the Heichal; no gates.

@@ -99,3 +99,123 @@ AZARAH.northGates = [
   { name: "שער הקרבן", fromEast: 65 },
   { name: "שער הניצוץ", fromEast: 30 },
 ];
+
+// Chambers built across the north and south walls, half inside the Azarah
+// and half outside it (Yoma 25a: Lishkat HaGazit was half in the kodesh
+// and half in the chol). Middot 5:3-4 names them but gives no sizes or
+// positions: spans (`from`/`to`, amot from the eastern edge), depths and
+// heights are reconstruction. `inside`/`outside` are depths beyond the
+// wall's inner and outer faces; `behind` starts a room that far outside
+// the wall instead of straddling it.
+const CHAMBER_HEIGHT = 14;
+const DOOR = { width: 4, height: 7 };
+
+AZARAH.chamberHeight = CHAMBER_HEIGHT;
+AZARAH.chamberWall = 1;
+AZARAH.chamberDoor = DOOR;
+
+AZARAH.chambers = [
+  // North (Middot 5:4). Gazit and Golah side by side; HaEtzim behind
+  // both, "and the roof of the three was level".
+  {
+    id: "lishkatHagazit",
+    side: "north",
+    from: 36,
+    to: 48,
+    inside: 6,
+    outside: 4,
+    door: true,
+    wallOpening: DOOR,
+  },
+  {
+    id: "lishkatHagolah",
+    side: "north",
+    from: 48,
+    to: 59,
+    inside: 6,
+    outside: 4,
+    door: true,
+    wallOpening: DOOR,
+  },
+  {
+    id: "lishkatHaetzimAzarah",
+    side: "north",
+    from: 36,
+    to: 59,
+    behind: 4,
+    outside: 5,
+  },
+
+  // Middot 1:6-7: Beit HaMoked, a large domed hall across its gate, half
+  // in the kodesh and half in the chol, with an opening to the Azarah and
+  // one to the hel.
+  {
+    id: "beitHamoked",
+    side: "north",
+    from: 88,
+    to: 112,
+    inside: 8,
+    outside: 8,
+    height: AZARAH.wallHeight,
+    overGate: "שער בית המוקד",
+    wallOpening: { width: 22, height: AZARAH.wallHeight },
+    moked: true,
+  },
+
+  // South (Middot 5:3). HaMadichin beside HaParvah, with a stair up to
+  // its roof.
+  {
+    id: "lishkatHamelach",
+    side: "south",
+    from: 38,
+    to: 57,
+    inside: 6,
+    outside: 4,
+    door: true,
+    wallOpening: DOOR,
+  },
+  {
+    id: "lishkatHaparvah",
+    side: "south",
+    from: 72,
+    to: 84,
+    inside: 6,
+    outside: 4,
+    door: true,
+    wallOpening: DOOR,
+  },
+  {
+    id: "lishkatHamadichin",
+    side: "south",
+    from: 84,
+    to: 94,
+    inside: 6,
+    outside: 4,
+    door: true,
+    wallOpening: DOOR,
+  },
+];
+
+// Upper rooms on the wall over a gate (Middot 1:5: Beit HaNitzotz; Yoma
+// 1:5: the upper room of Beit Avtinas). Which gate Beit Avtinas stood over
+// and the sizes are reconstruction.
+AZARAH.upperRooms = [
+  {
+    id: "beitHanitzotz",
+    side: "north",
+    gate: "שער הניצוץ",
+    length: 16,
+    inside: 5,
+    outside: 5,
+    height: 10,
+  },
+  {
+    id: "beitAvtinas",
+    side: "south",
+    gate: "שער המים",
+    length: 16,
+    inside: 5,
+    outside: 5,
+    height: 10,
+  },
+];

@@ -6,9 +6,11 @@
 //   sources        — facts from the sources, each with its reference
 //   reconstruction — choices made for the model that no source fixes
 import { KEILIM_CATALOG } from "./keilim.js";
+import { CHAMBERS_CATALOG } from "./chambers.js";
 
 export const CATALOG = {
   ...KEILIM_CATALOG,
+  ...CHAMBERS_CATALOG,
 
   templeMount: {
     name: "הר הבית",

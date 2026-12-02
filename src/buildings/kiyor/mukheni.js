@@ -107,6 +107,7 @@ function createPit(scene, materials, z) {
   water.rotation.x = -Math.PI / 2;
   water.position.set(0, K.waterLevel, z);
   water.receiveShadow = true;
+  water.userData.noWalk = true;
   water.onBeforeRender = () => {
     const t = performance.now() / 1000;
 

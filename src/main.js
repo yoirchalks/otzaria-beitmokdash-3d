@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { createScene, startRenderLoop } from "./scene.js";
 import { createMaterials } from "./materials.js";
 
@@ -13,6 +14,8 @@ import { createKiyor } from "./buildings/kiyor/index.js";
 import { mergeStaticMeshes } from "./scene/mergeStaticMeshes.js";
 
 import { POSITIONS, placeStructure } from "./layout/index.js";
+import { createViewModes } from "./ui/viewModes.js";
+import { CHULDAH } from "./buildings/templeMount/chuldah/dimensions.js";
 
 const viewport = document.getElementById("viewport");
 const materials = createMaterials();
@@ -58,4 +61,11 @@ placeStructure(scene, "soreg", createSoreg, materials, POSITIONS.templeMount);
 placeStructure(scene, "hel", createHel, materials, POSITIONS.templeMount);
 
 // Start rendering
+// Walking starts at the top of the western Chuldah passage, facing north
+// towards the Temple.
+createViewModes(viewport, sceneSetup, {
+  spawn: new THREE.Vector3(CHULDAH.gates[0].at, 0, CHULDAH.exitZ + 6),
+  heading: 0,
+});
+
 startRenderLoop(sceneSetup);

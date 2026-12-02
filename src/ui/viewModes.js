@@ -1,0 +1,120 @@
+import * as THREE from "three";
+import { createFirstPerson } from "../scene/firstPerson.js";
+
+// Switch between the overview (orbit) and walking on foot.
+export function createViewModes(
+  container,
+  { scene, camera, renderer, controls, keyboard },
+  { spawn, heading = 0 },
+) {
+  const walker = createFirstPerson({ scene, camera, renderer });
+
+  const panel = document.createElement("div");
+  panel.className = "view-modes";
+  panel.setAttribute("role", "group");
+  panel.setAttribute("aria-label", "מצב תצוגה");
+
+  const buttons = {
+    orbit: button("מבט על"),
+    walk: button("הליכה"),
+  };
+
+  // Prompt shown while walking without the mouse captured.
+  const prompt = document.createElement("div");
+  prompt.className = "walk-prompt";
+  prompt.innerHTML = `<strong>לחצו בכל מקום כדי להסתכל וללכת</strong>`;
+  prompt.hidden = true;
+
+  const crosshair = document.createElement("div");
+  crosshair.className = "walk-crosshair";
+  crosshair.hidden = true;
+
+  container.append(panel, prompt, crosshair);
+
+  function button(text) {
+    const element = document.createElement("button");
+
+    element.type = "button";
+    element.textContent = text;
+
+    return element;
+  }
+
+  // Saved overview camera, restored on leaving walk mode.
+  const saved = {
+    position: new THREE.Vector3(),
+    quaternion: new THREE.Quaternion(),
+    target: new THREE.Vector3(),
+  };
+  const orbitUpdate = controls.update.bind(controls);
+
+  let mode = "orbit";
+
+  function refresh() {
+    for (const [name, element] of Object.entries(buttons)) {
+      element.setAttribute("aria-pressed", String(name === mode));
+    }
+
+    const locked = walker.isLocked();
+
+
+    prompt.hidden = mode !== "walk" || locked;
+    crosshair.hidden = mode !== "walk" || !locked;
+  }
+
+  function setMode(next) {
+    if (next === mode) return;
+
+    if (next === "walk") {
+      saved.position.copy(camera.position);
+      saved.quaternion.copy(camera.quaternion);
+      saved.target.copy(controls.target);
+
+      // The render loop keeps calling controls.update(); make it leave
+      // the camera alone while walking.
+      controls.enabled = false;
+      controls.update = () => false;
+      keyboard?.setEnabled(false);
+
+      // A wider view on foot.
+      saved.fov = camera.fov;
+      camera.fov = 70;
+      camera.updateProjectionMatrix();
+
+      walker.start(spawn, heading);
+    } else {
+      walker.stop();
+
+      camera.fov = saved.fov;
+      camera.updateProjectionMatrix();
+
+      camera.position.copy(saved.position);
+      camera.quaternion.copy(saved.quaternion);
+      controls.target.copy(saved.target);
+      controls.update = orbitUpdate;
+      controls.enabled = true;
+      keyboard?.setEnabled(true);
+    }
+
+    mode = next;
+    refresh();
+  }
+
+  buttons.orbit.addEventListener("click", () => setMode("orbit"));
+  buttons.walk.addEventListener("click", () => {
+    setMode("walk");
+    walker.lock();
+  });
+  // Click the prompt or anywhere on the scene to look around again.
+  prompt.addEventListener("click", () => walker.lock());
+  renderer.domElement.addEventListener("click", () => {
+    if (mode === "walk" && !walker.isLocked()) walker.lock();
+  });
+
+  walker.on("lock", refresh);
+  walker.on("unlock", refresh);
+
+  refresh();
+
+  return { setMode, getMode: () => mode };
+}

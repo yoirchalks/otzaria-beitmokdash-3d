@@ -69,3 +69,75 @@ canvas {
   font-variant-numeric: tabular-nums;
   direction: ltr;
 }
+
+.view-modes {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 16px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgb(20 24 32 / 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.view-modes button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #f4f1ea;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.view-modes button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.view-modes button[aria-pressed="true"] {
+  background: #f4f1ea;
+  color: #1d1d1b;
+}
+
+.walk-prompt {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 26px;
+  border-radius: 12px;
+  background: rgb(20 24 32 / 0.7);
+  color: #f4f1ea;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.walk-prompt strong {
+  font-size: 18px;
+}
+
+.walk-crosshair {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+
+.walk-prompt[hidden],
+.walk-crosshair[hidden] {
+  display: none;
+}
+

@@ -1,0 +1,226 @@
+import * as THREE from "three";
+import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+
+// Walking on foot: mouse to look (pointer lock), WASD or arrows to walk,
+// Shift to run. No flying: the walker stays on whatever floor is under
+// them, climbs steps up to `maxStep`, falls off edges and is stopped by
+// walls. Units are amot.
+const EYE_HEIGHT = 3.2;
+// Middot 2:6: the first step up to the Ezrat Kohanim is a full amah.
+const MAX_STEP = 1.05;
+const RADIUS = 0.6;
+// Look-ahead at shin height. Kept short so the riser of the step after
+// next on a stair (half-amah treads) does not count as a wall.
+const SHIN_REACH = 0.2;
+const WALK_SPEED = 3;
+const RUN_SPEED = 8;
+const GRAVITY = 40;
+
+const KEYS = {
+  KeyW: [0, 1],
+  ArrowUp: [0, 1],
+  KeyS: [0, -1],
+  ArrowDown: [0, -1],
+  KeyA: [-1, 0],
+  ArrowLeft: [-1, 0],
+  KeyD: [1, 0],
+  ArrowRight: [1, 0],
+};
+
+const DOWN = new THREE.Vector3(0, -1, 0);
+
+export function createFirstPerson({ scene, camera, renderer }) {
+  const look = new PointerLockControls(camera, renderer.domElement);
+  const raycaster = new THREE.Raycaster();
+  const pressed = new Set();
+  const feet = new THREE.Vector3();
+  const forward = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const move = new THREE.Vector3();
+  const origin = new THREE.Vector3();
+
+  let active = false;
+  let running = false;
+  let fallSpeed = 0;
+  let last = 0;
+  let frame = 0;
+
+  raycaster.params.Points.threshold = 0.01;
+  raycaster.params.Line.threshold = 0.01;
+
+  // Solid surfaces only: skip the sky dome and other back-faced or
+  // see-through helpers.
+  const solid = (hit) =>
+    hit.object.isMesh &&
+    hit.object.visible &&
+    hit.object.material.side !== THREE.BackSide &&
+    !hit.object.material.transparent;
+
+  function firstHit(from, direction, far) {
+    raycaster.set(from, direction);
+    raycaster.far = far;
+
+    return raycaster.intersectObjects(scene.children, true).find(solid);
+  }
+
+  // Height of the floor under (x, z), looking down from just above the
+  // highest step the walker could take.
+  function floorAt(x, z, fromY) {
+    origin.set(x, fromY + MAX_STEP + 0.05, z);
+
+    const hit = firstHit(origin, DOWN, 500);
+
+    // Surfaces marked not walkable (water) act as an edge.
+    if (hit?.object.userData.noWalk) return Infinity;
+
+    return hit?.point.y ?? -Infinity;
+  }
+
+  // Is the way from the feet along `direction` for `distance` blocked at
+  // shin (above a step) or head height?
+  function blocked(direction, distance) {
+    const rays = [
+      [MAX_STEP + 0.1, SHIN_REACH],
+      [EYE_HEIGHT - 0.2, RADIUS],
+    ];
+
+    for (const [height, reach] of rays) {
+      origin.set(feet.x, feet.y + height, feet.z);
+
+      if (firstHit(origin, direction, distance + reach)) return true;
+    }
+
+    return false;
+  }
+
+  function tryMove(dx, dz) {
+    const distance = Math.hypot(dx, dz);
+
+    if (distance === 0) return;
+
+    const direction = new THREE.Vector3(dx / distance, 0, dz / distance);
+
+    if (blocked(direction, distance)) return false;
+
+    const floor = floorAt(feet.x + dx, feet.z + dz, feet.y);
+
+    if (floor > feet.y + MAX_STEP) return false;
+
+    feet.x += dx;
+    feet.z += dz;
+
+    return true;
+  }
+
+  function update(delta) {
+    let x = 0;
+    let z = 0;
+
+    for (const code of pressed) {
+      x += KEYS[code][0];
+      z += KEYS[code][1];
+    }
+
+    if (x !== 0 || z !== 0) {
+      camera.getWorldDirection(forward);
+      forward.y = 0;
+      forward.normalize();
+      right.crossVectors(forward, camera.up).normalize();
+
+      move
+        .copy(forward)
+        .multiplyScalar(z)
+        .addScaledVector(right, x)
+        .normalize()
+        .multiplyScalar((running ? RUN_SPEED : WALK_SPEED) * delta);
+
+      // Slide along walls: try the full step, then each axis alone.
+      if (!tryMove(move.x, move.z)) {
+        tryMove(move.x, 0);
+        tryMove(0, move.z);
+      }
+    }
+
+    // Stand on the floor, stepping up or falling as needed.
+    const floor = floorAt(feet.x, feet.z, feet.y);
+
+    if (floor >= feet.y - 0.01) {
+      feet.y = floor;
+      fallSpeed = 0;
+    } else {
+      fallSpeed += GRAVITY * delta;
+      feet.y = Math.max(floor, feet.y - fallSpeed * delta);
+    }
+
+    camera.position.set(feet.x, feet.y + EYE_HEIGHT, feet.z);
+  }
+
+  function loop(now) {
+    const delta = Math.min((now - last) / 1000, 0.05);
+
+    last = now;
+    update(delta);
+    frame = requestAnimationFrame(loop);
+  }
+
+  function onKeyDown(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    running = event.shiftKey;
+
+    if (event.code in KEYS) {
+      pressed.add(event.code);
+      event.preventDefault();
+    }
+  }
+
+  function onKeyUp(event) {
+    running = event.shiftKey;
+    pressed.delete(event.code);
+  }
+
+  function clear() {
+    pressed.clear();
+  }
+
+  // Start walking at `position` (feet), facing `heading` (radians, 0 =
+  // +Z).
+  function start(position, heading = 0) {
+    feet.copy(position);
+    fallSpeed = 0;
+    feet.y = floorAt(feet.x, feet.z, feet.y);
+
+    camera.position.set(feet.x, feet.y + EYE_HEIGHT, feet.z);
+    camera.rotation.set(0, heading + Math.PI, 0, "YXZ");
+
+    active = true;
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", clear);
+
+    last = performance.now();
+    frame = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    active = false;
+    clear();
+    cancelAnimationFrame(frame);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("blur", clear);
+
+    if (document.pointerLockElement === renderer.domElement) look.unlock();
+  }
+
+  return {
+    start,
+    stop,
+    lock: () => active && look.lock(),
+    isActive: () => active,
+    // Read the document directly: PointerLockControls fires its lock and
+    // unlock events before updating its own isLocked flag.
+    isLocked: () => document.pointerLockElement === renderer.domElement,
+    on: (event, handler) => look.addEventListener(event, handler),
+  };
+}

@@ -219,3 +219,24 @@ AZARAH.upperRooms = [
     height: 10,
   },
 ];
+
+// Stairs from the mount up to each side gate (and to Beit HaMoked's door
+// to the hel), straight out from the wall, half-amah rise and tread. No
+// source describes them; they cross the hel and pass through the soreg.
+AZARAH.approaches = [
+  ...AZARAH.northGates.map((gate) => ({ side: "north", ...gate })),
+  ...AZARAH.southGates.map((gate) => ({ side: "south", ...gate })),
+].map((gate) => {
+  const building = AZARAH.chambers.find((c) => c.overGate === gate.name);
+
+  return {
+    side: gate.side,
+    fromEast: gate.fromEast,
+    width: building ? 6 : AZARAH.gateWidth,
+    // Outward distance from the wall's outer face where the stair starts.
+    start: building ? building.outside : 0,
+  };
+});
+
+AZARAH.approachRise = 0.5;
+AZARAH.approachTread = 0.5;

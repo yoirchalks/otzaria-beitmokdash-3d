@@ -3,6 +3,7 @@ import { createAzarahFloor } from "./floor.js";
 import { createAzarahWalls } from "./walls.js";
 import { createAzarahCourts } from "./courts.js";
 import { createAzarahChambers } from "./chambers.js";
+import { createAzarahApproaches } from "./approaches.js";
 
 export function createAzarah(scene, materials) {
   createAzarahFoundation(scene, materials);
@@ -10,4 +11,5 @@ export function createAzarah(scene, materials) {
   createAzarahCourts(scene, materials);
   createAzarahWalls(scene, materials);
   createAzarahChambers(scene, materials);
+  createAzarahApproaches(scene, materials);
 }

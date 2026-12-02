@@ -5,6 +5,7 @@ import { createRoyalStoa } from "./templeMount/royalStoa/index.js";
 import { createTempleMountGates } from "./templeMount/gates/index.js";
 import { part } from "../layout/placement.js";
 import { createGuardPosts } from "./templeMount/precinct/guardPosts.js";
+import { createCourts } from "./templeMount/precinct/courts.js";
 import { createChuldahPassages } from "./templeMount/chuldah/index.js";
 
 export function createTempleMount(scene, materials) {
@@ -15,4 +16,5 @@ export function createTempleMount(scene, materials) {
   createTempleMountPorticoes(part(scene, "porticoes"), materials);
   createRoyalStoa(part(scene, "royalStoa"), materials);
   createGuardPosts(scene, materials);
+  createCourts(scene, materials);
 }

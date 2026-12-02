@@ -1,6 +1,19 @@
 # Otzaria Beit HaMikdash 3D
 
-An interactive 3D illustration of the Temple courtyard, built with Three.js and packaged as an Otzaria plugin. The interface and plugin metadata are in Hebrew.
+An interactive 3D illustration of the Second Temple, built with Three.js and packaged as an Otzaria plugin. The interface and plugin metadata are in Hebrew.
+
+## Features
+
+- The Temple Mount with its walls and five gates, the Chuldah passages, porticoes and Royal Stoa
+- The soreg, hel, Ezrat Nashim and its chambers, the Nikanor gate and steps
+- The Azarah with the Ezrat Yisrael, dukhan and Ezrat Kohanim
+- The Ulam and Heichal, the Mizbeach with its ramp, and the Kiyor with its mukheni
+- Overview mode (orbit, zoom, pan, keyboard) and first-person walking with stairs and collisions
+- Preset viewpoints, including the view west from the Mount of Olives along the Temple's axis
+- Click any structure to see what the sources state about it, kept apart from what the model reconstructs
+- Day and night cycle with a time slider
+
+Dimensions follow Mishnah Middot and the Rambam's Hilchot Beit HaBechirah. Where the sources are silent the model makes a choice, and the code comments and the info panel mark it as reconstruction.
 
 ## Requirements
 
@@ -20,7 +33,10 @@ On the supported macOS setup, `./deploy.sh` builds the app, copies the plugin ma
 
 ## Project layout
 
-- `src/buildings/` — 3D courtyard structures
+- `src/buildings/` — 3D structures, each with its own `dimensions.js` citing sources
+- `src/layout/` — positions and floor levels of the structures on the mount
+- `src/info/catalog.js` — info panel text: sources and reconstruction choices
+- `src/ui/` — view modes, viewpoints and the info panel
 - `src/scene/` — Three.js scene, camera, rendering, and environment setup
 - `src/materials.js` — shared scene materials
 - `index.html`, `styles.css` — Hebrew, right-to-left interface

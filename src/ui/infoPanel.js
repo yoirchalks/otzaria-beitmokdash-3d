@@ -1,0 +1,158 @@
+import * as THREE from "three";
+import { CATALOG } from "../info/catalog.js";
+
+const CLICK_TOLERANCE = 5;
+
+// Nearest structureId on the object or its ancestors.
+function structureOf(object) {
+  for (let o = object; o; o = o.parent) {
+    const id = o.userData.structureId;
+
+    if (id && CATALOG[id]) return id;
+  }
+
+  return null;
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+
+  return node;
+}
+
+// Click a structure to see what the sources say about it and what the
+// model fills in. In the overview, click the structure; while walking with
+// the mouse captured, click aims at the crosshair.
+export function createInfoPanel(
+  container,
+  { scene, camera, renderer },
+  viewModes,
+) {
+  const panel = element("aside", "info-panel");
+  panel.hidden = true;
+  panel.setAttribute("aria-live", "polite");
+
+  const header = element("header", "info-panel__header");
+  const title = element("h2", "info-panel__title");
+  const close = element("button", "info-panel__close", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "סגירה");
+  header.append(title, close);
+
+  const body = element("div", "info-panel__body");
+  panel.append(header, body);
+
+  const hint = element(
+    "div",
+    "info-hint",
+    "לחצו על מבנה כדי לראות מה נלמד מן המקורות",
+  );
+
+  container.append(panel, hint);
+
+  close.addEventListener("click", hide);
+
+  function section(heading, className, items, render) {
+    if (!items.length) return;
+
+    const wrapper = element("section", `info-panel__section ${className}`);
+    const list = element("ul");
+
+    wrapper.append(element("h3", null, heading));
+
+    for (const item of items) {
+      const li = element("li");
+      render(li, item);
+      list.append(li);
+    }
+
+    wrapper.append(list);
+    body.append(wrapper);
+  }
+
+  function show(id) {
+    const entry = CATALOG[id];
+
+    title.textContent = entry.name;
+    body.replaceChildren();
+
+    section(
+      "מן המקורות",
+      "info-panel__sources",
+      entry.sources,
+      (li, [text, ref]) => {
+        li.append(element("span", null, text), element("cite", null, ref));
+      },
+    );
+
+    section(
+      "השלמה בשחזור",
+      "info-panel__reconstruction",
+      entry.reconstruction,
+      (li, text) => {
+        li.textContent = text;
+      },
+    );
+
+    panel.hidden = false;
+    hint.hidden = true;
+  }
+
+  function hide() {
+    panel.hidden = true;
+  }
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  function pick(x, y) {
+    pointer.set(x, y);
+    raycaster.setFromCamera(pointer, camera);
+
+    const hit = raycaster
+      .intersectObjects(scene.children, true)
+      .find(({ object }) => object.visible);
+
+    return hit ? structureOf(hit.object) : null;
+  }
+
+  const down = { x: 0, y: 0, locked: false };
+
+  renderer.domElement.addEventListener("pointerdown", (event) => {
+    down.x = event.clientX;
+    down.y = event.clientY;
+    down.locked = viewModes.isLocked();
+  });
+
+  renderer.domElement.addEventListener("pointerup", (event) => {
+    if (event.button !== 0) return;
+
+    let id;
+
+    if (viewModes.getMode() === "walk") {
+      // The click that captures the mouse does not also identify.
+      if (!down.locked) return;
+
+      id = pick(0, 0);
+    } else {
+      const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+
+      if (moved > CLICK_TOLERANCE) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+
+      id = pick(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+    }
+
+    if (id) show(id);
+    else hide();
+  });
+
+  return { show, hide };
+}

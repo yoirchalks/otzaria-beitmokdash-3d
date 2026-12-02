@@ -149,5 +149,10 @@ export function createViewModes(
 
   refresh();
 
-  return { panel, setMode, getMode: () => mode };
+  return {
+    panel,
+    setMode,
+    getMode: () => mode,
+    isLocked: () => walker.isLocked(),
+  };
 }

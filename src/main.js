@@ -16,6 +16,7 @@ import { mergeStaticMeshes } from "./scene/mergeStaticMeshes.js";
 import { POSITIONS, placeStructure } from "./layout/index.js";
 import { createViewModes } from "./ui/viewModes.js";
 import { createViewpoints } from "./ui/viewpoints.js";
+import { createInfoPanel } from "./ui/infoPanel.js";
 import { CHULDAH } from "./buildings/templeMount/chuldah/dimensions.js";
 
 const viewport = document.getElementById("viewport");
@@ -70,5 +71,6 @@ const viewModes = createViewModes(viewport, sceneSetup, {
 });
 
 createViewpoints(viewModes.panel, sceneSetup, viewModes);
+createInfoPanel(viewport, sceneSetup, viewModes);
 
 startRenderLoop(sceneSetup);

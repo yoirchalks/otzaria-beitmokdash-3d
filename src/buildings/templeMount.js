@@ -3,13 +3,14 @@ import { createTempleMountWalls } from "./templeMount/walls.js";
 import { createTempleMountPorticoes } from "./templeMount/porticoes.js";
 import { createRoyalStoa } from "./templeMount/royalStoa/index.js";
 import { createTempleMountGates } from "./templeMount/gates/index.js";
+import { part } from "../layout/placement.js";
 import { createChuldahPassages } from "./templeMount/chuldah/index.js";
 
 export function createTempleMount(scene, materials) {
   createTempleMountPlatform(scene, materials);
   createTempleMountWalls(scene, materials);
   createTempleMountGates(scene, materials);
-  createChuldahPassages(scene, materials);
-  createTempleMountPorticoes(scene, materials);
-  createRoyalStoa(scene, materials);
+  createChuldahPassages(part(scene, "chuldah"), materials);
+  createTempleMountPorticoes(part(scene, "porticoes"), materials);
+  createRoyalStoa(part(scene, "royalStoa"), materials);
 }

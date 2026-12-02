@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { KIYOR as K } from "./dimensions.js";
 import { createMukheni } from "./mukheni.js";
+import { part } from "../../layout/placement.js";
 
 // The Kiyor (laver), between the Ulam and the Mizbeach, drawn toward the
 // south (Middot 3:6), with its mukheni. Their form is a reconstruction.
@@ -90,5 +91,5 @@ export function createKiyor(scene, materials) {
     spigot.rotation.set(0, -angle, Math.PI / 2 + 0.3);
   }
 
-  createMukheni(scene, materials);
+  createMukheni(part(scene, "mukheni"), materials);
 }

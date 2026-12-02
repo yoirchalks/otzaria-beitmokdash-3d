@@ -70,6 +70,8 @@ function createLeaningTop(group, materials, gate, towerHeight, depth, z) {
 // wall's inner face), then turn it into place.
 function createGate(scene, materials, gate) {
   const group = new THREE.Group();
+
+  group.userData.structureId = gate.id;
   const t = GATE.wallThickness;
   const w = gate.width;
   const h = gate.height;

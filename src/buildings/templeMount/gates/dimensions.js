@@ -14,6 +14,7 @@ const { templeMountSize, templeMountWallHeight, templeMountWallThickness } =
 export const MOUNT_GATES = [
   {
     name: "Chuldah (west)",
+    id: "chuldah",
     side: "south",
     // Reconstruction: placed symmetrically.
     at: -70,
@@ -23,18 +24,21 @@ export const MOUNT_GATES = [
   },
   {
     name: "Chuldah (east)",
+    id: "chuldah",
     side: "south",
     at: 70,
     underground: true,
   },
   {
     name: "Kiponos",
+    id: "kiponos",
     side: "west",
     // Reconstruction: no source fixes its position along the wall.
     at: 0,
   },
   {
     name: "Tadi",
+    id: "tadi",
     side: "north",
     // Reconstruction: no source fixes its position along the wall.
     at: 0,
@@ -43,6 +47,7 @@ export const MOUNT_GATES = [
   },
   {
     name: "Shushan (east)",
+    id: "shushan",
     side: "east",
     // Middot 2:4: the kohen burning the red heifer on the Mount of Olives
     // looked through the eastern gate into the entrance of the Heichal, so

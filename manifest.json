@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.mikdash.temple3d",
   "name": "מקדש בתלת ממד",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "המחשה תלת ממדית אינטראקטיבית של בית המקדש",
   "entrypoint": "index.html",
   "minAppVersion": "0.9.94",

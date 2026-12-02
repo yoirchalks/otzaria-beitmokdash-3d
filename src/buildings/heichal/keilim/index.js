@@ -115,39 +115,21 @@ function createMenorah(scene, materials) {
   // Lamps in a row east-west, or north-south.
   if (m.orientation !== "eastWest") arm.rotation.y = Math.PI / 2;
 
-  // Base on three legs, splayed outward from under the stem.
-  const up = new THREE.Vector3(0, 1, 0);
-  const legTop = 0.1;
-  const legFoot = 0.32;
+  // A solid round foot, flaring from the stem to a wide rim on the floor.
+  // Shape is reconstruction.
+  const footProfile = [
+    [0, 0],
+    [0.32, 0],
+    [0.32, 0.04],
+    [0.26, 0.08],
+    [0.14, baseHeight * 0.55],
+    [0.1, baseHeight - 0.04],
+    [0.13, baseHeight - 0.02],
+    [0.13, baseHeight],
+    [0, baseHeight],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
 
-  for (let i = 0; i < 3; i++) {
-    const angle = (i / 3) * Math.PI * 2 + Math.PI / 2;
-    const cx = Math.cos(angle);
-    const cz = Math.sin(angle);
-    const top = new THREE.Vector3(cx * legTop, baseHeight, cz * legTop);
-    const bottom = new THREE.Vector3(cx * legFoot, 0, cz * legFoot);
-    const along = top.clone().sub(bottom);
-    const mid = top.clone().add(bottom).multiplyScalar(0.5);
-    const foot = mesh(
-      arm,
-      new THREE.CylinderGeometry(0.04, 0.06, along.length(), 8),
-      gold,
-      mid.x,
-      mid.y,
-      mid.z,
-    );
-
-    foot.quaternion.setFromUnitVectors(up, along.normalize());
-  }
-
-  mesh(
-    arm,
-    new THREE.CylinderGeometry(0.12, 0.15, 0.08, 16),
-    gold,
-    0,
-    baseHeight,
-    0,
-  );
+  mesh(arm, new THREE.LatheGeometry(footProfile, 32), gold, 0, 0, 0);
 
   // Central stem.
   mesh(

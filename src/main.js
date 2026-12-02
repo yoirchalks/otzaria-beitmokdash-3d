@@ -62,6 +62,10 @@ placeStructure(scene, "soreg", createSoreg, materials, POSITIONS.templeMount);
 
 placeStructure(scene, "hel", createHel, materials, POSITIONS.templeMount);
 
+// Combine static meshes that share a material, per structure, to cut
+// draw calls.
+mergeStaticMeshes(scene);
+
 // Start rendering
 // Walking starts at the top of the western Chuldah passage, facing north
 // towards the Temple.

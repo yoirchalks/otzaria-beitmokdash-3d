@@ -3,12 +3,28 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const BATCH_SIZE = 100;
 
+// Nearest structureId on the mesh or its ancestors, kept on merged meshes
+// so they can still be identified (see ui/infoPanel.js).
+function structureOf(object) {
+  for (let o = object; o; o = o.parent) {
+    if (o.userData.structureId) return o.userData.structureId;
+  }
+
+  return "";
+}
+
 function getBatchKey(mesh, center) {
   const cellX = Math.floor(center.x / BATCH_SIZE);
   const cellZ = Math.floor(center.z / BATCH_SIZE);
+  const geometry = mesh.geometry;
 
   return [
     mesh.material.uuid,
+    structureOf(mesh),
+    mesh.userData.noWalk ? 1 : 0,
+    // mergeGeometries needs matching attributes and indexing.
+    geometry.index ? 1 : 0,
+    Object.keys(geometry.attributes).sort().join(","),
     cellX,
     cellZ,
     mesh.castShadow ? 1 : 0,
@@ -88,9 +104,8 @@ export function mergeStaticMeshes(scene) {
     geometries.forEach((geometry) => geometry.dispose());
 
     if (!mergedGeometry) {
-      throw new Error(
-        "Unable to merge static meshes with incompatible geometry.",
-      );
+      console.warn("mergeStaticMeshes: skipping incompatible batch");
+      continue;
     }
 
     mergedGeometry.computeBoundingBox();
@@ -102,6 +117,8 @@ export function mergeStaticMeshes(scene) {
     mergedMesh.receiveShadow = source.receiveShadow;
     mergedMesh.renderOrder = source.renderOrder;
     mergedMesh.layers.mask = source.layers.mask;
+    mergedMesh.userData.structureId = structureOf(source) || undefined;
+    if (source.userData.noWalk) mergedMesh.userData.noWalk = true;
 
     for (const mesh of meshes) {
       removeFromScene(mesh, scene);

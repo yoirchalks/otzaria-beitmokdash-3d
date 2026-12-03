@@ -9,7 +9,7 @@ if (window.Otzaria) {
   });
 }
 
-const BOOKS = ["בראשית", "שמות", "ויקרא", "במדבר", "דברים"];
+const BOOKS = ["בראשית", "שמות", "ויקרא", "במדבר", "דברים", "מלכים"];
 const NOT_A_REF = new Set(["ממצא ארכיאולוגי"]);
 
 // What to type into Otzaria's find-ref for a citation as the catalog

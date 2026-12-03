@@ -5,7 +5,8 @@ import { HEICHAL as H } from "./dimensions.js";
 // Reconstruction: the door's size and its place by the south-east corner
 // (Tiferet Yisrael: near that corner).
 const DOOR = { x0: 23, x1: 25.5, height: 6 };
-const BRIDGE = { width: 3, landing: 20, thickness: 1, rail: 0.4 };
+// The bridge stands clear of the wall, so as not to cross the windows.
+const BRIDGE = { width: 3, gap: 4, landing: 20, thickness: 1, rail: 0.4 };
 
 const floor = H.aliyahFloor;
 const half = H.interiorWidth / 2;
@@ -19,8 +20,9 @@ export const ALIYAH_VOIDS = [
 // east, to the door of the aliyah. Tiferet Yisrael: a second sloping bridge
 // over the roofs of the southern cells.
 function createBridge(group, materials) {
-  const { width, landing, thickness, rail } = BRIDGE;
-  const z1 = -H.towerHalf;
+  const { width, gap, landing, thickness, rail } = BRIDGE;
+  const wall = -H.towerHalf;
+  const z1 = wall - gap;
   const z0 = z1 - width;
   const x0 = H.towerWest;
   const y0 = H.cellsRoof;
@@ -34,14 +36,40 @@ function createBridge(group, materials) {
     group,
     H.cellsEast - landing,
     thickness,
-    width,
+    width + gap,
     (landing + H.cellsEast) / 2,
     floor - thickness / 2,
-    (z0 + z1) / 2,
+    (z0 + wall) / 2,
     stone,
   );
 
-  // Railing on the open side.
+  // Railings: along the open side, on the inner side of the ramp, and on the
+  // landing's edge over the gap.
+  createSlope(
+    group,
+    {
+      x0,
+      y0: y0 + H.cellsParapet,
+      x1: landing,
+      y1: floor + H.cellsParapet,
+      z0: z1,
+      z1: z1 + rail,
+      thickness: H.cellsParapet + thickness,
+    },
+    stone,
+  );
+
+  createBlock(
+    group,
+    rail,
+    H.cellsParapet,
+    gap,
+    landing + rail / 2,
+    floor + H.cellsParapet / 2,
+    (z1 + wall) / 2,
+    stone,
+  );
+
   createSlope(
     group,
     {

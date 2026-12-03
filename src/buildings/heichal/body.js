@@ -3,6 +3,7 @@ import { createMasonry } from "../../architecture/masonry.js";
 import { ALIYAH_VOIDS } from "./aliyah.js";
 import { CELL_VOIDS, HEICHAL_WICKET as W } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
+import { createWindows, WINDOW_VOIDS } from "./windows.js";
 
 // The Heichal and Kodesh HaKodashim within their walls, rising above the
 // cells around them, with the aliyah above. The east wall has the Heichal
@@ -29,9 +30,12 @@ export function createHeichalBody(scene, materials) {
       [H.heichalEast, H.ulamWest, 0, doorHeight, -halfDoor, halfDoor],
       ...CELL_VOIDS,
       ...ALIYAH_VOIDS,
+      ...WINDOW_VOIDS,
     ],
     materials.stone,
   );
+
+  createWindows(scene, materials);
 
   // Middot 4:1: the whole house was overlaid with gold, except behind
   // the doors. Thin gold lining on the inside faces.
@@ -39,24 +43,29 @@ export function createHeichalBody(scene, materials) {
   const lining = 0.05;
   const length = H.heichalEast - H.kodeshWest;
 
-  // The north side is open at the door from the cell.
-  for (const [x0, x1, y0, direction] of [
-    [H.kodeshWest, H.heichalEast, 0, -1],
-    [H.kodeshWest, W.x0, 0, 1],
-    [W.x1, H.heichalEast, 0, 1],
-    [W.x0, W.x1, W.height, 1],
-  ]) {
-    createBlock(
-      scene,
-      x1 - x0,
-      inside - y0,
-      lining,
-      (x0 + x1) / 2,
-      (y0 + inside) / 2,
-      direction * (halfInside - lining / 2),
-      gold,
-    );
-  }
+  // The north, south and east walls, open at the door from the cell and at
+  // the windows. The inner leaves fold back against the east wall beside the
+  // doorway, so there it starts above them.
+  createMasonry(
+    scene,
+    [
+      [H.kodeshWest, H.heichalEast, 0, inside, -halfInside, lining - halfInside],
+      [H.kodeshWest, H.heichalEast, 0, inside, halfInside - lining, halfInside],
+      [
+        H.heichalEast - lining,
+        H.heichalEast,
+        doorHeight,
+        inside,
+        -halfInside,
+        halfInside,
+      ],
+    ],
+    [
+      [W.x0, W.x1, 0, W.height, halfInside - lining, halfInside],
+      ...WINDOW_VOIDS,
+    ],
+    gold,
+  );
 
   createBlock(
     scene,
@@ -80,37 +89,6 @@ export function createHeichalBody(scene, materials) {
     gold,
   );
 
-  // East wall inside, beside the doorway, not covered where the inner
-  // leaves fold back.
-  const leaf = halfDoor;
-  const besideDoor = halfInside - halfDoor - leaf;
-
-  if (besideDoor > 0) {
-    for (const direction of [-1, 1]) {
-      createBlock(
-        scene,
-        lining,
-        inside,
-        besideDoor,
-        H.heichalEast - lining / 2,
-        inside / 2,
-        direction * (halfInside - besideDoor / 2),
-        gold,
-      );
-    }
-  }
-
-  createBlock(
-    scene,
-    lining,
-    inside - doorHeight,
-    H.interiorWidth - besideDoor * 2,
-    H.heichalEast - lining / 2,
-    doorHeight + (inside - doorHeight) / 2,
-    0,
-    gold,
-  );
-
   // Floor of the house.
   createBlock(
     scene,
@@ -127,6 +105,7 @@ export function createHeichalBody(scene, materials) {
   // its jambs; the inner ones open into the house, folding back against
   // the inside of the east wall.
   const thickness = 0.3;
+  const leaf = halfDoor;
 
   for (const direction of [-1, 1]) {
     createBlock(

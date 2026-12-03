@@ -176,7 +176,7 @@ export const KEILIM_CATALOG = {
         "מידות ג:ח",
       ],
     ],
-    reconstruction: ["מספרן ומקומן", "החלונות והעטרות טרם נבנו"],
+    reconstruction: ["מספרן ומקומן", "העטרות שבחלונות טרם נבנו"],
   },
 
   tabaot: {

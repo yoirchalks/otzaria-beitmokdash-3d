@@ -63,6 +63,16 @@ export const HEICHAL = {
   // Middot 4:6: the lower storey is 40 high.
   interiorHeight: 40,
 
+  // Middot 4:6: the top 4 of the 100 amot are a parapet of 3 and the kaleh
+  // orev of 1. Rabbi Yehuda: the parapet alone was 4.
+  parapetHeight: 3,
+  kalehOrevHeight: 1,
+
+  // Reconstruction: the parapet's thickness, matching the iron plates of an
+  // amah by an amah (Menachot 107a), and the spacing of the spikes on them.
+  parapetThickness: 1,
+  spikeSpacing: 0.5,
+
   // Tiferet Yisrael: the steps span the full width of the building.
   stepsWidth: LAYOUT_DIMENSIONS.heichal.depth,
 };
@@ -77,6 +87,9 @@ H.ulamWest = H.east - H.ulamWallThickness - H.ulamDepth;
 
 // Height of the walls above the floor (the base makes up the rest).
 H.wallHeight = H.height - H.baseHeight;
+
+// Top of the roof, where the parapet starts.
+H.roofHeight = H.wallHeight - H.parapetHeight - H.kalehOrevHeight;
 
 // Interior, from east to west (local X).
 H.heichalEast = H.ulamWest - H.heichalWallThickness;

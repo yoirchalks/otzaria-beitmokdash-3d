@@ -6,7 +6,7 @@ import { HEICHAL as H } from "./dimensions.js";
 // masonry around the hollow lower storey. The east wall has the Heichal
 // doorway, facing into the Ulam.
 export function createHeichalBody(scene, materials) {
-  const h = H.wallHeight;
+  const h = H.roofHeight;
   const halfBody = H.bodyWidth / 2;
   const halfInside = H.interiorWidth / 2;
   const inside = H.interiorHeight;

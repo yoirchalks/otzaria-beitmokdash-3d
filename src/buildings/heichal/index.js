@@ -1,6 +1,7 @@
 import { createHeichalBase } from "./base.js";
 import { createUlam } from "./ulam.js";
 import { createHeichalBody } from "./body.js";
+import { createParapet } from "./parapet.js";
 import { createParochot } from "./parochot.js";
 import { createHeichalKeilim } from "./keilim/index.js";
 import { createUlamKeilim } from "./keilim/ulam.js";
@@ -10,6 +11,7 @@ export function createHeichal(scene, materials) {
   createHeichalBase(scene, materials);
   createUlam(part(scene, "ulam"), materials);
   createHeichalBody(scene, materials);
+  createParapet(scene, materials);
   createParochot(part(scene, "parochot"));
   createHeichalKeilim(scene, materials);
   createUlamKeilim(scene, materials);

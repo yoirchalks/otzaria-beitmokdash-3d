@@ -143,7 +143,7 @@ function createVine(scene, materials) {
 // are reconstruction.
 function createChains(scene, materials) {
   const group = part(scene, "ulamChains");
-  const top = H.wallHeight - H.ulamRoofThickness;
+  const top = H.roofHeight - H.ulamRoofThickness;
   const bottom = 4;
   const link = new THREE.TorusGeometry(0.14, 0.035, 4, 8);
   const step = 0.3;

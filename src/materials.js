@@ -478,6 +478,12 @@ export function createMaterials() {
     envMapIntensity: 1.5,
   });
 
+  const iron = new THREE.MeshStandardMaterial({
+    color: 0x55565a,
+    metalness: 0.7,
+    roughness: 0.5,
+  });
+
   const wood = new THREE.MeshStandardMaterial({
     color: 0x65432a,
     roughness: 0.9,
@@ -500,6 +506,7 @@ export function createMaterials() {
     whitewash,
     copper,
     gold,
+    iron,
     wood,
     carvedStone,
     roof,

@@ -5,7 +5,7 @@ import { HEICHAL as H } from "./dimensions.js";
 // through its great opening. Its west side is the Heichal's east wall.
 export function createUlam(scene, materials) {
   const t = H.ulamWallThickness;
-  const h = H.wallHeight;
+  const h = H.roofHeight;
   const halfWidth = H.ulamWidth / 2;
   const halfOpening = H.ulamOpeningWidth / 2;
   const eastX = H.east - t / 2;

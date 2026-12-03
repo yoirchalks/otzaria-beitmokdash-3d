@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { MIZBEACH as M } from "./dimensions.js";
+import { MIZBEACH } from "./dimensions.js";
 
 // The kevesh: a smooth ramp on the south, rising to the top of the
 // Mizbeach.
-export function createRamp(scene, materials) {
+export function createRamp(scene, materials, M = MIZBEACH) {
   const material = materials.whitewash;
 
   // Profile: distance south from the top end, against height. The top

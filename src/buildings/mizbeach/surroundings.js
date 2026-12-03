@@ -179,8 +179,7 @@ function createKeveshTables(scene) {
 // On the top of the Mizbeach. Tamid 2:2: the ash heap (tapuach) in the
 // middle. The large ma'arakhah of wood toward the east. Sizes are
 // reconstruction.
-function createMaarachah(scene) {
-  const top = M.topHeight;
+export function createMaarachah(scene, top = M.topHeight) {
   const tapuach = part(scene, "tapuach");
 
   add(tapuach, new THREE.ConeGeometry(2.5, 1.6, 20), ash, 0, top + 0.8, 0);

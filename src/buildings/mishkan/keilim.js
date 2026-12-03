@@ -63,17 +63,21 @@ function createKeruv(gold) {
   return keruv;
 }
 
-function createAron(scene, materials) {
-  const group = part(scene, "mishkanAron");
+// Also placed in the Third Temple, under an id of its own.
+export function createAron(
+  scene,
+  materials,
+  {
+    id = "mishkanAron",
+    // Bava Batra 99a: ten amot of space on every side of it, so in the middle.
+    x = M.entranceX - (M.parochetFromEntrance + M.length) / 2,
+  } = {},
+) {
+  const group = part(scene, id);
   const gold = materials.gold;
   const lid = A.height + A.kapporet;
 
-  // Bava Batra 99a: ten amot of space on every side of it, so in the middle.
-  group.position.set(
-    M.entranceX - (M.parochetFromEntrance + M.length) / 2,
-    0,
-    0,
-  );
+  group.position.set(x, 0, 0);
 
   // Menachot 98a: its length across the width of the house.
   add(

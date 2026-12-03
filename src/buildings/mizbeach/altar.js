@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { createBlock } from "../../buildingBlocks.js";
-import { MIZBEACH as M } from "./dimensions.js";
+import { MIZBEACH } from "./dimensions.js";
 
-// The stepped body of the Mizbeach: yesod, sovev, top and horns.
-export function createAltar(scene, materials) {
+// The stepped body of the Mizbeach: yesod, sovev, top and horns. The Third
+// Temple's has heights of its own.
+export function createAltar(scene, materials, M = MIZBEACH) {
   const material = materials.whitewash;
 
   // Yesod ledges, where they exist.

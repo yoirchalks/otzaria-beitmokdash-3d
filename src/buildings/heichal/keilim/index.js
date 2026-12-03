@@ -37,16 +37,21 @@ export const flameMaterial = new THREE.MeshStandardMaterial({
 export function createShulchan(
   scene,
   materials,
-  { id = "shulchan", at = K.at.shulchan } = {},
+  {
+    id = "shulchan",
+    at = K.at.shulchan,
+    height = K.shulchan.height,
+    material = materials.gold,
+  } = {},
 ) {
-  const s = K.shulchan;
+  const s = { ...K.shulchan, height };
   const group = placed(scene, id, at);
   const gold = materials.gold;
   const top = TEFACH / 2;
   const leg = TEFACH / 2;
 
   // Top, with its frame (misgeret) of a handbreadth below.
-  box(group, s.length, top, s.width, 0, s.height - top / 2, 0, gold);
+  box(group, s.length, top, s.width, 0, s.height - top / 2, 0, material);
   box(
     group,
     s.length - leg,
@@ -55,7 +60,7 @@ export function createShulchan(
     0,
     s.height - top - TEFACH / 2,
     0,
-    gold,
+    material,
   );
 
   for (const dx of [-1, 1]) {
@@ -68,7 +73,7 @@ export function createShulchan(
         dx * (s.length / 2 - leg / 2),
         (s.height - top) / 2,
         dz * (s.width / 2 - leg / 2),
-        gold,
+        material,
       );
     }
   }

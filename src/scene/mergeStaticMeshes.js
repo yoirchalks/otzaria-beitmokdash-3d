@@ -22,6 +22,7 @@ function getBatchKey(mesh, center) {
     mesh.material.uuid,
     structureOf(mesh),
     mesh.userData.noWalk ? 1 : 0,
+    mesh.userData.passable ? 1 : 0,
     // mergeGeometries needs matching attributes and indexing.
     geometry.index ? 1 : 0,
     Object.keys(geometry.attributes).sort().join(","),
@@ -119,6 +120,7 @@ export function mergeStaticMeshes(scene) {
     mergedMesh.layers.mask = source.layers.mask;
     mergedMesh.userData.structureId = structureOf(source) || undefined;
     if (source.userData.noWalk) mergedMesh.userData.noWalk = true;
+    if (source.userData.passable) mergedMesh.userData.passable = true;
 
     for (const mesh of meshes) {
       removeFromScene(mesh, scene);

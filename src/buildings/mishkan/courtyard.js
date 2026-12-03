@@ -1,0 +1,150 @@
+import * as THREE from "three";
+import { createBlock } from "../../buildingBlocks.js";
+import { part } from "../../layout/placement.js";
+import { createFace } from "../heichal/weaving.js";
+import { MISHKAN as M } from "./dimensions.js";
+import { add, passable, peg } from "./shapes.js";
+
+const C = M.court;
+const halfLength = C.length / 2;
+const halfWidth = C.width / 2;
+
+function createPillar(group, materials, x, z) {
+  const r = C.pillarRadius;
+
+  add(
+    group,
+    new THREE.BoxGeometry(C.socketSide, C.socketHeight, C.socketSide),
+    materials.copper,
+    x,
+    C.socketHeight / 2,
+    z,
+  );
+  add(
+    group,
+    new THREE.CylinderGeometry(r, r, C.height, 12),
+    materials.acacia,
+    x,
+    C.height / 2,
+    z,
+  );
+
+  // Shemot 38:17: heads overlaid with silver, and silver bands.
+  add(
+    group,
+    new THREE.CylinderGeometry(r * 1.25, r * 1.25, 0.3, 12),
+    materials.silver,
+    x,
+    C.height + 0.15,
+    z,
+  );
+
+  for (const y of [1.6, 2.8, 4]) {
+    add(
+      group,
+      new THREE.CylinderGeometry(r * 1.1, r * 1.1, 0.08, 12),
+      materials.silver,
+      x,
+      y,
+      z,
+    );
+  }
+}
+
+// Sixty pillars, five amot apart, each corner counted once: twenty on the
+// north and south, ten on the east and west (Shemot 27:10-16; Rashi 27:14).
+function pillarPositions() {
+  const s = C.pillarSpacing;
+  const row = (count, at) => Array.from({ length: count }, (_, i) => at(i * s));
+
+  return [
+    ...row(C.length / s, (d) => [halfLength - d, -halfWidth]),
+    ...row(C.width / s, (d) => [-halfLength, -halfWidth + d]),
+    ...row(C.length / s, (d) => [-halfLength + d, halfWidth]),
+    ...row(C.width / s, (d) => [halfLength, halfWidth - d]),
+  ];
+}
+
+export function createCourtyard(scene, materials) {
+  const group = part(scene, "mishkanCourt");
+  // The hangings run along the outer face of the pillars.
+  const out = C.pillarRadius + C.clothThickness / 2;
+  const linen = materials.plaitedLinen;
+  const t = C.clothThickness;
+  const y = C.height / 2;
+  const shoulder = (C.width - C.gateWidth) / 2;
+
+  for (const [x, z] of pillarPositions()) createPillar(group, materials, x, z);
+
+  for (const side of [-1, 1]) {
+    createBlock(
+      group,
+      C.length + 2 * out,
+      C.height,
+      t,
+      0,
+      y,
+      side * (halfWidth + out),
+      linen,
+    );
+
+    // The shoulders on either side of the gate.
+    createBlock(
+      group,
+      t,
+      C.height,
+      shoulder + out,
+      halfLength + out,
+      y,
+      side * (C.gateWidth / 2 + (shoulder + out) / 2),
+      linen,
+    );
+
+    for (let x = -halfLength + 2.5; x < halfLength; x += C.pillarSpacing) {
+      peg(
+        group,
+        materials,
+        [x, 0.3, side * (halfWidth + out)],
+        [0, side],
+        C.pegDistance,
+      );
+    }
+  }
+
+  createBlock(
+    group,
+    t,
+    C.height,
+    C.width + 2 * out,
+    -halfLength - out,
+    y,
+    0,
+    linen,
+  );
+
+  for (let z = -halfWidth + 2.5; z < halfWidth; z += C.pillarSpacing) {
+    peg(group, materials, [-halfLength - out, 0.3, z], [-1, 0], C.pegDistance);
+
+    if (Math.abs(z) > C.gateWidth / 2) {
+      peg(group, materials, [halfLength + out, 0.3, z], [1, 0], C.pegDistance);
+    }
+  }
+
+  // Embroidered, so the same figures show on both faces (Yoma 72b).
+  const gate = part(scene, "mishkanGate");
+
+  for (const facing of [-1, 1]) {
+    const face = createFace(
+      materials.gateCloth,
+      materials.border,
+      C.gateWidth,
+      C.height,
+    );
+
+    face.position.set(halfLength + out + (facing * t) / 2, y, 0);
+    face.rotation.y = (facing * Math.PI) / 2;
+    gate.add(face);
+  }
+
+  passable(gate);
+}

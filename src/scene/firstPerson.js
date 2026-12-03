@@ -57,11 +57,12 @@ export function createFirstPerson({ scene, camera, renderer }) {
   raycaster.params.Points.threshold = 0.01;
   raycaster.params.Line.threshold = 0.01;
 
-  // Solid surfaces only: skip the sky dome and other back-faced or
-  // see-through helpers.
+  // Solid surfaces only: skip hangings one walks through, the sky dome and
+  // other back-faced or see-through helpers.
   const solid = (hit) =>
     hit.object.isMesh &&
     hit.object.visible &&
+    !hit.object.userData.passable &&
     hit.object.material.side !== THREE.BackSide &&
     !hit.object.material.transparent;
 

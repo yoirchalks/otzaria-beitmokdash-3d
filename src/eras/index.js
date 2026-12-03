@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { mergeStaticMeshes } from "../scene/mergeStaticMeshes.js";
+import { mishkan } from "./mishkan.js";
 import { secondTemple } from "./secondTemple.js";
 
-const MODELS = { second: secondTemple };
+const MODELS = { mishkan, second: secondTemple };
 
 // Shows one model at a time. Each is built the first time it is shown, and
 // taken out of the scene when another replaces it, so that clicks and

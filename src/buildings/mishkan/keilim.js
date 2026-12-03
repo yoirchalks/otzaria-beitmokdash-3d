@@ -143,12 +143,66 @@ function createAron(scene, materials) {
   }
 }
 
+// Devarim 31:26: the sefer Torah at the side of the Aron. Bava Batra 14b, R.
+// Yehuda: on a board standing out from it. Targum Yonatan: on its right;
+// reconstruction: taken as the south.
+function createSeferTorah(scene, materials) {
+  const T = M.seferTorah;
+  const group = part(scene, "mishkanSeferTorah");
+  const parchment = new THREE.MeshStandardMaterial({
+    color: 0xe6d3a8,
+    roughness: 0.9,
+  });
+  const edge = new THREE.MeshStandardMaterial({
+    color: 0x9c8053,
+    roughness: 1,
+  });
+
+  group.position.set(
+    M.entranceX - (M.parochetFromEntrance + M.length) / 2,
+    T.boardY,
+    -A.length / 2 - T.boardDepth / 2,
+  );
+  add(
+    group,
+    new THREE.BoxGeometry(T.boardLength, T.boardThickness, T.boardDepth),
+    materials.acacia,
+    0,
+    -T.boardThickness / 2,
+    0,
+  );
+  rod(
+    group,
+    [-T.length / 2, T.radius, 0],
+    [T.length / 2, T.radius, 0],
+    T.radius,
+    parchment,
+  );
+
+  // The turns of the parchment, seen at either end.
+  for (const side of [-1, 1]) {
+    for (const turn of [0.25, 0.5, 0.75]) {
+      const ring = add(
+        group,
+        new THREE.TorusGeometry(T.radius * turn, 0.004, 6, 24),
+        edge,
+        (side * T.length) / 2,
+        T.radius,
+        0,
+      );
+
+      ring.rotation.y = Math.PI / 2;
+    }
+  }
+}
+
 export function createMishkanKeilim(scene, materials) {
   const K = M.keilim;
   const x = M.entranceX - K.fromEntrance;
   const z = M.width / 2 - K.wallGap;
 
   createAron(scene, materials);
+  createSeferTorah(scene, materials);
 
   createShulchan(scene, materials, {
     id: "mishkanShulchan",

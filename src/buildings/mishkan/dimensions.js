@@ -118,6 +118,17 @@ export const MISHKAN = {
     poleRadius: 0.08,
   },
 
+  seferTorah: {
+    // Bava Batra 14a: six handbreadths long and six around, so two across.
+    length: 6 * TEFACH,
+    radius: TEFACH,
+    // Reconstruction: the board it lies on, below the Aron's pole.
+    boardY: 0.6,
+    boardDepth: 2.5 * TEFACH,
+    boardLength: 7 * TEFACH,
+    boardThickness: TEFACH / 4,
+  },
+
   // Rashi, Shemot 26:35: the Shulchan and the Menorah 2.5 amot from the
   // walls, the golden altar between them drawn a little east, all of them
   // in the inner half of the twenty amot. Reconstruction: how far in.

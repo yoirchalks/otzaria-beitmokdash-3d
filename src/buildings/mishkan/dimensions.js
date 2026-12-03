@@ -56,13 +56,9 @@ export const MISHKAN = {
   curtains: {
     thickness: 0.06,
     clothThickness: TEFACH / 2,
-    // Rashi, Shemot 26:5, 26:8: hanging down north and south, the lower
-    // curtains leave two amot uncovered and the goat hair one.
-    linenBottom: 2,
+    // Rashi, Shemot 26:8: on the north and south the goat hair leaves the
+    // lowest amah, the sockets, uncovered.
     goatBottom: 1,
-    // Rashi, Shemot 26:5 (from Shabbat 98b): the lower curtains begin at
-    // the first board, and nine amot hang behind.
-    linenWestBottom: 1,
     // Rashi, Shemot 26:9: two amot folded over the front of the tent.
     frontFold: 2,
     // Shemot 26:6: fifty gold clasps.

@@ -13,7 +13,6 @@ import { KEILIM_CATALOG } from "./keilim.js";
 import { CHAMBERS_CATALOG } from "./chambers.js";
 import { HEICHAL_CELLS_CATALOG } from "./heichalCells.js";
 import { MISHKAN_CATALOG } from "./mishkan.js";
-import { MISHKAN_CATALOG } from "./mishkan.js";
 import { MOUNT_CATALOG } from "./mount.js";
 
 export const CATALOG = {
@@ -21,7 +20,6 @@ export const CATALOG = {
   ...CHAMBERS_CATALOG,
   ...HEICHAL_CELLS_CATALOG,
   ...MOUNT_CATALOG,
-  ...MISHKAN_CATALOG,
   ...MISHKAN_CATALOG,
 
   templeMount: {

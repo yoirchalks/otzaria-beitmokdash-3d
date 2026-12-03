@@ -51,17 +51,29 @@ function createPillar(group, materials, x, z) {
   }
 }
 
-// Sixty pillars, five amot apart, each corner counted once: twenty on the
-// north and south, ten on the east and west (Shemot 27:10-16; Rashi 27:14).
-function pillarPositions() {
+// Pillars five amot apart along a side, the hangings reaching two and a half
+// amot past each one (Baraita deMelechet haMishkan 5).
+function pillarRow(length) {
   const s = C.pillarSpacing;
-  const row = (count, at) => Array.from({ length: count }, (_, i) => at(i * s));
+
+  return Array.from({ length: length / s }, (_, i) => (i + 0.5) * s - length / 2);
+}
+
+// Fifty-six pillars: twenty on the north and south, ten on the west and three
+// on either side of the gate (Shemot 27:10-15). The gate's four make sixty.
+function pillarPositions() {
+  const long = pillarRow(C.length);
+  const short = pillarRow(C.width);
 
   return [
-    ...row(C.length / s, (d) => [halfLength - d, -halfWidth]),
-    ...row(C.width / s, (d) => [-halfLength, -halfWidth + d]),
-    ...row(C.length / s, (d) => [-halfLength + d, halfWidth]),
-    ...row(C.width / s, (d) => [halfLength, halfWidth - d]),
+    ...long.flatMap((x) => [
+      [x, -halfWidth],
+      [x, halfWidth],
+    ]),
+    ...short.map((z) => [-halfLength, z]),
+    ...short
+      .filter((z) => Math.abs(z) > C.gateWidth / 2)
+      .map((z) => [halfLength, z]),
   ];
 }
 
@@ -132,6 +144,9 @@ export function createCourtyard(scene, materials) {
 
   // Embroidered, so the same figures show on both faces (Yoma 72b).
   const gate = part(scene, "mishkanGate");
+  const gateX = halfLength + C.gateDistance;
+
+  for (const z of pillarRow(C.gateWidth)) createPillar(gate, materials, gateX, z);
 
   for (const facing of [-1, 1]) {
     const face = createFace(
@@ -141,10 +156,9 @@ export function createCourtyard(scene, materials) {
       C.height,
     );
 
-    face.position.set(halfLength + out + (facing * t) / 2, y, 0);
+    face.position.set(gateX + out + (facing * t) / 2, y, 0);
     face.rotation.y = (facing * Math.PI) / 2;
+    passable(face);
     gate.add(face);
   }
-
-  passable(gate);
 }

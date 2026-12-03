@@ -12,6 +12,9 @@ export const MISHKAN = {
     pillarSpacing: 5,
     // Shemot 27:16: a screen of twenty amot at the gate.
     gateWidth: 20,
+    // Baraita deMelechet haMishkan 5 (Malbim, Shemot 27:16): the screen and
+    // its four pillars stand ten amot out from the hangings.
+    gateDistance: 10,
     // Reconstruction: size of the pillars, their sockets and the pegs.
     pillarRadius: 0.2,
     socketSide: 0.8,

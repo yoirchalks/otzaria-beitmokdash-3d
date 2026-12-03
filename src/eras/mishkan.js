@@ -4,6 +4,7 @@ import { MISHKAN as M } from "../buildings/mishkan/dimensions.js";
 import { placeStructure } from "../layout/index.js";
 
 const halfCourt = M.court.length / 2;
+const gateX = halfCourt + M.court.gateDistance;
 
 const viewpoints = [
   {
@@ -16,8 +17,8 @@ const viewpoints = [
     // At eye level before the gate, looking west.
     id: "gate",
     label: "שער החצר",
-    position: [halfCourt + 28, 5, 0],
-    target: [halfCourt, 4, 0],
+    position: [gateX + 28, 5, 0],
+    target: [gateX, 4, 0],
   },
   {
     id: "court",
@@ -76,7 +77,7 @@ export const mishkan = {
   viewpoints,
 
   // Walking starts outside the gate, facing west.
-  spawn: new THREE.Vector3(halfCourt + 15, 0, 2.5),
+  spawn: new THREE.Vector3(gateX + 15, 0, 0),
   heading: -Math.PI / 2,
 
   // Tight around the court, for sharper shadows.

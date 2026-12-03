@@ -85,6 +85,10 @@ export const HEICHAL = {
   mesibahWidth: 3,
   mesibahWallThickness: 5,
 
+  // Middot 4:6: over the 40 of the lower storey, the kiyur 1, the beit
+  // dilpah 2, the ceiling 1 and the plaster 1; the aliyah is 40 high too.
+  aliyahFloor: 45,
+
   // Reconstruction: the storeys' heights. Tiferet Yisrael: the cells' roofs
   // were well below the 40 amot of the Heichal's lower storey.
   cellFloors: [-5.9, 0, 12],

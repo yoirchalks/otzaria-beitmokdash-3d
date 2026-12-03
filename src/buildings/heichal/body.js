@@ -1,11 +1,12 @@
 import { createBlock } from "../../buildingBlocks.js";
 import { createMasonry } from "../../architecture/masonry.js";
+import { ALIYAH_VOIDS } from "./aliyah.js";
 import { CELL_VOIDS, HEICHAL_WICKET as W } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
 
 // The Heichal and Kodesh HaKodashim within their walls, rising above the
-// cells around them. The upper storey is shown as solid masonry. The east
-// wall has the Heichal doorway, facing into the Ulam.
+// cells around them, with the aliyah above. The east wall has the Heichal
+// doorway, facing into the Ulam.
 export function createHeichalBody(scene, materials) {
   const h = H.roofHeight;
   const halfInside = H.interiorWidth / 2;
@@ -27,6 +28,7 @@ export function createHeichalBody(scene, materials) {
       [H.kodeshWest, H.heichalEast, 0, inside, -halfInside, halfInside],
       [H.heichalEast, H.ulamWest, 0, doorHeight, -halfDoor, halfDoor],
       ...CELL_VOIDS,
+      ...ALIYAH_VOIDS,
     ],
     materials.stone,
   );

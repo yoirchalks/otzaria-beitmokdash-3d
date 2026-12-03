@@ -57,6 +57,13 @@ const viewpoints = [
     ],
   },
   {
+    // From the north-west, over the mesibah and the roofs of the cells.
+    id: "taim",
+    label: "התאים סביב ההיכל",
+    position: [heichal.x - 105, ELEVATIONS.heichal + 75, axis + 95],
+    target: [heichal.x - 5, ELEVATIONS.heichal + 20, axis],
+  },
+  {
     // Standing on the Mizbeach's south-east side, by the Ulam.
     id: "mizbeach",
     label: "המזבח",

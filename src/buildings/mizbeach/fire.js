@@ -1,7 +1,8 @@
 import * as THREE from "three";
 
-// The burning fire of a Mizbeach and the pillar of smoke over it. Both are
-// animated in their shaders, on quads that turn to face the camera.
+// The burning fire of a Mizbeach with the pillar of smoke over it, and the
+// flames of lamps. All are animated in their shaders, on quads that turn to
+// face the camera.
 
 // Avot 5:5; Yoma 21a: no wind moved the smoke of the ma'arakhah from its
 // place, so it rises straight up. Its height is reconstruction.
@@ -34,6 +35,7 @@ const NOISE = /* glsl */ `
 const flameVertex = /* glsl */ `
   attribute vec3 base;
   attribute vec3 shape; // width, height, seed
+  attribute vec3 lean;
   varying vec2 vPoint;
   varying float vSeed;
   #include <fog_pars_vertex>
@@ -45,7 +47,9 @@ const flameVertex = /* glsl */ `
     vec3 right = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] );
     vec3 cameraUp = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] );
     // Upright, but tilted a little so as not to vanish when seen from above.
-    vec3 up = normalize( vec3( 0.0, 1.0, 0.0 ) + 0.5 * cameraUp );
+    vec3 up = normalize(
+      vec3( 0.0, 1.0, 0.0 ) + 0.5 * cameraUp + mat3( modelMatrix ) * lean
+    );
 
     vec4 world = modelMatrix * vec4( base, 1.0 );
     world.xyz += right * position.x * shape.x + up * vPoint.y * shape.y;
@@ -58,6 +62,7 @@ const flameVertex = /* glsl */ `
 
 const flameFragment = /* glsl */ `
   uniform float time;
+  uniform float wildness;
   varying vec2 vPoint;
   varying float vSeed;
   #include <fog_pars_fragment>
@@ -70,13 +75,13 @@ const flameFragment = /* glsl */ `
 
     // Tongues that sway more the higher they are, and leap and fall.
     float sway = fbm( vec2( vPoint.x, y * 1.6 ) + drift ) - 0.5;
-    float x = vPoint.x + sway * y * 1.1;
-    float top = 0.75 + 0.25 * noise( vec2( t * 1.3, vSeed * 53.0 ) );
+    float x = vPoint.x + sway * y * 1.1 * wildness;
+    float top = 1.0 - 0.25 * wildness * noise( vec2( t * 1.3, vSeed * 53.0 ) );
     float h = y / top;
     float width = 0.6 * sqrt( smoothstep( 0.0, 0.2, y + 0.04 ) )
       * pow( max( 1.0 - h, 0.0 ), 0.75 );
     float lick = fbm( vec2( x * 2.5, y * 3.0 ) + drift * 1.4 );
-    float depth = width - abs( x ) - 0.25 * lick * h;
+    float depth = width - abs( x ) - 0.25 * wildness * lick * h;
 
     float alpha = smoothstep( 0.0, 0.14, depth );
     if ( alpha < 0.01 ) discard;
@@ -193,12 +198,46 @@ function createQuads(attributes, uniforms, vertexShader, fragmentShader) {
   return mesh;
 }
 
+// Each flame has a `base`, `width`, `height`, `seed` and, if it does not stand
+// upright, a `lean`. `wildness` is 1 for a pyre and less for a steady flame.
+function createFlames(flames, wildness) {
+  const mesh = createQuads(
+    {
+      base: { values: flames.flatMap((f) => f.base), size: 3 },
+      shape: {
+        values: flames.flatMap((f) => [f.width, f.height, f.seed]),
+        size: 3,
+      },
+      lean: { values: flames.flatMap((f) => f.lean ?? [0, 0, 0]), size: 3 },
+    },
+    { wildness: { value: wildness } },
+    flameVertex,
+    flameFragment,
+  );
+
+  mesh.renderOrder = 2;
+
+  return mesh;
+}
+
+// Small flames on lamps at the given xs, leaning toward the middle one.
+export function createLampFlames(parent, xs, y) {
+  const flames = xs.map((x, i) => ({
+    base: [x, y, 0],
+    width: 0.11,
+    height: 0.2,
+    seed: (i * 0.618) % 1,
+    lean: [-Math.sign(x) * 0.36, 0, 0],
+  }));
+
+  parent.add(createFlames(flames, 0.35));
+}
+
 // `y` is where the flames stand, `spread` how far they reach from the middle
 // and `height` that of the tallest.
 export function createFire(parent, { x = 0, y, z = 0, spread, height }) {
   const count = 18;
-  const bases = [];
-  const shapes = [];
+  const tongues = [];
 
   for (let i = 0; i < count; i++) {
     const r = spread * Math.sqrt(i / count);
@@ -207,19 +246,17 @@ export function createFire(parent, { x = 0, y, z = 0, spread, height }) {
     // Tallest in the middle.
     const tall = height * (1 - 0.5 * (i / count)) * (0.85 + 0.15 * seed);
 
-    bases.push(Math.cos(angle) * r, 0, Math.sin(angle) * r);
-    shapes.push(tall * 0.6, tall, seed);
+    tongues.push({
+      base: [Math.cos(angle) * r, 0, Math.sin(angle) * r],
+      width: tall * 0.6,
+      height: tall,
+      seed,
+    });
   }
 
-  const flames = createQuads(
-    { base: { values: bases, size: 3 }, shape: { values: shapes, size: 3 } },
-    {},
-    flameVertex,
-    flameFragment,
-  );
+  const flames = createFlames(tongues, 1);
 
   flames.position.set(x, y, z);
-  flames.renderOrder = 2;
   parent.add(flames);
 
   const puffs = [];

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { part } from "../../../layout/placement.js";
+import { createLampFlames } from "../../mizbeach/fire.js";
 import { KEILIM as K, TEFACH } from "./dimensions.js";
 
 function mesh(parent, geometry, material, x, y, z) {
@@ -360,19 +361,10 @@ export function createMenorah(
 
   // Lamps, turned toward the middle one (Menachot 98b), with flames.
   const lamp = new THREE.CylinderGeometry(0.09, 0.05, 0.08, 12);
-  const flame = new THREE.ConeGeometry(0.03, 0.12, 8);
 
-  for (const x of lampXs) {
-    mesh(arm, lamp, gold, x, lampY + 0.04, 0);
+  for (const x of lampXs) mesh(arm, lamp, gold, x, lampY + 0.04, 0);
 
-    if (!lit) continue;
-
-    const light = mesh(arm, flame, flameMaterial, x, lampY + 0.14, 0);
-
-    // Leaning toward the middle lamp.
-    light.rotation.z = Math.sign(x) * 0.35;
-    light.castShadow = false;
-  }
+  if (lit) createLampFlames(arm, lampXs, lampY + 0.08);
 
   if (!withStone) return;
 

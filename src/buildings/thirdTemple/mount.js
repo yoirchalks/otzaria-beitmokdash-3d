@@ -3,46 +3,24 @@ import { createSlope } from "../../architecture/slope.js";
 import { part } from "../../layout/placement.js";
 import { blockOf } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
+import {
+  EDGE,
+  RINGS,
+  createLandscape,
+  groundAt,
+  hillsAt,
+  riverWidth,
+} from "./landscape.js";
 
 const M = T.mount;
 const half = M.size / 2;
-
-// Height of the ground, which rises to the west.
-export function groundAt(x) {
-  const t = (M.slopeEast - x) / (M.slopeEast - M.slopeWest);
-
-  return Math.min(Math.max(t, 0), 1) * M.rise;
-}
-
-function createGround(parent, materials) {
-  const size = 12000;
-  const geometry = new THREE.PlaneGeometry(size, size, 3, 1);
-  const position = geometry.attributes.position;
-  const columns = [-size / 2, M.slopeWest, M.slopeEast, size / 2];
-
-  geometry.rotateX(-Math.PI / 2);
-
-  for (let i = 0; i < position.count; i++) {
-    const x = columns[i % 4];
-
-    position.setX(i, x);
-    position.setY(i, groundAt(x));
-  }
-
-  geometry.computeVertexNormals();
-
-  const ground = new THREE.Mesh(geometry, materials.terrain);
-
-  ground.receiveShadow = true;
-  parent.add(ground);
-}
 
 // 40:5: a reed thick and a reed high. Its gates: one in the east (42:15);
 // the others as in Middot 1:3.
 function createWall(parent, materials) {
   const w = M.wall;
   const g = M.gateWidth / 2;
-  const stone = materials.stone;
+  const stone = materials.marble;
   const run = (x0, x1, z0, z1) =>
     blockOf(
       parent,
@@ -51,9 +29,17 @@ function createWall(parent, materials) {
     );
 
   for (const x of [-half - w, half]) {
-    run(x, x + w, -half - w, -g);
     run(x, x + w, g, half + w);
   }
+
+  run(-half - w, -half, -half - w, -g);
+
+  // In the east, over the river.
+  const [r0, r1] = [T.riverZ - 22, T.riverZ + 22];
+
+  run(half, half + w, -half - w, r0);
+  run(half, half + w, r1, -g);
+  blockOf(parent, [half, half + w, 3, w, r0, r1], stone);
 
   // North, with one gate, and south, with two.
   for (const [z, gates] of [
@@ -92,15 +78,10 @@ function createWall(parent, materials) {
 
 // 47:1-5; Rashi: from under the threshold, aslant to the south of the altar,
 // and out; a thread at first (Yoma 77b), growing into a river.
-function createWaters(parent) {
+function createWaters(parent, { water: material }) {
   const waters = part(parent, "thirdWaters");
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x3f7f9a,
-    roughness: 0.12,
-    metalness: 0.15,
-  });
   const { innerHalf, outerCourt, wall } = T;
-  const south = -innerHalf + 1.8;
+  const south = T.riverZ;
   const stretch = ([x0, z0], [x1, z1], [y0, y1], from, to) => {
     const dx = x1 - x0;
     const dz = z1 - z0;
@@ -146,12 +127,26 @@ function createWaters(parent) {
     1.5,
   );
   stretch([M.slopeEast, south], [half, south], [lift, lift * 4], 1.5, 40);
+  stretch([half, south], [EDGE, south], [lift * 4, 1], 40, 40);
+
+  // Down the mountain, a little over the ground.
+  for (let i = 1; i < RINGS.length; i++) {
+    const [x0, x1] = [EDGE + RINGS[i - 1], EDGE + RINGS[i]];
+
+    stretch(
+      [x0, south],
+      [x1, south],
+      [hillsAt(x0, south) + 1, hillsAt(x1, south) + 1],
+      riverWidth(x0),
+      riverWidth(x1),
+    );
+  }
 }
 
 export function createMount(scene, materials) {
   const mount = part(scene, "thirdMount");
 
-  createGround(mount, materials);
+  createLandscape(mount, materials);
   createWall(mount, materials);
-  createWaters(scene);
+  createWaters(scene, materials);
 }

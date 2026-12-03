@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 // Seeded random generator.
 // The textures remain identical on every launch.
-function randomGenerator(seed) {
+export function randomGenerator(seed) {
   return function () {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
@@ -35,7 +35,7 @@ function canvasTexture(canvas, isColor = true) {
 // PROCEDURAL STONE TEXTURE
 // ============================================
 
-function createStoneTextures({
+export function createStoneTextures({
   seed = 42,
   columns = 2,
   rows = 4,

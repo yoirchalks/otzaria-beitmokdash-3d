@@ -7,20 +7,21 @@ import {
 } from "../buildings/thirdTemple/dimensions.js";
 import { placeStructure } from "../layout/index.js";
 
-const { outerCourt, innerHalf, mount } = T;
+const { outerCourt, innerHalf } = T;
 
 const viewpoints = [
   {
     id: "overview",
     label: "מבט כללי",
-    position: [330, 250, -300],
-    target: [-10, 15, 0],
+    position: [420, 230, -380],
+    target: [-10, 30, 0],
   },
   {
     id: "mount",
     label: "הר הבית כולו",
-    position: [mount.size * 0.6, 1300, -mount.size * 0.6],
-    target: [0, 0, 0],
+    // From the south-east, so that the mountain itself is seen.
+    position: [2250, 1050, -1700],
+    target: [0, -100, 0],
   },
   {
     // From before the outer court's eastern gate, along the axis.
@@ -80,6 +81,6 @@ export const thirdTemple = {
 
   shadowExtent: 260,
 
-  // The mount is three thousand amot across.
-  range: { fogNear: 1800, fogFar: 5500, far: 7000, maxDistance: 3200 },
+  // The mount is three thousand amot across, and the hills lie beyond it.
+  range: { fogNear: 2400, fogFar: 6200, far: 7500, maxDistance: 3200 },
 };

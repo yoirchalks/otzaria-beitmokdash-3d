@@ -29,7 +29,18 @@ export const THIRD = {
     slopeEast: 180,
     slopeWest: -170,
     rise: 350 / 72,
+    // 45:2.
+    migrash: 50,
+    // Reconstruction: the bands that mark its squares; how far the mountain
+    // falls, over what distance, and the hills around it, which are lower.
+    band: 16,
+    height: 420,
+    slope: 1100,
+    hills: 220,
   },
+
+  // Reconstruction: where the river runs, south of the altar.
+  riverZ: -48.2,
 
   // 40:47: a hundred by a hundred.
   innerHalf: 50,

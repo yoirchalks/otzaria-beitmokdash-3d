@@ -1,12 +1,13 @@
 # Otzaria Beit HaMikdash 3D
 
-An interactive 3D illustration of the Mishkan and the Second Temple, built with Three.js and packaged as an Otzaria plugin. The interface and plugin metadata are in Hebrew.
+An interactive 3D illustration of the Mishkan, the Second Temple and the Third, built with Three.js and packaged as an Otzaria plugin. The interface and plugin metadata are in Hebrew.
 
 ## Features
 
-- Tabs for the Mishkan and the Second Temple; the First and Third are still to come
+- Tabs for the Mishkan, the Second Temple and the Third; the First is still to come
 - The Mishkan: the courtyard with its hangings and gate, the copper altar and Kiyor, the boards, curtains and coverings, and the keilim inside, the Aron among them
 - A button that takes the Mishkan's coverings off layer by layer, down to the boards and bars
+- The Third Temple of Yechezkel's vision: both courts with their gates and chambers, the altar, the House with its cells and carved walls, and the water flowing from it
 - The Temple Mount with its walls and five gates, the Chuldah passages, porticoes and Royal Stoa
 - The soreg, hel, Ezrat Nashim and its chambers, the Nikanor gate and steps
 - The Azarah with the Ezrat Yisrael, dukhan and Ezrat Kohanim
@@ -20,7 +21,7 @@ An interactive 3D illustration of the Mishkan and the Second Temple, built with 
 - Click any structure to see what the sources state about it, kept apart from what the model reconstructs
 - Day and night cycle with a time slider
 
-The Temple follows Mishnah Middot and the Rambam's Hilchot Beit HaBechirah, and the Mishkan follows Shemot with Rashi. Where the sources are silent the model makes a choice, and the code comments and the info panel mark it as reconstruction.
+The Temple follows Mishnah Middot and the Rambam's Hilchot Beit HaBechirah, the Mishkan follows Shemot with Rashi, and the Third Temple follows Yechezkel 40-47 with Rashi, as the Tosafot Yom Tov lays it out. Where the sources are silent the model makes a choice, and the code comments and the info panel mark it as reconstruction.
 
 ## Requirements
 

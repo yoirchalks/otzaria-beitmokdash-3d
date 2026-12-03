@@ -592,7 +592,10 @@ export const THIRD_TEMPLE_CATALOG = {
       ["נוכח השולחן, משוכה חמש אמות מן הכותל הדרומי", "צורת בית המקדש, נז"],
       ["גובהה שמונה עשר טפחים", "מנחות כח:"],
     ],
-    reconstruction: ["צורתה כבדגם בית שני"],
+    reconstruction: [
+      "צורתה כבדגם בית שני",
+      "ביום דולק הנר המערבי לבדו, כבבית שני",
+    ],
     cholkim: KEILIM_CATALOG.menorah.cholkim,
   },
 

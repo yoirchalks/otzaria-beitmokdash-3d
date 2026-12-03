@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { part } from "../../../layout/placement.js";
+import { followDay, HOURS } from "../../../dailySchedule.js";
 import { createLampFlames } from "../../mizbeach/fire.js";
 import { KEILIM as K, TEFACH } from "./dimensions.js";
 
@@ -364,7 +365,24 @@ export function createMenorah(
 
   for (const x of lampXs) mesh(arm, lamp, gold, x, lampY + 0.04, 0);
 
-  if (lit) createLampFlames(arm, lampXs, lampY + 0.08);
+  // Tamid 6:1: by day the western lamp, second from the east, is left burning,
+  // and the others are lit from it toward evening. For R. Elazar b. R. Shimon,
+  // whose lamps run north-south, it is the middle one.
+  if (lit) {
+    const western = m.orientation === "eastWest" ? 2 * spacing : 0;
+    const others = new THREE.Group();
+
+    createLampFlames(arm, [western], lampY + 0.08);
+    createLampFlames(
+      others,
+      lampXs.filter((x) => x !== western),
+      lampY + 0.08,
+    );
+    followDay(others, (hours) => {
+      others.visible = hours >= HOURS.menorah.lit || hours < HOURS.menorah.tended;
+    });
+    arm.add(others);
+  }
 
   if (!withStone) return;
 

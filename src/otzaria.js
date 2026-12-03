@@ -16,7 +16,9 @@ const BOOKS = [
   "במדבר",
   "דברים",
   "מלכים",
+  "ירמיהו",
   "יחזקאל",
+  "דברי הימים",
 ];
 const NOT_A_REF = new Set(["ממצא ארכיאולוגי"]);
 
@@ -39,7 +41,7 @@ export function refQuery(ref) {
     q = q.replace('רמב"ם, ', 'רמב"ם הלכות ');
   } else if (!q.includes(",") && !q.startsWith('רש"י') && /:/.test(q)) {
     // Chapter:mishnah in a tractate is a Mishnah, not a daf.
-    if (!BOOKS.includes(q.split(" ")[0])) q = `משנה ${q}`;
+    if (!BOOKS.some((book) => q.startsWith(`${book} `))) q = `משנה ${q}`;
   }
 
   return q.replace(/,/g, "").replace(/:/g, " ");

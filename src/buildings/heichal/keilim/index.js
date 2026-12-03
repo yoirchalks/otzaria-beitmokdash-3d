@@ -17,7 +17,8 @@ function box(parent, w, h, d, x, y, z, material) {
   return mesh(parent, new THREE.BoxGeometry(w, h, d), material, x, y, z);
 }
 
-// A group for one kli, placed at (x, z) on the Heichal floor.
+// A group for one kli, placed at (x, z) on the floor. The Mishkan places
+// the same keilim under its own ids.
 function placed(scene, id, { x, z }) {
   const group = part(scene, id);
 
@@ -26,16 +27,20 @@ function placed(scene, id, { x, z }) {
   return group;
 }
 
-const flameMaterial = new THREE.MeshStandardMaterial({
+export const flameMaterial = new THREE.MeshStandardMaterial({
   color: 0xffc46b,
   emissive: 0xffa53a,
   emissiveIntensity: 2.5,
   roughness: 1,
 });
 
-function createShulchan(scene, materials) {
+export function createShulchan(
+  scene,
+  materials,
+  { id = "shulchan", at = K.at.shulchan } = {},
+) {
   const s = K.shulchan;
-  const group = placed(scene, "shulchan", K.at.shulchan);
+  const group = placed(scene, id, at);
   const gold = materials.gold;
   const top = TEFACH / 2;
   const leg = TEFACH / 2;
@@ -231,9 +236,13 @@ function createShulchan(scene, materials) {
   }
 }
 
-function createMenorah(scene, materials) {
+export function createMenorah(
+  scene,
+  materials,
+  { id = "menorah", at = K.at.menorah } = {},
+) {
   const m = K.menorah;
-  const group = placed(scene, "menorah", K.at.menorah);
+  const group = placed(scene, id, at);
   const gold = materials.gold;
   const stem = 0.07;
   const baseHeight = 3 * TEFACH;
@@ -371,9 +380,13 @@ function createMenorah(scene, materials) {
   }
 }
 
-function createMizbeachHazahav(scene, materials) {
+export function createMizbeachHazahav(
+  scene,
+  materials,
+  { id = "mizbeachHazahav", at = K.at.mizbeachHazahav } = {},
+) {
   const a = K.mizbeachHazahav;
-  const group = placed(scene, "mizbeachHazahav", K.at.mizbeachHazahav);
+  const group = placed(scene, id, at);
   const gold = materials.gold;
 
   box(group, a.side, a.height, a.side, 0, a.height / 2, 0, gold);

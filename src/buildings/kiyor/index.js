@@ -3,9 +3,8 @@ import { KIYOR as K } from "./dimensions.js";
 import { createMukheni } from "./mukheni.js";
 import { part } from "../../layout/placement.js";
 
-// The Kiyor (laver), between the Ulam and the Mizbeach, drawn toward the
-// south (Middot 3:6), with its mukheni. Their form is a reconstruction.
-export function createKiyor(scene, materials) {
+// The basin on its pedestal, also used for the Mishkan's Kiyor.
+export function createBasin(scene, materials, spigotCount = K.spigotCount) {
   const material = materials.copper;
 
   const add = (geometry, mat, x, y, z) => {
@@ -77,8 +76,8 @@ export function createKiyor(scene, materials) {
   const spigotY = basinY + d * 0.35;
   const spigotRadius = r * 0.8 + K.spigotLength / 2;
 
-  for (let i = 0; i < K.spigotCount; i++) {
-    const angle = (i / K.spigotCount) * Math.PI * 2;
+  for (let i = 0; i < spigotCount; i++) {
+    const angle = (i / spigotCount) * Math.PI * 2;
     const spigot = add(
       spigotGeometry,
       material,
@@ -90,6 +89,11 @@ export function createKiyor(scene, materials) {
     // Point outward and slightly down.
     spigot.rotation.set(0, -angle, Math.PI / 2 + 0.3);
   }
+}
 
+// The Kiyor (laver), between the Ulam and the Mizbeach, drawn toward the
+// south (Middot 3:6), with its mukheni. Their form is a reconstruction.
+export function createKiyor(scene, materials) {
+  createBasin(scene, materials);
   createMukheni(part(scene, "mukheni"), materials);
 }

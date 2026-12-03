@@ -63,7 +63,8 @@ function createKeruv(gold) {
   return keruv;
 }
 
-// Also placed in the Third Temple, under an id of its own.
+// Also placed in the First and Third Temples, under ids of their own. `poles`
+// is where the poles begin and end, from the middle of the Aron.
 export function createAron(
   scene,
   materials,
@@ -71,6 +72,7 @@ export function createAron(
     id = "mishkanAron",
     // Bava Batra 99a: ten amot of space on every side of it, so in the middle.
     x = M.entranceX - (M.parochetFromEntrance + M.length) / 2,
+    poles = [-A.poleLength / 2, A.poleLength / 2],
   } = {},
 ) {
   const group = part(scene, id);
@@ -132,8 +134,8 @@ export function createAron(
 
     rod(
       group,
-      [-A.poleLength / 2, poleY, poleZ],
-      [A.poleLength / 2, poleY, poleZ],
+      [poles[0], poleY, poleZ],
+      [poles[1], poleY, poleZ],
       A.poleRadius,
       gold,
     );

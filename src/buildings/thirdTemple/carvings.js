@@ -6,7 +6,7 @@ import * as THREE from "three";
 const SIZE = 1024;
 const AMOT = 8;
 
-function palm(ctx, x, colour) {
+export function palm(ctx, x, colour) {
   ctx.strokeStyle = colour;
   ctx.fillStyle = colour;
   ctx.lineCap = "round";
@@ -39,7 +39,8 @@ function palm(ctx, x, colour) {
   }
 }
 
-function keruv(ctx, x, colour, line) {
+// A keruv without its face.
+export function keruvBody(ctx, x, colour, line) {
   ctx.fillStyle = colour;
 
   // Wings, folded down at the sides.
@@ -74,6 +75,10 @@ function keruv(ctx, x, colour, line) {
   ctx.lineTo(x + 82, 960);
   ctx.lineTo(x - 82, 960);
   ctx.fill();
+}
+
+function keruv(ctx, x, colour, line) {
+  keruvBody(ctx, x, colour, line);
 
   // A lion's profile to the left, with its mane.
   ctx.beginPath();
@@ -104,7 +109,12 @@ function keruv(ctx, x, colour, line) {
   ctx.fill();
 }
 
-function draw(background, colour, line, isColour) {
+function yechezkelFigures(ctx, colour, line) {
+  palm(ctx, SIZE * 0.75, colour);
+  keruv(ctx, SIZE * 0.25, colour, line);
+}
+
+function draw(figures, background, colour, line, isColour) {
   const canvas = document.createElement("canvas");
 
   canvas.width = canvas.height = SIZE;
@@ -113,8 +123,7 @@ function draw(background, colour, line, isColour) {
 
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, SIZE, SIZE);
-  palm(ctx, SIZE * 0.75, colour);
-  keruv(ctx, SIZE * 0.25, colour, line);
+  figures(ctx, colour, line);
 
   // Bands between the rows.
   ctx.fillStyle = colour;
@@ -130,10 +139,11 @@ function draw(background, colour, line, isColour) {
   return texture;
 }
 
-export function createCarvedGold() {
+// `figures` draws one tile, 1024 to a side. The First Temple has its own.
+export function createCarvedGold(figures = yechezkelFigures) {
   const material = new THREE.MeshStandardMaterial({
-    map: draw("#c99a3a", "#f0cd6c", "#a87a26", true),
-    bumpMap: draw("#303030", "#e0e0e0", "#707070", false),
+    map: draw(figures, "#c99a3a", "#f0cd6c", "#a87a26", true),
+    bumpMap: draw(figures, "#303030", "#e0e0e0", "#707070", false),
     bumpScale: 2,
     metalness: 0.95,
     roughness: 0.3,

@@ -42,6 +42,7 @@ export function createShulchan(
     at = K.at.shulchan,
     height = K.shulchan.height,
     material = materials.gold,
+    bread: withBread = true,
   } = {},
 ) {
   const s = { ...K.shulchan, height };
@@ -77,6 +78,8 @@ export function createShulchan(
       );
     }
   }
+
+  if (!withBread) return;
 
   // Two stacks of loaves along the table, each loaf lying across it in
   // the shape of an open box: a flat floor on the table with its ends
@@ -244,7 +247,12 @@ export function createShulchan(
 export function createMenorah(
   scene,
   materials,
-  { id = "menorah", at = K.at.menorah } = {},
+  {
+    id = "menorah",
+    at = K.at.menorah,
+    lit = true,
+    stone: withStone = true,
+  } = {},
 ) {
   const m = K.menorah;
   const group = placed(scene, id, at);
@@ -357,12 +365,16 @@ export function createMenorah(
   for (const x of lampXs) {
     mesh(arm, lamp, gold, x, lampY + 0.04, 0);
 
+    if (!lit) continue;
+
     const light = mesh(arm, flame, flameMaterial, x, lampY + 0.14, 0);
 
     // Leaning toward the middle lamp.
     light.rotation.z = Math.sign(x) * 0.35;
     light.castShadow = false;
   }
+
+  if (!withStone) return;
 
   // Tamid 3:9: the stone with three steps in front of it, on the north.
   const st = K.menorahStone;

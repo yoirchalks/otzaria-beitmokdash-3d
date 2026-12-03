@@ -49,19 +49,21 @@ M.topHeight = M.sovevHeight + M.topRise;
 
 // Middot 3:1: the yesod ran along the whole north and west, and only one
 // amah into the south and the east.
-M.yesodLedges = [
+export const yesodLedges = (half, inset) => [
   // North: full length.
-  { x: [-M.half, M.half], z: [M.half - M.inset, M.half] },
+  { x: [-half, half], z: [half - inset, half] },
   // West: full length below the north ledge.
-  { x: [-M.half, -M.half + M.inset], z: [-M.half, M.half - M.inset] },
+  { x: [-half, -half + inset], z: [-half, half - inset] },
   // South: one amah east of the south-west corner.
   {
-    x: [-M.half + M.inset, -M.half + 2 * M.inset],
-    z: [-M.half, -M.half + M.inset],
+    x: [-half + inset, -half + 2 * inset],
+    z: [-half, -half + inset],
   },
   // East: one amah south of the north-east corner.
   {
-    x: [M.half - M.inset, M.half],
-    z: [M.half - 2 * M.inset, M.half - M.inset],
+    x: [half - inset, half],
+    z: [half - 2 * inset, half - inset],
   },
 ];
+
+M.yesodLedges = yesodLedges(M.half, M.inset);

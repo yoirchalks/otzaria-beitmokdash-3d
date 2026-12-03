@@ -23,7 +23,7 @@ function seeded(seed) {
   };
 }
 
-function drawLayers(ctx, layers) {
+export function drawLayers(ctx, layers) {
   for (const layer of layers) {
     ctx.save();
 
@@ -330,9 +330,15 @@ export function cloth(map, weave) {
   });
 }
 
-// A flat strip with its UVs in amot, `length` along u.
-function strip(length, width) {
-  const geometry = new THREE.PlaneGeometry(length, width);
+// A flat strip with its UVs in amot, `length` along u, and `detail` segments to
+// the amah for cloth that is to be bent.
+function strip(length, width, detail) {
+  const geometry = new THREE.PlaneGeometry(
+    length,
+    width,
+    Math.max(1, Math.round(length * detail)),
+    Math.max(1, Math.round(width * detail)),
+  );
   const uv = geometry.attributes.uv;
 
   for (let i = 0; i < uv.count; i++) {
@@ -354,18 +360,18 @@ function add(group, geometry, material, x, y, rotation = 0) {
 
 // One face of a curtain, `width` by `height`: the field of figures inside
 // the woven border. Built facing +z; u runs to the viewer's right.
-export function createFace(field, border, width, height) {
+export function createFace(field, border, width, height, detail = 0) {
   const group = new THREE.Group();
   const inner = height - 2 * BORDER;
 
-  add(group, strip(width - 2 * BORDER, inner), field, 0, 0);
-  add(group, strip(width, BORDER), border, 0, -(height - BORDER) / 2);
-  add(group, strip(width, BORDER), border, 0, (height - BORDER) / 2);
+  add(group, strip(width - 2 * BORDER, inner, detail), field, 0, 0);
+  add(group, strip(width, BORDER, detail), border, 0, -(height - BORDER) / 2);
+  add(group, strip(width, BORDER, detail), border, 0, (height - BORDER) / 2);
 
   for (const side of [-1, 1]) {
     add(
       group,
-      strip(inner, BORDER),
+      strip(inner, BORDER, detail),
       border,
       (side * (width - BORDER)) / 2,
       0,

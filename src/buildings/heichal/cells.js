@@ -1,5 +1,7 @@
 import { createBlock } from "../../buildingBlocks.js";
 import { createMasonry } from "../../architecture/masonry.js";
+import { HOURS } from "../../dailySchedule.js";
+import { createLeaf } from "../doors.js";
 import { CELL_VOIDS, STAIR_STEPS, WICKET } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
 
@@ -24,7 +26,7 @@ export function createCells(group, materials) {
 
   createMasonry(group, STAIR_STEPS, [], materials.carvedStone);
 
-  // The southern wicket, closed, and the northern one, standing open
+  // The southern wicket, always closed, and the northern one, opening
   // against the side of its passage.
   const leaf = WICKET.v1 - WICKET.v0;
   const thickness = 0.2;
@@ -40,16 +42,17 @@ export function createCells(group, materials) {
     materials.wood,
   );
 
-  createBlock(
-    group,
-    leaf,
-    WICKET.height,
+  createLeaf(group, materials.wood, {
+    x: H.ulamWest - thickness / 2,
+    y: 0,
+    z: WICKET.v1 - thickness / 2,
+    length: leaf - thickness / 2,
+    height: WICKET.height,
     thickness,
-    H.ulamWest - leaf / 2,
-    WICKET.height / 2,
-    WICKET.v1 - thickness / 2,
-    materials.wood,
-  );
+    closed: [0, -1],
+    inward: [-1, 0],
+    hours: HOURS.heichalWicket,
+  });
 
   // Tiferet Yisrael: a parapet around the edges of the cells' roofs, open
   // where the mesibah arrives. Its size is reconstruction.

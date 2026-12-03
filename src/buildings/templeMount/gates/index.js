@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { createBlock } from "../../../buildingBlocks.js";
+import { HOURS } from "../../../dailySchedule.js";
+import { createDoubleDoors } from "../../doors.js";
 import { GATE, MOUNT_GATES } from "./dimensions.js";
 
 // Outward normal and along-wall direction of each wall, as [x, z].
@@ -152,21 +154,17 @@ function createGate(scene, materials, gate) {
     );
   }
 
-  // Doors, standing open into the Temple Mount.
-  const leaf = w / 2;
-
-  for (const side of [-1, 1]) {
-    createBlock(
-      group,
-      GATE.doorThickness,
-      h,
-      leaf,
-      side * (w / 2 - GATE.doorThickness / 2),
-      h / 2,
-      -leaf / 2,
-      materials.copper,
-    );
-  }
+  // Doors, opening into the Temple Mount.
+  createDoubleDoors(group, materials.copper, {
+    x: 0,
+    y: 0,
+    z: GATE.doorThickness / 2,
+    width: w,
+    height: h,
+    thickness: GATE.doorThickness,
+    inward: [0, -1],
+    hours: HOURS.mountGates,
+  });
 
   // Place: local z = 0 is the wall's inner face.
   const { normal, along } = SIDES[gate.side];

@@ -1,5 +1,7 @@
 import { createBlock } from "../../buildingBlocks.js";
 import { createMasonry } from "../../architecture/masonry.js";
+import { HOURS } from "../../dailySchedule.js";
+import { createDoubleDoors } from "../doors.js";
 import { ALIYAH_VOIDS } from "./aliyah.js";
 import { CELL_VOIDS, HEICHAL_WICKET as W } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
@@ -105,29 +107,21 @@ export function createHeichalBody(scene, materials) {
   // its jambs; the inner ones open into the house, folding back against
   // the inside of the east wall.
   const thickness = 0.3;
-  const leaf = halfDoor;
+  const doors = {
+    y: 0,
+    z: 0,
+    width: H.heichalDoorWidth,
+    height: doorHeight,
+    thickness,
+    inward: [-1, 0],
+    hours: HOURS.heichalGate,
+  };
 
-  for (const direction of [-1, 1]) {
-    createBlock(
-      scene,
-      leaf,
-      doorHeight,
-      thickness,
-      H.ulamWest - leaf / 2,
-      doorHeight / 2,
-      direction * (halfDoor - thickness / 2),
-      gold,
-    );
-
-    createBlock(
-      scene,
-      thickness,
-      doorHeight,
-      leaf,
-      H.heichalEast - thickness / 2 - lining,
-      doorHeight / 2,
-      direction * (halfDoor + leaf / 2),
-      gold,
-    );
-  }
+  createDoubleDoors(scene, gold, { ...doors, x: H.ulamWest - thickness / 2 });
+  createDoubleDoors(scene, gold, {
+    ...doors,
+    x: H.heichalEast - thickness / 2 - lining,
+    inset: 0,
+    swing: Math.PI,
+  });
 }

@@ -1,5 +1,7 @@
 import { createBlock } from "../../../buildingBlocks.js";
 import { TEMPLE_DIMENSIONS } from "../../../constants.js";
+import { HOURS } from "../../../dailySchedule.js";
+import { createDoubleDoors } from "../../doors.js";
 import { GATE } from "../gates/dimensions.js";
 import { CHULDAH as C } from "./dimensions.js";
 
@@ -62,21 +64,17 @@ function createPassage(scene, materials, gate) {
     );
   }
 
-  // Doors, bronze-covered, standing open into the passage.
-  const leaf = w / 2;
-
-  for (const side of [-1, 1]) {
-    createBlock(
-      scene,
-      GATE.doorThickness,
-      C.height,
-      leaf,
-      x + side * (w / 2 - GATE.doorThickness / 2),
-      floorY + C.height / 2,
-      C.wallInner + leaf / 2,
-      materials.copper,
-    );
-  }
+  // Doors, bronze-covered, opening into the passage.
+  createDoubleDoors(scene, materials.copper, {
+    x,
+    y: floorY,
+    z: C.wallInner - GATE.doorThickness / 2,
+    width: w,
+    height: C.height,
+    thickness: GATE.doorThickness,
+    inward: [0, 1],
+    hours: HOURS.mountGates,
+  });
 }
 
 // The lower plaza outside the south wall, with the wall's footing down to

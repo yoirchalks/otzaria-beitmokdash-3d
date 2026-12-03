@@ -135,6 +135,7 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
 
   let hours = startHours;
   let playing = false;
+  let followers = [];
 
   const direction = new THREE.Vector3();
   const look = {
@@ -188,6 +189,10 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
 
     stars.material.opacity = look.stars;
     stars.visible = look.stars > 0.01;
+
+    const darkness = 1 - THREE.MathUtils.smoothstep(altitude, -4, 8);
+
+    for (const follow of followers) follow(hours, darkness);
   }
 
   function update(delta) {
@@ -203,6 +208,11 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
     getHours: () => hours,
     setHours(value) {
       hours = ((value % 24) + 24) % 24;
+      apply();
+    },
+    // What in the model on view changes with the hour (see dailySchedule.js).
+    setFollowers(list) {
+      followers = list;
       apply();
     },
     isPlaying: () => playing,

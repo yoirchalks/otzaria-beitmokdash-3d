@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { createBlock } from "../../buildingBlocks.js";
+import { HOURS } from "../../dailySchedule.js";
 import { part } from "../../layout/placement.js";
+import { createDoubleDoors } from "../doors.js";
 import { AZARAH as A } from "./dimensions.js";
 
 // Chambers across the north and south walls, in the Azarah's local frame
@@ -150,8 +152,29 @@ function createRoom(scene, materials, c) {
     materials.paving,
   );
 
-  if (c.moked)
+  if (c.moked) {
     createMokedInterior(scene, materials, c, { x0, x1, u0, u1, floor, height });
+
+    // Middot 1:7: two gates, to the Azarah and to the hel. Reconstruction:
+    // they open outward, clear of the ledges inside.
+    const sign = sideSign(c.side);
+    const thickness = 0.4;
+
+    for (const [door, u, out] of [
+      [innerDoor, u0 + thickness / 2, -sign],
+      [outerDoor, u1 - thickness / 2, sign],
+    ]) {
+      createDoubleDoors(scene, materials.gold, {
+        x: (x0 + x1) / 2,
+        y: floor,
+        z: zAt(c.side, u),
+        ...door,
+        thickness,
+        inward: [0, out],
+        hours: HOURS.azarahGates,
+      });
+    }
+  }
 }
 
 // Middot 1:6: Beit HaMoked was domed, a great house surrounded by stone

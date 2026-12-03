@@ -1,4 +1,6 @@
 import { createBlock } from "../../buildingBlocks.js";
+import { HOURS } from "../../dailySchedule.js";
+import { createDoubleDoors } from "../doors.js";
 import { AZARAH as A } from "./dimensions.js";
 
 // A wall running east-west at `z`, from `fromX` to `toX`, with openings.
@@ -59,6 +61,29 @@ function createGatedWall(scene, material, z, fromX, toX, gates) {
   createBlock(scene, toX - start, h, t, (start + toX) / 2, h / 2, z, material);
 }
 
+// Middot 2:3: every gate had doors, and all but Nikanor's were changed to
+// gold. Reconstruction: they open into the Azarah.
+function createGateDoors(scene, materials, side, gates) {
+  const sign = side === "north" ? 1 : -1;
+  const thickness = 0.4;
+
+  for (const gate of gates) {
+    // Beit HaMoked has its own (see chambers.js).
+    if (A.chambers.some((c) => c.overGate === gate.name)) continue;
+
+    createDoubleDoors(scene, materials.gold, {
+      x: A.east - gate.fromEast,
+      y: A.floorLevelAt(gate.fromEast),
+      z: sign * (A.depth / 2 + thickness / 2),
+      width: A.gateWidth,
+      height: A.gateHeight,
+      thickness,
+      inward: [0, -sign],
+      hours: HOURS.azarahGates,
+    });
+  }
+}
+
 export function createAzarahWalls(scene, materials) {
   const t = A.wallThickness;
   const h = A.wallHeight;
@@ -103,6 +128,9 @@ export function createAzarahWalls(scene, materials) {
     toX,
     openings("south", A.southGates),
   );
+
+  createGateDoors(scene, materials, "north", A.northGates);
+  createGateDoors(scene, materials, "south", A.southGates);
 
   // West wall, behind the Heichal; no gates.
   createBlock(scene, t, h, A.depth, A.west - t / 2, h / 2, 0, materials.stone);

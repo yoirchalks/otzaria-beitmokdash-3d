@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { collectFollowers } from "../dailySchedule.js";
 import { mergeStaticMeshes } from "../scene/mergeStaticMeshes.js";
 import { firstTemple } from "./firstTemple.js";
 import { mishkan } from "./mishkan.js";
@@ -25,7 +26,7 @@ const toScene = ([x, y, z]) => [x, y, -z];
 // taken out of the scene when another replaces it, so that clicks and
 // walking only ever meet the model on view.
 export function createEras(
-  { scene, camera, controls, lights },
+  { scene, camera, controls, lights, dayNight },
   materials,
   { viewModes, viewpoints, infoPanel, coverings },
 ) {
@@ -60,6 +61,7 @@ export function createEras(
     return {
       group,
       layers,
+      followers: collectFollowers(group),
       viewpoints,
       spawn: new THREE.Vector3(...toScene(model.spawn.toArray())),
       // Walking headings turn from +Z towards +X.
@@ -95,6 +97,7 @@ export function createEras(
     viewModes.setStart(current.spawn, current.heading);
     viewpoints.setViewpoints(current.viewpoints);
     coverings.setLayers(current.layers);
+    dayNight.setFollowers(current.followers);
 
     const { range } = current;
 

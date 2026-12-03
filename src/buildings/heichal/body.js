@@ -1,89 +1,34 @@
 import { createBlock } from "../../buildingBlocks.js";
+import { createMasonry } from "../../architecture/masonry.js";
+import { CELL_VOIDS, HEICHAL_WICKET as W } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
 
-// The Heichal and Kodesh HaKodashim inside the surrounding walls and
-// cells. The cells, the mesibah and the upper storey are shown as solid
-// masonry around the hollow lower storey. The east wall has the Heichal
-// doorway, facing into the Ulam.
+// The Heichal and Kodesh HaKodashim within their walls, rising above the
+// cells around them. The upper storey is shown as solid masonry. The east
+// wall has the Heichal doorway, facing into the Ulam.
 export function createHeichalBody(scene, materials) {
   const h = H.roofHeight;
-  const halfBody = H.bodyWidth / 2;
   const halfInside = H.interiorWidth / 2;
-  const inside = H.interiorHeight;
-  const stone = materials.stone;
-
-  // West of the Kodesh HaKodashim: its west wall, the cell and the
-  // cell's wall.
-  createBlock(
-    scene,
-    H.kodeshWest - H.west,
-    h,
-    H.bodyWidth,
-    (H.west + H.kodeshWest) / 2,
-    h / 2,
-    0,
-    stone,
-  );
-
-  // North and south of the interior: the walls, cells, mesibah and drain.
-  const sideLength = H.heichalEast - H.kodeshWest;
-  const sideX = (H.heichalEast + H.kodeshWest) / 2;
-  const side = halfBody - halfInside;
-
-  for (const direction of [-1, 1]) {
-    createBlock(
-      scene,
-      sideLength,
-      h,
-      side,
-      sideX,
-      h / 2,
-      direction * (halfInside + side / 2),
-      stone,
-    );
-  }
-
-  // Above the lower storey.
-  createBlock(
-    scene,
-    sideLength,
-    h - inside,
-    H.interiorWidth,
-    sideX,
-    inside + (h - inside) / 2,
-    0,
-    stone,
-  );
-
-  // East wall, on either side of the doorway and above it.
   const halfDoor = H.heichalDoorWidth / 2;
   const doorHeight = H.heichalDoorHeight;
-  const wall = H.heichalWallThickness;
-  const wallX = H.ulamWest - wall / 2;
-  const jamb = halfBody - halfDoor;
+  const inside = H.interiorHeight;
+  const tower = H.towerHalf;
+  const halfBody = H.bodyWidth / 2;
+  const sideX = (H.heichalEast + H.kodeshWest) / 2;
 
-  for (const direction of [-1, 1]) {
-    createBlock(
-      scene,
-      wall,
-      h,
-      jamb,
-      wallX,
-      h / 2,
-      direction * (halfDoor + jamb / 2),
-      stone,
-    );
-  }
-
-  createBlock(
+  createMasonry(
     scene,
-    wall,
-    h - doorHeight,
-    H.heichalDoorWidth,
-    wallX,
-    doorHeight + (h - doorHeight) / 2,
-    0,
-    stone,
+    [
+      [H.towerWest, H.cellsEast, -H.baseHeight, h, -tower, tower],
+      // The wall between the Ulam and the Heichal, and the cells beside it.
+      [H.cellsEast, H.ulamWest, 0, h, -halfBody, halfBody],
+    ],
+    [
+      [H.kodeshWest, H.heichalEast, 0, inside, -halfInside, halfInside],
+      [H.heichalEast, H.ulamWest, 0, doorHeight, -halfDoor, halfDoor],
+      ...CELL_VOIDS,
+    ],
+    materials.stone,
   );
 
   // Middot 4:1: the whole house was overlaid with gold, except behind
@@ -92,14 +37,20 @@ export function createHeichalBody(scene, materials) {
   const lining = 0.05;
   const length = H.heichalEast - H.kodeshWest;
 
-  for (const direction of [-1, 1]) {
+  // The north side is open at the door from the cell.
+  for (const [x0, x1, y0, direction] of [
+    [H.kodeshWest, H.heichalEast, 0, -1],
+    [H.kodeshWest, W.x0, 0, 1],
+    [W.x1, H.heichalEast, 0, 1],
+    [W.x0, W.x1, W.height, 1],
+  ]) {
     createBlock(
       scene,
-      length,
-      inside,
+      x1 - x0,
+      inside - y0,
       lining,
-      sideX,
-      inside / 2,
+      (x0 + x1) / 2,
+      (y0 + inside) / 2,
       direction * (halfInside - lining / 2),
       gold,
     );

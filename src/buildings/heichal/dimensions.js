@@ -73,6 +73,25 @@ export const HEICHAL = {
   parapetThickness: 1,
   spikeSpacing: 0.5,
 
+  // Middot 4:3-4, 4:7, as Tiferet Yisrael explains them: three storeys of
+  // cells, 5, 6 and 7 amot wide, since the Heichal's wall narrows by an amah
+  // at each storey (7, 6 and 5). The 6 and 6 of Middot 4:7 are the middle
+  // storey. The lowest stands beside the otem, the solid base.
+  cellWidths: [5, 6, 7],
+  cellWallThickness: 5,
+
+  // Middot 4:7: the mesibah in the north and the place of the water's
+  // descent in the south, each 3 wide, with an outer wall of 5.
+  mesibahWidth: 3,
+  mesibahWallThickness: 5,
+
+  // Reconstruction: the storeys' heights. Tiferet Yisrael: the cells' roofs
+  // were well below the 40 amot of the Heichal's lower storey.
+  cellFloors: [-5.9, 0, 12],
+  cellCeilings: [-1, 11, 22],
+  cellsRoof: 24,
+  cellsParapet: 2,
+
   // Tiferet Yisrael: the steps span the full width of the building.
   stepsWidth: LAYOUT_DIMENSIONS.heichal.depth,
 };
@@ -97,3 +116,20 @@ H.heichalWest = H.heichalEast - H.heichalLength;
 H.kodeshEast = H.heichalWest - H.traksin;
 H.kodeshWest = H.kodeshEast - H.kodeshHakodashimLength;
 H.heichalCentre = (H.heichalEast + H.heichalWest) / 2;
+
+// The Heichal's own walls, rising above the cells: 5 thick from the top
+// storey of the cells upward.
+H.towerHalf = H.interiorWidth / 2 + 5;
+H.towerWest = H.kodeshWest - 5;
+
+// Outer faces, from the axis: of the cells, of the cells' wall and of the
+// mesibah (in the south, the water's descent).
+H.cellsOuter = H.interiorWidth / 2 + 12;
+H.cellWallOuter = H.cellsOuter + H.cellWallThickness;
+H.mesibahOuter = H.cellWallOuter + H.mesibahWidth;
+
+// East end of the cells' masonry, against the Ulam.
+H.cellsEast = H.ulamWest - H.ulamBackWallThickness;
+
+// Where the mesibah reaches the cells' roofs, by the north-west corner.
+H.mesibahLanding = H.west + H.cellWallThickness + 3;

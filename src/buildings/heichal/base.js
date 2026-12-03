@@ -1,22 +1,10 @@
 import { createBlock } from "../../buildingBlocks.js";
 import { HEICHAL as H } from "./dimensions.js";
 
-// The solid platform under the building, raising the Ulam and Heichal
-// floor above the Azarah, and the twelve steps up to it.
+// The solid platform under the Ulam, raising its floor above the Azarah, and
+// the twelve steps up to it. Under the Heichal it is part of the body.
 export function createHeichalBase(scene, materials) {
   const b = H.baseHeight;
-
-  // Under the body.
-  createBlock(
-    scene,
-    H.ulamWest - H.west,
-    b,
-    H.bodyWidth,
-    (H.west + H.ulamWest) / 2,
-    -b / 2,
-    0,
-    materials.stone,
-  );
 
   // Under the Ulam, including the back wall of its wings.
   const ulamBaseWest = H.ulamWest - H.ulamBackWallThickness;

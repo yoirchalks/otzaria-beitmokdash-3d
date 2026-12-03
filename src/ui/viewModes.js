@@ -5,8 +5,9 @@ import { createFirstPerson } from "../scene/firstPerson.js";
 export function createViewModes(
   container,
   { scene, camera, renderer, controls, keyboard },
-  { spawn, heading = 0 },
 ) {
+  // Where walking starts, set for each model.
+  let start = { spawn: new THREE.Vector3(), heading: 0 };
   const walker = createFirstPerson({ scene, camera, renderer });
 
   const panel = document.createElement("div");
@@ -119,7 +120,7 @@ export function createViewModes(
       camera.fov = 70;
       camera.updateProjectionMatrix();
 
-      walker.start(spawn, heading);
+      walker.start(start.spawn, start.heading);
     } else {
       walker.stop();
 
@@ -158,6 +159,9 @@ export function createViewModes(
   return {
     panel,
     setMode,
+    setStart(spawn, heading) {
+      start = { spawn, heading };
+    },
     getMode: () => mode,
     isLocked: () => walker.isLocked(),
     isDragLook: () => walker.isDragLook(),

@@ -8,18 +8,18 @@ import { HEICHAL as H } from "./dimensions.js";
 function parapetStrips() {
   const t = H.parapetThickness;
   const ulam = H.ulamWidth / 2;
-  const body = H.bodyWidth / 2;
+  const body = H.towerHalf;
   const wingWest = H.ulamWest - H.ulamBackWallThickness;
 
   const strips = [
     [H.east - t, H.east, -ulam, ulam],
-    [H.west, H.west + t, -body, body],
+    [H.towerWest, H.towerWest + t, -body, body],
   ];
 
   const side = [
     [wingWest, H.east - t, ulam - t, ulam],
     [wingWest, wingWest + t, body, ulam - t],
-    [H.west + t, wingWest + t, body - t, body],
+    [H.towerWest + t, wingWest + t, body - t, body],
   ];
 
   for (const [x0, x1, z0, z1] of side) {

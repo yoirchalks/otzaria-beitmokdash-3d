@@ -5,11 +5,11 @@ const ERAS = [
   { id: "third", label: "בית שלישי" },
 ];
 
-// The only era with a model so far; the others show a placeholder.
-const MODELLED = "second";
+const INITIAL = "second";
 
-// Tabs above the viewport to choose between the Mishkan and the three Temples.
-export function createEraTabs(viewport, { keyboard }, viewModes) {
+// Tabs above the viewport to choose between the Mishkan and the three
+// Temples. Those without a model yet show a placeholder.
+export function createEraTabs(viewport, { keyboard }, viewModes, eras) {
   const bar = document.createElement("nav");
   bar.className = "era-tabs";
   bar.setAttribute("aria-label", "משכן ובתי המקדש");
@@ -31,7 +31,7 @@ export function createEraTabs(viewport, { keyboard }, viewModes) {
   });
 
   function select(era) {
-    const modelled = era.id === MODELLED;
+    const modelled = eras.has(era.id);
 
     ERAS.forEach(({ id }, i) => {
       buttons[i].setAttribute("aria-pressed", String(id === era.id));
@@ -44,9 +44,11 @@ export function createEraTabs(viewport, { keyboard }, viewModes) {
     viewport.hidden = !modelled;
     placeholder.hidden = modelled;
     placeholder.textContent = modelled ? "" : `${era.label} – הדגם עדיין לא נבנה`;
+
+    if (modelled) eras.show(era.id);
   }
 
   viewport.before(bar);
   viewport.after(placeholder);
-  select(ERAS.find(({ id }) => id === MODELLED));
+  select(ERAS.find(({ id }) => id === INITIAL));
 }

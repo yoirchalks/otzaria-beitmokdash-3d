@@ -11,11 +11,13 @@
 // that opens the text in Otzaria (see otzaria.js).
 import { KEILIM_CATALOG } from "./keilim.js";
 import { CHAMBERS_CATALOG } from "./chambers.js";
+import { HEICHAL_CELLS_CATALOG } from "./heichalCells.js";
 import { MOUNT_CATALOG } from "./mount.js";
 
 export const CATALOG = {
   ...KEILIM_CATALOG,
   ...CHAMBERS_CATALOG,
+  ...HEICHAL_CELLS_CATALOG,
   ...MOUNT_CATALOG,
 
   templeMount: {
@@ -317,7 +319,8 @@ export const CATALOG = {
       ["על גבי העלייה שלש אמות מעקה, ואמה כלה עורב", "מידות ד:ו"],
     ],
     reconstruction: [
-      "התאים, המסיבה והעלייה מוצגים כבנייה מלאה סביב הקומה התחתונה",
+      "העלייה מוצגת כבנייה מלאה",
+      "חלונות ההיכל אינם מוצגים",
       "צורת הגג",
     ],
     cholkim: [

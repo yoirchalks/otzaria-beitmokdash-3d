@@ -7,13 +7,12 @@ import { createEnvironment } from "./environment.js";
 import { createLighting } from "./lighting.js";
 import { createDayNight } from "./dayNight.js";
 import { createTimeControls } from "./timeControls.js";
-import { createTerrain } from "./terrain.js";
 import { createResizeHandler } from "./resize.js";
 import { startRenderLoop } from "./renderLoop.js";
 
 export { startRenderLoop };
 
-export function createScene(viewport, materials) {
+export function createScene(viewport) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xc4daeb);
   scene.fog = new THREE.Fog(0xc4daeb, 450, 1300);
@@ -28,7 +27,6 @@ export function createScene(viewport, materials) {
   const controls = createControls(camera, renderer);
   const keyboard = createKeyboardControls(camera, controls);
   const lights = createLighting(scene);
-  createTerrain(scene, materials.terrain);
 
   const dayNight = createDayNight({ scene, lights, camera });
   const timeControls = createTimeControls(viewport, dayNight);
@@ -41,6 +39,7 @@ export function createScene(viewport, materials) {
     renderer,
     controls,
     keyboard,
+    lights,
     dayNight,
     timeControls,
     observer,

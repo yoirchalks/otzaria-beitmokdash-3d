@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { part } from "../../layout/placement.js";
 import { MIZBEACH as M } from "./dimensions.js";
+import { createFire } from "./fire.js";
 
 // Around and on the Mizbeach, in its local frame (floor at the Ezrat
 // Kohanim level, +Z north).
@@ -30,13 +31,6 @@ const cedar = new THREE.MeshStandardMaterial({
 
 const ash = new THREE.MeshStandardMaterial({
   color: 0x77726c,
-  roughness: 1,
-});
-
-const fire = new THREE.MeshStandardMaterial({
-  color: 0xffb35c,
-  emissive: 0xff7a1f,
-  emissiveIntensity: 2.2,
   roughness: 1,
 });
 
@@ -209,21 +203,7 @@ export function createMaarachah(scene, top = M.topHeight) {
     }
   }
 
-  // Flames over the pyre.
-  for (let i = 0; i < 9; i++) {
-    const angle = i * 2.4;
-    const r = (i % 3) * 0.6;
-    const flame = add(
-      group,
-      new THREE.ConeGeometry(0.4, 1.6 + (i % 4) * 0.4, 8),
-      fire,
-      cx + Math.cos(angle) * r,
-      top + 2.6,
-      Math.sin(angle) * r,
-    );
-
-    flame.castShadow = false;
-  }
+  createFire(group, { x: cx, y: top + 1.3, spread: 1.5, height: 4.5 });
 }
 
 export function createMizbeachSurroundings(scene) {

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { part } from "../../layout/placement.js";
-import { flameMaterial } from "../heichal/keilim/index.js";
 import { createBasin } from "../kiyor/index.js";
+import { createFire } from "../mizbeach/fire.js";
 import { MISHKAN as M } from "./dimensions.js";
 import { add, rod } from "./shapes.js";
 
@@ -133,19 +133,7 @@ function createMizbeach(scene, materials) {
     }
   }
 
-  for (let i = 0; i < 7; i++) {
-    const height = 0.7 + (i % 3) * 0.25;
-    const flame = add(
-      group,
-      new THREE.ConeGeometry(0.2, height, 8),
-      flameMaterial,
-      Math.cos(i * 2.4) * (i % 4) * 0.22,
-      A.height + 0.8 + height / 2,
-      Math.sin(i * 2.4) * (i % 4) * 0.22,
-    );
-
-    flame.castShadow = false;
-  }
+  createFire(group, { y: A.height + 0.5, spread: 0.8, height: 2.2 });
 }
 
 // Shemot 20:23: no steps, but a smooth ramp; on the south.

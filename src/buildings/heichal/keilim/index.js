@@ -27,7 +27,7 @@ function placed(scene, id, { x, z }) {
   return group;
 }
 
-export const flameMaterial = new THREE.MeshStandardMaterial({
+const flameMaterial = new THREE.MeshStandardMaterial({
   color: 0xffc46b,
   emissive: 0xffa53a,
   emissiveIntensity: 2.5,

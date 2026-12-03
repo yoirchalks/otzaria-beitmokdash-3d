@@ -2,7 +2,8 @@ import * as THREE from "three";
 
 // WASD moves across the ground relative to where the camera faces;
 // Q and E move down and up. Shift moves faster. Camera and orbit target
-// move together, so mouse orbiting still works around the new spot.
+// move together, so mouse orbiting still works around the new spot; the
+// target stops at the ground, and the camera then comes down towards it.
 //
 // Keys are matched by physical position (event.code), so they work on a
 // Hebrew keyboard layout too.
@@ -16,6 +17,13 @@ const MOVES = {
 };
 
 const MIN_CAMERA_HEIGHT = 1;
+const MIN_TARGET_HEIGHT = 0;
+
+// Limit a vertical step so it does not go below `min`. Something already
+// below it (the lower plaza) is left where it is, not pulled up.
+function limitDrop(step, height, min) {
+  return Math.max(step, Math.min(0, min - height));
+}
 
 export function createKeyboardControls(camera, controls) {
   const pressed = new Set();
@@ -85,12 +93,24 @@ export function createKeyboardControls(camera, controls) {
       .normalize()
       .multiplyScalar(speed * delta);
 
-    // Keep the camera above the ground.
-    const floor = MIN_CAMERA_HEIGHT - camera.position.y;
-    if (offset.y < floor) offset.y = floor;
+    const { position } = camera;
+    const { target } = controls;
+    const targetStep = limitDrop(offset.y, target.y, MIN_TARGET_HEIGHT);
 
-    camera.position.add(offset);
-    controls.target.add(offset);
+    // The lowest the orbit controls let the camera be, seen from the target.
+    const lowest =
+      target.y +
+      targetStep +
+      Math.hypot(position.x - target.x, position.z - target.z) /
+        Math.tan(controls.maxPolarAngle);
+    const cameraStep = limitDrop(
+      offset.y,
+      position.y,
+      Math.max(MIN_CAMERA_HEIGHT, lowest),
+    );
+
+    position.add(offset.setY(cameraStep));
+    target.add(offset.setY(targetStep));
   }
 
   function dispose() {

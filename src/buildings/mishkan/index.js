@@ -1,3 +1,4 @@
+import { createAltarAndKiyor } from "./altar.js";
 import { createCourtyard } from "./courtyard.js";
 import { createMishkanKeilim } from "./keilim.js";
 import { createMishkanMaterials } from "./materials.js";
@@ -7,6 +8,7 @@ export function createMishkan(scene, sharedMaterials) {
   const materials = createMishkanMaterials(sharedMaterials);
 
   createCourtyard(scene, materials);
+  createAltarAndKiyor(scene, materials);
   createTent(scene, materials);
   createMishkanKeilim(scene, materials);
 }

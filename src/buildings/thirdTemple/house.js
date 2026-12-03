@@ -1,0 +1,343 @@
+import { createColumn } from "../../architecture/column.js";
+import { createMasonry } from "../../architecture/masonry.js";
+import { createSlope } from "../../architecture/slope.js";
+import { part } from "../../layout/placement.js";
+import { blockOf, onSide } from "./boxes.js";
+import { createCarvedGold } from "./carvings.js";
+import { HOUSE as H, LEVELS, THIRD as T } from "./dimensions.js";
+
+const floor = LEVELS.house;
+const ground = LEVELS.outer;
+const roof = floor + H.cellsRoof;
+const ceiling = floor + H.interiorHeight;
+const SIDES = [1, -1];
+
+// Walls from the axis outward: the Heichal's wall 6, the cell 4, its wall 6,
+// the mesibah 3 and its wall 6, of which one amah is the base (41:8).
+const heichalWall = H.half + 6;
+const cellOuter = heichalWall + H.cellWidths[0];
+const mesibahInner = cellOuter + 6;
+const mesibahOuter = mesibahInner + 3;
+const bodyOuter = H.bodyHalf - 1;
+// Above the cells the Heichal's wall is four amot thick (Rashi 41:6-7).
+const towerHalf = H.half + 4;
+const towerWest = H.kodeshWest - 4;
+
+// R. Shemaya (TYT 64): five cells a side, each eleven long with a wall of five.
+const cellStarts = [0, 1, 2, 3, 4].map((i) => H.west + 5 + i * 16);
+
+function cellVoids() {
+  const voids = [];
+
+  H.cellWidths.forEach((width, storey) => {
+    const y = floor + storey * H.storeyHeight;
+    const inner = cellOuter - width;
+    const high = [y, y + H.cellCeiling];
+    const door = [y, y + 6];
+
+    voids.push([H.cellWest, H.cellWest + width, ...high, -H.half, H.half]);
+
+    for (const side of SIDES) {
+      cellStarts.forEach((x, i) => {
+        voids.push(onSide(side, [x, x + 11, ...high, inner, cellOuter]));
+
+        // From cell to cell, and on the lowest storey out to the munach.
+        if (i < 4 || storey === 0) {
+          voids.push(onSide(side, [x + 11, x + 16, ...door, 16.5, 19]));
+        }
+      });
+
+      // To the cell behind the Kodesh HaKodashim.
+      voids.push(onSide(side, [-143.5, -141.5, ...door, H.half, 17]));
+    }
+  });
+
+  return voids;
+}
+
+// Narrow inside and wide outside, above the roofs of the cells (41:16, 41:26).
+function windowVoids() {
+  return [-76, -84, -92, -100, -108, -119, -129].flatMap((x) =>
+    SIDES.flatMap((side) => [
+      onSide(side, [x - 0.5, x + 0.5, roof + 2.3, roof + 4.7, 9.9, 11.5]),
+      onSide(side, [x - 1.5, x + 1.5, roof + 1.5, roof + 5.5, 11.5, towerHalf]),
+    ]),
+  );
+}
+
+// Rashi 41:12: the projecting wings are the Beit HaChalifot. TYT 50: in their
+// front wall twenty-four windows for the twenty-four watches (Sukkah 56a).
+function chalifotVoids() {
+  return SIDES.flatMap((side) => {
+    const voids = [
+      onSide(side, [H.frontWest + 2, H.ulamEast, floor, floor + 14, 20, 47]),
+      onSide(side, [H.frontWest + 2, H.ulamEast, floor, floor + 7, H.half, 20]),
+    ];
+
+    for (let i = 0; i < 12; i++) {
+      const z = 21.5 + (i % 6) * 4.4;
+      const y = floor + (i < 6 ? 3 : 8);
+
+      voids.push(onSide(side, [H.ulamEast, H.east, y, y + 2.5, z, z + 1.6]));
+    }
+
+    return voids;
+  });
+}
+
+const door = ({ half, height }, x0, x1) => [
+  x0,
+  x1,
+  floor,
+  floor + height,
+  -half,
+  half,
+];
+
+const DOORS = {
+  ulam: door(H.ulamDoor, H.ulamEast, H.east),
+  heichal: door(H.heichalDoor, H.heichalEast, H.ulamWest),
+  kodesh: door(H.kodeshDoor, H.kodeshEast, H.heichalWest),
+};
+
+const VOIDS = [
+  ...Object.values(DOORS),
+  [H.ulamWest, H.ulamEast, floor, floor + 70, -H.half, H.half],
+  [H.heichalWest, H.heichalEast, floor, ceiling, -H.half, H.half],
+  [H.kodeshWest, H.kodeshEast, floor, ceiling, -H.half, H.half],
+  ...cellVoids(),
+  ...windowVoids(),
+  ...chalifotVoids(),
+  // The parapets.
+  [H.frontWest + 1, H.east - 1, H.top - H.parapet, H.top, -49, 49],
+  [
+    towerWest + 1,
+    H.frontWest + 1,
+    H.top - H.parapet,
+    H.top,
+    1 - towerHalf,
+    towerHalf - 1,
+  ],
+];
+
+function createUlam(scene, materials) {
+  const ulam = part(scene, "thirdUlam");
+  const landing = H.east + 4;
+
+  createMasonry(
+    ulam,
+    [[H.frontWest, H.east, ground, H.top, -H.frontHalf, H.frontHalf]],
+    VOIDS,
+    materials.stone,
+  );
+
+  // 40:49. Reconstruction: the landing and the steps' width.
+  blockOf(
+    ulam,
+    [H.east, landing, LEVELS.inner, floor, -15, 15],
+    materials.carvedStone,
+  );
+
+  for (let i = 1; i < 12; i++) {
+    const x = landing + (i - 1) * T.step;
+
+    blockOf(
+      ulam,
+      [x, x + T.step, LEVELS.inner, floor - i * T.step, -15, 15],
+      materials.carvedStone,
+    );
+  }
+
+  // 40:49; Rashi: in place of Yachin and Boaz. Their height is as theirs
+  // (I Kings 7:15-16): eighteen and a capital of five.
+  for (const side of SIDES) {
+    createColumn(ulam, materials.copper, {
+      x: H.east + 2,
+      y: floor,
+      z: side * 9.2,
+      height: 23,
+      radius: 1.2,
+    });
+  }
+
+  // 41:25; Rashi: cedar beams from the Heichal's wall to the Ulam's.
+  for (const z of [-8, -4, 0, 4, 8]) {
+    blockOf(
+      ulam,
+      [H.ulamWest, H.ulamEast, floor + 50, floor + 51, z - 0.5, z + 0.5],
+      materials.wood,
+    );
+  }
+}
+
+function createHeichal(scene, materials, carved) {
+  const heichal = part(scene, "thirdHeichal");
+  const { gold } = materials;
+
+  createMasonry(
+    heichal,
+    [
+      [H.west, H.frontWest, ground, floor, -H.bodyHalf, H.bodyHalf],
+      [H.cellEast, H.frontWest, floor, roof, -heichalWall, heichalWall],
+      [towerWest, H.frontWest, roof, H.top, -towerHalf, towerHalf],
+    ],
+    VOIDS,
+    materials.stone,
+  );
+
+  // 41:16-20; Rashi: cedar boards overlaid with gold, carved on every wall.
+  const t = 0.05;
+  const room = (parent, x0, x1) => {
+    createMasonry(
+      parent,
+      [
+        [x0, x1, floor, ceiling, -H.half, t - H.half],
+        [x0, x1, floor, ceiling, H.half - t, H.half],
+        [x0, x0 + t, floor, ceiling, -H.half, H.half],
+        [x1 - t, x1, floor, ceiling, -H.half, H.half],
+      ],
+      [
+        // The room itself, and the openings in its walls.
+        [x0 + t, x1 - t, floor, ceiling, t - H.half, H.half - t],
+        [H.kodeshEast - 1, H.heichalWest + 1, ...DOORS.kodesh.slice(2)],
+        [H.heichalEast - 1, H.ulamWest, ...DOORS.heichal.slice(2)],
+        ...windowVoids(),
+      ],
+      carved,
+    );
+    blockOf(parent, [x0, x1, ceiling - t, ceiling, -H.half, H.half], gold);
+    blockOf(
+      parent,
+      [x0, x1, floor, floor + t, -H.half, H.half],
+      materials.paving,
+    );
+  };
+
+  room(heichal, H.heichalWest, H.heichalEast);
+
+  const kodesh = part(scene, "thirdKodesh");
+
+  room(kodesh, H.kodeshWest, H.kodeshEast);
+
+  // 41:23-25; Rashi: four leaves to the Heichal, the outer ones opening into
+  // the doorway and the inner ones into the house; two to the Kodesh
+  // HaKodashim, shown open on the Heichal's side.
+  const leaf = 0.3;
+
+  for (const side of SIDES) {
+    const top = floor + H.heichalDoor.height;
+    const width = H.heichalDoor.half;
+
+    blockOf(
+      heichal,
+      onSide(side, [
+        H.ulamWest - width,
+        H.ulamWest,
+        floor,
+        top,
+        width - leaf,
+        width,
+      ]),
+      carved,
+    );
+    blockOf(
+      heichal,
+      onSide(side, [
+        H.heichalEast - t - leaf,
+        H.heichalEast - t,
+        floor,
+        top,
+        width,
+        2 * width - t,
+      ]),
+      carved,
+    );
+    blockOf(
+      kodesh,
+      onSide(side, [
+        H.heichalWest + t,
+        H.heichalWest + t + leaf / 2,
+        floor,
+        floor + H.kodeshDoor.height,
+        H.kodeshDoor.half,
+        2 * H.kodeshDoor.half,
+      ]),
+      carved,
+    );
+  }
+}
+
+function createCells(scene, materials) {
+  const cells = part(scene, "thirdCells");
+  const west = H.west + 1;
+  const top = roof + 2;
+
+  createMasonry(
+    cells,
+    [
+      [west, H.cellEast, floor, top, -heichalWall, heichalWall],
+      ...SIDES.map((side) =>
+        onSide(side, [west, H.munachWest, floor, top, heichalWall, bodyOuter]),
+      ),
+    ],
+    [
+      ...cellVoids(),
+      // The roofs, within their parapet.
+      [west + 1, H.munachWest, roof, top, 1 - bodyOuter, bodyOuter - 1],
+      // The mesibah in the north, open above; in the south, the water's descent.
+      [west + 4, H.munachWest, floor, roof, mesibahInner, mesibahOuter],
+      [west + 4, H.munachWest, floor, roof - 2, -mesibahOuter, -mesibahInner],
+    ],
+    materials.stone,
+  );
+
+  const landing = west + 8;
+  const mesibah = part(scene, "thirdMesibah");
+
+  createSlope(
+    mesibah,
+    {
+      x0: landing,
+      y0: roof,
+      x1: H.munachWest,
+      y1: floor,
+      z0: mesibahInner,
+      z1: mesibahOuter,
+      thickness: 1,
+    },
+    materials.carvedStone,
+  );
+  blockOf(
+    mesibah,
+    [west + 4, landing, roof - 1, roof, mesibahInner, mesibahOuter],
+    materials.carvedStone,
+  );
+
+  // Reconstruction: steps from the open space up to the munach.
+  for (const side of SIDES) {
+    for (let i = 1; i < (floor - ground) / T.step; i++) {
+      const z = H.bodyHalf + (i - 1) * T.step;
+
+      blockOf(
+        cells,
+        onSide(side, [
+          H.munachWest,
+          H.frontWest,
+          ground,
+          floor - i * T.step,
+          z,
+          z + T.step,
+        ]),
+        materials.carvedStone,
+      );
+    }
+  }
+}
+
+export function createHouse(scene, materials) {
+  const carved = createCarvedGold();
+
+  createUlam(scene, materials);
+  createHeichal(scene, materials, carved);
+  createCells(scene, materials);
+}

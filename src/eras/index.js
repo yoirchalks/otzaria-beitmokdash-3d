@@ -2,8 +2,12 @@ import * as THREE from "three";
 import { mergeStaticMeshes } from "../scene/mergeStaticMeshes.js";
 import { mishkan } from "./mishkan.js";
 import { secondTemple } from "./secondTemple.js";
+import { thirdTemple } from "./thirdTemple.js";
 
-const MODELS = { mishkan, second: secondTemple };
+const MODELS = { mishkan, second: secondTemple, third: thirdTemple };
+
+// How far one sees and can draw back; a model may set its own.
+const RANGE = { fogNear: 450, fogFar: 1300, far: 2000, maxDistance: 1200 };
 
 // The models are laid out with +X east, +Y up and +Z north, which is a
 // left-handed frame; three.js is right-handed, so shown as they are they
@@ -55,6 +59,7 @@ export function createEras(
       // Walking headings turn from +Z towards +X.
       heading: Math.PI - model.heading,
       shadowExtent: model.shadowExtent,
+      range: { ...RANGE, ...model.range },
       position: new THREE.Vector3(...viewpoints[0].position),
       target: new THREE.Vector3(...viewpoints[0].target),
     };
@@ -84,6 +89,14 @@ export function createEras(
     viewModes.setStart(current.spawn, current.heading);
     viewpoints.setViewpoints(current.viewpoints);
     coverings.setLayers(current.layers);
+
+    const { range } = current;
+
+    scene.fog.near = range.fogNear;
+    scene.fog.far = range.fogFar;
+    controls.maxDistance = range.maxDistance;
+    camera.far = range.far;
+    camera.updateProjectionMatrix();
 
     const shadow = lights.sun.shadow.camera;
     const extent = current.shadowExtent;

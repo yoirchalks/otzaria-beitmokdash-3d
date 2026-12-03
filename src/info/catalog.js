@@ -14,6 +14,7 @@ import { CHAMBERS_CATALOG } from "./chambers.js";
 import { HEICHAL_CELLS_CATALOG } from "./heichalCells.js";
 import { MISHKAN_CATALOG } from "./mishkan.js";
 import { MOUNT_CATALOG } from "./mount.js";
+import { THIRD_TEMPLE_CATALOG } from "./thirdTemple.js";
 
 export const CATALOG = {
   ...KEILIM_CATALOG,
@@ -21,6 +22,7 @@ export const CATALOG = {
   ...HEICHAL_CELLS_CATALOG,
   ...MOUNT_CATALOG,
   ...MISHKAN_CATALOG,
+  ...THIRD_TEMPLE_CATALOG,
 
   templeMount: {
     name: "הר הבית",

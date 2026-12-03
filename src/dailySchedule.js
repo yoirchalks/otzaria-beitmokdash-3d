@@ -28,9 +28,8 @@ export function openness(hours, { opens, closes }) {
   );
 }
 
-// Calls `update(hours, darkness)` as the day goes on, while the object's
-// model is on view. `darkness` goes from 0 by day to 1 by night. The object
-// is kept out of the merged static meshes.
+// Calls `update(hours)` as the day goes on, while the object's model is on
+// view. The object is kept out of the merged static meshes.
 export function followDay(object, update) {
   object.userData.skipBatching = true;
   object.userData.followDay = update;

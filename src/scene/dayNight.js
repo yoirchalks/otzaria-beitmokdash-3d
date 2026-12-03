@@ -190,9 +190,7 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
     stars.material.opacity = look.stars;
     stars.visible = look.stars > 0.01;
 
-    const darkness = 1 - THREE.MathUtils.smoothstep(altitude, -4, 8);
-
-    for (const follow of followers) follow(hours, darkness);
+    for (const follow of followers) follow(hours);
   }
 
   function update(delta) {

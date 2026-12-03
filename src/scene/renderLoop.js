@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { fitNear } from "./camera.js";
 
 export function startRenderLoop({
   scene,
@@ -19,6 +20,7 @@ export function startRenderLoop({
 
     keyboard?.update(delta);
     controls.update();
+    fitNear(camera, controls);
     dayNight?.update(delta);
     timeControls?.update();
     renderer.render(scene, camera);

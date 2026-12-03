@@ -173,7 +173,7 @@ export function createGate(
 
   // A frame around the opening, on the side away from the ulam.
   const face = ulamOutside ? [-0.4, 0] : [T.wall, T.wall + 0.4];
-  const jamb = G.halfWidth + 1.5;
+  const jamb = G.halfWidth + 5 / 3;
 
   for (const [a0, a1] of bothSides(G.halfWidth, jamb)) {
     blockOf(parent, box(...face, floor, ceiling, a0, a1), materials[frame]);

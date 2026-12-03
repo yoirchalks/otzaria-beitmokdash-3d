@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createStoneTextures, randomGenerator } from "../../materials.js";
+import { cutGems, gemMaterial, lozenge, octagon, shine } from "./gems.js";
 
 // The Third Temple's own materials, over the shared ones. What each is taken
 // from is in info/thirdTemple.js. Inside the courts everything is of stone or
@@ -76,54 +77,104 @@ function ashlar({ seed, baseColor, mortar, vein, veins, roughness }) {
   return material;
 }
 
-// Square slabs, each with a lozenge of another stone set in it.
-function inlaid({ field, border, stones, roughness }) {
-  const ctx = canvasOf(field);
-  const random = randomGenerator(31);
-  const side = SIZE / 4;
+// A floor of great stones, with small ones set between their corners.
+// Malbim, Yeshayahu 54:12: the stones of all the tribes are in the building.
+// Reconstruction: their colours, and the pattern.
+function gemFloor({ colours, between, joint, glow }) {
+  const side = 512;
+  const stones = colours.flatMap((colour, i) => {
+    const x = (i % 4) * side;
+    const y = Math.floor(i / 4) * side;
 
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 4; col++) {
-      const x = (col + 0.5) * side;
-      const y = (row + 0.5) * side;
-      const lozenge = (half, colour) => {
-        ctx.fillStyle = colour;
-        ctx.beginPath();
-        ctx.moveTo(x, y - half);
-        ctx.lineTo(x + half, y);
-        ctx.lineTo(x, y + half);
-        ctx.lineTo(x - half, y);
-        ctx.fill();
-      };
+    return [
+      {
+        outline: octagon(x + side / 2, y + side / 2, side - 28, side - 28, 132),
+        colour,
+      },
+      { outline: lozenge(x, y, 122), colour: between },
+    ];
+  });
 
-      ctx.fillStyle = `rgba(255,255,255,${random() * 0.12})`;
-      ctx.fillRect(x - side / 2, y - side / 2, side, side);
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 12;
-      ctx.strokeRect(x - side / 2 + 14, y - side / 2 + 14, side - 28, side - 28);
+  return gemMaterial(
+    cutGems({
+      width: 4 * side,
+      height: 3 * side,
+      joint,
+      stones,
+      tilt: 0.22,
+      seed: 12,
+    }),
+    { tile: [24, 18], glow, metalness: 0.35 },
+  );
+}
 
-      lozenge(92, border);
-      lozenge(82, stones[(row + col) % 4]);
-      lozenge(36, field);
-      lozenge(28, stones[(row + col + 2) % 4]);
+// Rows of cut stones of one kind, each `size` amot.
+function gemWall({ colour, joint, size, columns, rows, shift = 0, ...rest }) {
+  const [w, h] = [1024 / columns, 1024 / rows];
+  const random = randomGenerator(columns * 10 + rows);
+  const stones = Array.from({ length: columns * rows }, (_, i) => {
+    const row = Math.floor(i / columns);
+    const deep = 0.8 + random() * 0.4;
 
-      // The joints.
-      ctx.strokeStyle = "rgba(70,60,45,0.5)";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x - side / 2, y - side / 2, side, side);
+    return {
+      outline: octagon(
+        ((i % columns) + 0.5 + (row % 2) * shift) * w,
+        (row + 0.5) * h,
+        w - 8,
+        h - 8,
+        Math.min(w, h) * 0.2,
+      ),
+      colour: colour.map((c) => c * deep),
+    };
+  });
+
+  return gemMaterial(
+    cutGems({ width: 1024, height: 1024, joint, stones, tilt: 0.45, seed: 8 }),
+    { tile: [columns * size[0], rows * size[1]], ...rest },
+  );
+}
+
+// One pearl, without a joint: only the play of its colours.
+function createPearl() {
+  const ctx = canvasOf("#f4ece4");
+  const random = randomGenerator(3);
+  const tints = ["255,205,220", "200,235,225", "205,215,255", "255,240,205"];
+
+  for (let i = 0; i < 70; i++) {
+    const [x, y] = [random() * SIZE, random() * SIZE];
+    const r = 90 + random() * 170;
+
+    for (const dx of [-SIZE, 0, SIZE]) {
+      for (const dy of [-SIZE, 0, SIZE]) {
+        const glow = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+
+        glow.addColorStop(0, `rgba(${tints[i % 4]},0.45)`);
+        glow.addColorStop(1, `rgba(${tints[i % 4]},0)`);
+        ctx.fillStyle = glow;
+        ctx.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r);
+      }
     }
   }
 
-  drawVeins(ctx, "rgba(255,255,255,0.14)", 60, 9);
-
-  const material = new THREE.MeshStandardMaterial({
-    map: texture(ctx.canvas),
-    roughness,
+  const map = texture(ctx.canvas);
+  const material = new THREE.MeshPhysicalMaterial({
+    map,
+    emissive: 0xffffff,
+    emissiveMap: map,
+    emissiveIntensity: 0.1,
+    roughness: 0.2,
+    metalness: 0.15,
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
+    iridescence: 1,
+    iridescenceIOR: 1.7,
+    iridescenceThicknessMinimum: 250,
+    iridescenceThicknessMaximum: 450,
   });
 
-  material.userData.tileWidth = material.userData.tileHeight = 32;
+  material.userData.tileWidth = material.userData.tileHeight = 48;
 
-  return material;
+  return shine(material, 2.4);
 }
 
 function createColumnMarble() {
@@ -176,53 +227,76 @@ export function createPalette(materials) {
       veins: 45,
       roughness: 0.6,
     }),
-    sapphire: ashlar({
-      seed: 63,
-      baseColor: [42, 72, 138],
-      mortar: "#1b2c58",
-      vein: "rgba(222,190,110,0.4)",
-      veins: 30,
-      roughness: 0.3,
+    sapphire: gemWall({
+      colour: [28, 72, 200],
+      joint: "#0c1a4a",
+      size: [4, 2],
+      columns: 4,
+      rows: 4,
+      shift: 0.5,
+      glow: 0.15,
     }),
     columnMarble: createColumnMarble(),
 
-    azarahPaving: inlaid({
-      field: "#dccfb4",
-      border: "#b08a4a",
-      stones: ["#2d4f8f", "#2f7a5c", "#9c3b2e", "#7a4a86"],
-      roughness: 0.35,
+    azarahPaving: gemFloor({
+      colours: [
+        [190, 22, 40],
+        [40, 160, 80],
+        [235, 170, 40],
+        [30, 165, 175],
+        [30, 70, 200],
+        [215, 230, 245],
+        [225, 95, 30],
+        [120, 135, 165],
+        [135, 55, 185],
+        [95, 190, 220],
+        [55, 45, 75],
+        [60, 125, 75],
+      ],
+      between: [245, 235, 215],
+      joint: "#e9dfc9",
+      glow: 0.08,
     }),
-    courtPaving: inlaid({
-      field: "#d8ccb5",
-      border: "#c0ae8c",
-      stones: ["#8fa3ad", "#c2a08c", "#9fae95", "#c4b07e"],
-      roughness: 0.55,
+    courtPaving: gemFloor({
+      colours: [
+        [225, 180, 185],
+        [185, 215, 190],
+        [235, 215, 170],
+        [180, 210, 225],
+        [240, 232, 220],
+        [205, 190, 225],
+        [235, 200, 170],
+        [195, 220, 215],
+        [240, 225, 200],
+        [190, 200, 225],
+        [230, 190, 200],
+        [210, 220, 185],
+      ],
+      between: [165, 130, 190],
+      joint: "#e9dfc9",
+      glow: 0.03,
     }),
 
-    pearl: new THREE.MeshPhysicalMaterial({
-      color: 0xf3ebe2,
-      roughness: 0.22,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.2,
-      iridescence: 0.8,
-      iridescenceIOR: 1.5,
-      envMapIntensity: 1.3,
+    pearl: createPearl(),
+    // "Burning like torches" (Rashi, Yeshayahu 54:12). Eight stones over a
+    // gate's opening.
+    ekdach: gemWall({
+      colour: [225, 22, 18],
+      joint: "#3d0503",
+      size: [5 / 3, 2],
+      columns: 2,
+      rows: 2,
+      glow: 0.6,
     }),
-    // "Burning like torches" (Rashi, Yeshayahu 54:12).
-    ekdach: new THREE.MeshStandardMaterial({
-      color: 0xa32014,
-      emissive: 0x6a1206,
-      emissiveIntensity: 0.6,
-      roughness: 0.18,
-      envMapIntensity: 1.4,
-    }),
-    kadkod: new THREE.MeshStandardMaterial({
-      color: 0x63c7a4,
-      emissive: 0x2c8d6c,
-      emissiveIntensity: 0.6,
-      roughness: 0.1,
+    kadkod: gemWall({
+      colour: [70, 215, 160],
+      joint: "#0d4a35",
+      size: [1, 1.2],
+      columns: 2,
+      rows: 2,
+      glow: 0.6,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.88,
     }),
 
     meadow: new THREE.MeshStandardMaterial({ color: 0x9aa863, roughness: 1 }),

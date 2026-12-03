@@ -5,6 +5,12 @@ import { secondTemple } from "./secondTemple.js";
 
 const MODELS = { mishkan, second: secondTemple };
 
+// The models are laid out with +X east, +Y up and +Z north, which is a
+// left-handed frame; three.js is right-handed, so shown as they are they
+// would come out as mirror images. In the scene north is therefore -Z: the
+// model's group is flipped, and its viewpoints and walking start with it.
+const toScene = ([x, y, z]) => [x, y, -z];
+
 // Shows one model at a time. Each is built the first time it is shown, and
 // taken out of the scene when another replaces it, so that clicks and
 // walking only ever meet the model on view.
@@ -25,14 +31,23 @@ export function createEras(
     // Combine static meshes that share a material, per structure, to cut
     // draw calls.
     mergeStaticMeshes(group);
+    group.scale.z = -1;
 
-    const { position, target } = model.viewpoints[0];
+    const viewpoints = model.viewpoints.map((viewpoint) => ({
+      ...viewpoint,
+      position: toScene(viewpoint.position),
+      target: toScene(viewpoint.target),
+    }));
 
     return {
-      model,
       group,
-      position: new THREE.Vector3(...position),
-      target: new THREE.Vector3(...target),
+      viewpoints,
+      spawn: new THREE.Vector3(...toScene(model.spawn.toArray())),
+      // Walking headings turn from +Z towards +X.
+      heading: Math.PI - model.heading,
+      shadowExtent: model.shadowExtent,
+      position: new THREE.Vector3(...viewpoints[0].position),
+      target: new THREE.Vector3(...viewpoints[0].target),
     };
   }
 
@@ -52,16 +67,16 @@ export function createEras(
 
     current = views.get(id);
 
-    const { model, group, position, target } = current;
+    const { group, position, target } = current;
 
     scene.add(group);
     camera.position.copy(position);
     controls.target.copy(target);
-    viewModes.setStart(model.spawn, model.heading);
-    viewpoints.setViewpoints(model.viewpoints);
+    viewModes.setStart(current.spawn, current.heading);
+    viewpoints.setViewpoints(current.viewpoints);
 
     const shadow = lights.sun.shadow.camera;
-    const extent = model.shadowExtent;
+    const extent = current.shadowExtent;
 
     shadow.left = shadow.bottom = -extent;
     shadow.right = shadow.top = extent;

@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 // Sun path for Jerusalem at the equinox: rises due east, crosses the
 // southern sky (about 58° high at noon) and sets due west. World axes are
-// +X east, +Y up, +Z north.
+// +X east, +Y up, -Z north (see src/eras/index.js).
 const LATITUDE = THREE.MathUtils.degToRad(31.8);
 
 // One shadow-casting light plays the sun by day and a full moon (opposite
@@ -90,7 +90,7 @@ function sunDirection(hours, target) {
   const up = Math.cos(LATITUDE) * Math.cos(h);
   const north = -Math.sin(LATITUDE) * Math.cos(h);
   const east = -Math.sin(h);
-  return target.set(east, up, north).normalize();
+  return target.set(east, up, -north).normalize();
 }
 
 function createStars() {

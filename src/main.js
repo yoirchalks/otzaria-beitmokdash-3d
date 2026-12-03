@@ -3,6 +3,7 @@ import { createMaterials } from "./materials.js";
 import { createEras } from "./eras/index.js";
 import { createViewModes } from "./ui/viewModes.js";
 import { createViewpoints } from "./ui/viewpoints.js";
+import { createCoverings } from "./ui/coverings.js";
 import { createInfoPanel } from "./ui/infoPanel.js";
 import { createEraTabs } from "./ui/eraTabs.js";
 
@@ -12,11 +13,13 @@ const sceneSetup = createScene(viewport);
 
 const viewModes = createViewModes(viewport, sceneSetup);
 const viewpoints = createViewpoints(viewModes.panel, sceneSetup, viewModes);
+const coverings = createCoverings(viewModes.panel);
 const infoPanel = createInfoPanel(viewport, sceneSetup, viewModes);
 const eras = createEras(sceneSetup, materials, {
   viewModes,
   viewpoints,
   infoPanel,
+  coverings,
 });
 
 createEraTabs(viewport, sceneSetup, viewModes, eras);

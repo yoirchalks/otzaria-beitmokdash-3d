@@ -9,6 +9,7 @@ export function createMishkan(scene, sharedMaterials) {
 
   createCourtyard(scene, materials);
   createAltarAndKiyor(scene, materials);
-  createTent(scene, materials);
   createMishkanKeilim(scene, materials);
+
+  return createTent(scene, materials);
 }

@@ -17,7 +17,7 @@ const toScene = ([x, y, z]) => [x, y, -z];
 export function createEras(
   { scene, camera, controls, lights },
   materials,
-  { viewModes, viewpoints, infoPanel },
+  { viewModes, viewpoints, infoPanel, coverings },
 ) {
   const views = new Map();
   let current = null;
@@ -26,7 +26,15 @@ export function createEras(
     const model = MODELS[id];
     const group = new THREE.Group();
 
-    model.build(group, materials);
+    // A model may return coverings that can be taken off.
+    const layers = model.build(group, materials) ?? [];
+
+    // Merged each on its own, so that they stay separate.
+    for (const layer of layers) {
+      layer.parent = layer.group.parent;
+      mergeStaticMeshes(layer.group);
+      layer.group.userData.skipBatching = true;
+    }
 
     // Combine static meshes that share a material, per structure, to cut
     // draw calls.
@@ -41,6 +49,7 @@ export function createEras(
 
     return {
       group,
+      layers,
       viewpoints,
       spawn: new THREE.Vector3(...toScene(model.spawn.toArray())),
       // Walking headings turn from +Z towards +X.
@@ -74,6 +83,7 @@ export function createEras(
     controls.target.copy(target);
     viewModes.setStart(current.spawn, current.heading);
     viewpoints.setViewpoints(current.viewpoints);
+    coverings.setLayers(current.layers);
 
     const shadow = lights.sun.shadow.camera;
     const extent = current.shadowExtent;

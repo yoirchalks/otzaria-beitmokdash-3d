@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { eagle, lion } from "../heichal/parochetArt.js";
+import { THREAD, eagle, lion } from "../heichal/parochetArt.js";
 import {
   borderTexture,
   cloth,
@@ -71,6 +71,11 @@ function drawHair(ctx) {
     ctx.fillStyle = `rgba(${tone}, ${tone * 0.85}, ${tone * 0.7}, 0.35)`;
     ctx.fillRect(random() * SIZE, random() * SIZE, 1.5, 20 + random() * 60);
   }
+
+  // The seam between one curtain and the next.
+  ctx.fillStyle = "#261c14";
+  ctx.fillRect(0, 0, 3, SIZE);
+  ctx.fillRect(SIZE - 3, 0, 3, SIZE);
 }
 
 // Skins sewn together, each in a colour of its own.
@@ -145,6 +150,10 @@ export function createMishkanMaterials(materials) {
       roughness: 0.3,
     }),
     acacia: new THREE.MeshStandardMaterial({ color: 0x9a6b3f, roughness: 0.8 }),
+    techelet: new THREE.MeshStandardMaterial({
+      color: THREAD.techelet,
+      roughness: 0.9,
+    }),
     cord: new THREE.MeshStandardMaterial({ color: 0xc9b68e, roughness: 1 }),
   };
 }

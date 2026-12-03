@@ -56,11 +56,19 @@ function build(group, materials) {
   ground.receiveShadow = true;
   group.add(ground);
 
-  placeStructure(group, "mishkan", createMishkan, materials, {
-    x: 0,
-    y: 0,
-    z: 0,
-  });
+  let coverings;
+
+  placeStructure(
+    group,
+    "mishkan",
+    (mishkanGroup) => {
+      coverings = createMishkan(mishkanGroup, materials);
+    },
+    materials,
+    { x: 0, y: 0, z: 0 },
+  );
+
+  return coverings;
 }
 
 export const mishkan = {

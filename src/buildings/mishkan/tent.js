@@ -79,106 +79,243 @@ function createBoards(scene, materials) {
   }
 }
 
-// The lower curtains, seen from within as the ceiling. Where they hang down
-// outside the boards the goat hair covers them.
-function createCeiling(scene, materials) {
-  const group = part(scene, "mishkanCurtains");
-
-  createBlock(
-    group,
-    EAST - outerWest,
-    C.thickness,
-    2 * outerSide,
-    (EAST + outerWest) / 2,
-    M.height + C.thickness / 2,
-    0,
-    materials.lionCloth,
+// A bar through a ring on each board it passes. Rashi, Shemot 26:29: the bar
+// is bare wood, but on each board gold half-pipes run from the ring to both
+// edges, so that it looks overlaid with gold.
+function createBars(scene, materials) {
+  const group = part(scene, "mishkanBars");
+  const tube = new THREE.CylinderGeometry(
+    B.barRadius * 1.3,
+    B.barRadius * 1.3,
+    B.width - 4 * B.joint,
+    12,
   );
+  const ring = new THREE.TorusGeometry(B.barRadius * 1.7, 0.035, 8, 20);
 
-  // The gold clasps that join the two halves, above the parochet. Shabbat
-  // 99a: they looked like stars in the sky.
-  const spacing = C.curtainLength / C.clasps;
+  // From one end of a wall to the other; `place` turns a distance along the
+  // wall and a depth out from its outer face into x, z.
+  const wall = (start, end, place, turned) => {
+    // Rashi, Shemot 26:26: at a quarter of the height from each end. Each of
+    // these is two bars, meeting in the middle.
+    for (const y of [M.height / 4, (M.height * 3) / 4]) {
+      const out = B.barRadius * 1.8;
+      const middle = (start + end) / 2;
 
-  for (let z = spacing / 2; z < halfWidth; z += spacing) {
-    for (const side of [-1, 1]) {
-      rod(
-        group,
-        [PAROCHET - 0.3, M.height - 0.03, side * z],
-        [PAROCHET + 0.3, M.height - 0.03, side * z],
-        0.05,
-        materials.gold,
-      );
+      for (const [from, to] of [
+        [start, middle - B.joint],
+        [middle + B.joint, end],
+      ]) {
+        const [x1, z1] = place(from, out);
+        const [x2, z2] = place(to, out);
+
+        rod(group, [x1, y, z1], [x2, y, z2], B.barRadius, materials.acacia);
+      }
+
+      for (let d = start + B.width / 2; d < end; d += B.width) {
+        const [x, z] = place(d, out);
+        const pipe = add(group, tube, materials.gold, x, y, z);
+        const loop = add(group, ring, materials.gold, x, y, z);
+
+        if (turned) {
+          pipe.rotation.x = Math.PI / 2;
+        } else {
+          pipe.rotation.z = Math.PI / 2;
+          loop.rotation.y = Math.PI / 2;
+        }
+      }
+    }
+
+    // The middle bar runs inside the boards; only its ends show.
+    const [x1, z1] = place(start - 0.04, -B.thickness / 2);
+    const [x2, z2] = place(end + 0.04, -B.thickness / 2);
+
+    rod(
+      group,
+      [x1, M.height / 2, z1],
+      [x2, M.height / 2, z2],
+      B.barRadius,
+      materials.acacia,
+    );
+  };
+
+  for (const side of [-1, 1]) {
+    wall(WEST, EAST, (x, out) => [x, side * (outerSide + out)], false);
+  }
+
+  wall(-outerSide, outerSide, (z, out) => [outerWest - out, z], true);
+}
+
+// Rashi, Shemot 26:24: at the top, each board is joined to the next by a
+// gold ring set into both, and so at the corners.
+function createTopRings(scene, materials) {
+  const group = part(scene, "mishkanBoards");
+  const geometry = new THREE.TorusGeometry(0.12, 0.02, 6, 20);
+  const ring = (x, z) => {
+    add(group, geometry, materials.gold, x, M.height, z).rotation.x =
+      Math.PI / 2;
+  };
+
+  for (const side of [-1, 1]) {
+    const z = side * (halfWidth + B.thickness / 2);
+
+    // The last is at the corner, on the joint with the western boards.
+    for (let x = EAST - B.width; x >= WEST; x -= B.width) ring(x, z);
+  }
+
+  for (let z = -outerSide + B.width; z < outerSide; z += B.width) {
+    ring(WEST - B.thickness / 2, z);
+  }
+}
+
+// A box of cloth with its pattern fixed to the curtains: they lie across the
+// tent, each four amot of its length, starting from `origin` in the east.
+function clothBox(group, material, [x1, x2], [y1, y2], [z1, z2], origin) {
+  const geometry = new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1);
+  const { position, normal, uv } = geometry.attributes;
+  const { tileWidth, tileHeight } = material.userData;
+
+  for (let i = 0; i < uv.count; i++) {
+    const x = position.getX(i) + (x1 + x2) / 2;
+    const y = position.getY(i) + (y1 + y2) / 2;
+    const z = position.getZ(i) + (z1 + z2) / 2;
+    let u = x - origin;
+    let v = y - C.linenBottom;
+
+    if (Math.abs(normal.getY(i)) > 0.5) {
+      v = z + outerSide;
+    } else if (Math.abs(normal.getX(i)) > 0.5) {
+      // Behind and in front the curtains go on downward, lying on their side.
+      u = x - origin + Math.sign(x - WEST / 2) * (M.height - y);
+      v = z + outerSide;
+    }
+
+    uv.setXY(i, u / tileWidth, v / tileHeight);
+  }
+
+  add(
+    group,
+    geometry,
+    material,
+    (x1 + x2) / 2,
+    (y1 + y2) / 2,
+    (z1 + z2) / 2,
+  );
+}
+
+// A layer of curtains over the roof, the two sides and the back, `offset`
+// out from the innermost one.
+function drape(
+  group,
+  material,
+  { offset, thickness, east, sideBottom, backBottom, origin },
+) {
+  const side = outerSide + C.clearance + offset;
+  const back = outerWest - C.clearance - offset;
+  const roof = M.height + offset;
+  const t = thickness;
+  const box = (xs, ys, zs) => clothBox(group, material, xs, ys, zs, origin);
+
+  box([back - t, east], [roof, roof + t], [-side - t, side + t]);
+  box([back - t, east], [sideBottom, roof], [side, side + t]);
+  box([back - t, east], [sideBottom, roof], [-side - t, -side]);
+  box([back - t, back], [backBottom, roof], [-side, side]);
+
+  return { side: side + t, back: back - t, top: roof + t };
+}
+
+// Fifty clasps along the joint of the two sets of curtains, each through a
+// loop on either edge (Shemot 26:4-6, 26:10-11).
+function createClasps(group, { x, length, offset, clasp, loop }) {
+  const side = outerSide + C.clearance + offset;
+  const spacing = length / C.clasps;
+  const torus = new THREE.TorusGeometry(0.07, 0.035, 6, 12);
+
+  for (let i = 0; i < C.clasps; i++) {
+    const along = -length / 2 + (i + 0.5) * spacing;
+    const drop = Math.abs(along) - side;
+    const y = M.height + offset - Math.max(drop, 0);
+    const z = drop > 0 ? Math.sign(along) * side : along;
+
+    rod(group, [x - 0.13, y, z], [x + 0.13, y, z], 0.055, clasp);
+
+    for (const dx of [-0.2, 0.2]) {
+      const mesh = add(group, torus, loop, x + dx, y, z);
+
+      // Flat in the cloth.
+      if (drop <= 0) mesh.rotation.x = Math.PI / 2;
     }
   }
+}
+
+// Woven, with the lion inward and the eagle outward.
+function createLowerCurtains(scene, materials) {
+  const group = part(scene, "mishkanCurtains");
+  const t = C.thickness / 2;
+  const layer = {
+    thickness: t,
+    east: EAST,
+    sideBottom: C.linenBottom,
+    backBottom: C.linenBackBottom,
+    origin: EAST,
+  };
+
+  drape(group, materials.lionCloth, { ...layer, offset: 0 });
+  drape(group, materials.eagleCloth, { ...layer, offset: t });
+  // Shabbat 99a: from within, the clasps looked like stars in the sky.
+  createClasps(group, {
+    x: PAROCHET,
+    length: C.linenLength,
+    offset: t,
+    clasp: materials.gold,
+    loop: materials.techelet,
+  });
 }
 
 function createTentCover(scene, materials) {
   const group = part(scene, "mishkanTent");
   const t = C.thickness;
-  const bottom = M.height + t;
-  const top = bottom + t;
+  const goat = materials.goatHair;
   // Past the pillars and the screen.
   const front = EAST + M.pillars.socketSide + 0.2;
-  const back = outerWest - t;
-  const length = front - back;
-  const middle = (front + back) / 2;
-  const width = 2 * (outerSide + t);
-  const goat = materials.goatHair;
+  // The first curtain's edge, were the fold laid out flat.
+  const origin = front + C.frontFold;
+  const { side, back, top } = drape(group, goat, {
+    offset: t,
+    thickness: t,
+    east: front,
+    sideBottom: C.goatBottom,
+    backBottom: 0,
+    origin,
+  });
 
-  createBlock(group, length, t, width, middle, (top + bottom) / 2, 0, goat);
+  // The fold over the front (Shemot 26:9).
+  clothBox(
+    group,
+    goat,
+    [front, front + t],
+    [top - C.frontFold, top],
+    [-side, side],
+    origin,
+  );
 
-  for (const side of [-1, 1]) {
-    const height = bottom - C.goatBottom;
+  // Six curtains are joined in the east and five in the west.
+  createClasps(group, {
+    x: origin - 6 * C.curtainWidth,
+    length: C.goatLength,
+    offset: 1.5 * t,
+    clasp: materials.copper,
+    loop: goat,
+  });
 
-    createBlock(
-      group,
-      length,
-      height,
-      t,
-      middle,
-      C.goatBottom + height / 2,
-      side * (outerSide + t / 2),
-      goat,
-    );
-
-    for (let x = back + 2; x < front; x += 4) {
-      peg(
-        group,
-        materials,
-        [x, C.goatBottom, side * (outerSide + t)],
-        [0, side],
-        1.2,
-      );
+  for (let x = back + 2; x < front; x += 4) {
+    for (const sign of [-1, 1]) {
+      peg(group, materials, [x, C.goatBottom, sign * side], [0, sign], 1.2);
     }
   }
-
-  // Behind, down to the ground.
-  createBlock(
-    group,
-    t,
-    bottom,
-    2 * outerSide,
-    outerWest - t / 2,
-    bottom / 2,
-    0,
-    goat,
-  );
 
   for (let z = -outerSide + 2; z < outerSide; z += 4) {
     peg(group, materials, [back, 0.3, z], [-1, 0], 0.8);
   }
-
-  // The fold over the front (Shemot 26:9).
-  createBlock(
-    group,
-    t,
-    C.frontFold + 2 * t,
-    width,
-    front + t / 2,
-    top - C.frontFold / 2 - t,
-    0,
-    goat,
-  );
 
   // Over the roof alone, thirty by ten (Rashi, Shemot 26:14).
   const covers = part(scene, "mishkanCovers");
@@ -263,10 +400,18 @@ function createHanging(
   group.add(hanging);
 }
 
+// Returns the coverings from the outermost inward, each a group that can be
+// taken off (see ui/coverings.js).
 export function createTent(scene, materials) {
+  const outer = new THREE.Group();
+  const lower = new THREE.Group();
+
+  scene.add(outer, lower);
   createBoards(scene, materials);
-  createCeiling(scene, materials);
-  createTentCover(scene, materials);
+  createTopRings(scene, materials);
+  createBars(scene, materials);
+  createLowerCurtains(lower, materials);
+  createTentCover(outer, materials);
 
   // Woven, so a different figure on each face (Yoma 72b).
   createHanging(part(scene, "mishkanParochet"), materials, {
@@ -285,4 +430,9 @@ export function createTent(scene, materials) {
     eastCloth: materials.lionCloth,
     westCloth: materials.lionCloth,
   });
+
+  return [
+    { label: "הסרת המכסים ויריעות העזים", group: outer },
+    { label: "הסרת יריעות המשכן", group: lower },
+  ];
 }

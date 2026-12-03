@@ -37,6 +37,8 @@ export const MISHKAN = {
     socketHeight: 1,
     // Reconstruction: a hairline so that each board reads on its own.
     joint: 0.02,
+    // Reconstruction: thickness of the bars.
+    barRadius: 0.1,
   },
 
   // Rashi, Shemot 26:32: ten amot inside the parochet, twenty outside.
@@ -56,14 +58,23 @@ export const MISHKAN = {
   curtains: {
     thickness: 0.06,
     clothThickness: TEFACH / 2,
+    // Reconstruction: room for the bars, which stand out from the boards.
+    clearance: 0.4,
+    // Shemot 26:2, 26:8: twenty-eight and thirty long, four wide.
+    linenLength: 28,
+    goatLength: 30,
+    curtainWidth: 4,
+    // Rashi, Shemot 26:5: the lower curtains leave two amot uncovered on the
+    // north and south; nine amot hang behind.
+    linenBottom: 2,
+    linenBackBottom: 1,
     // Rashi, Shemot 26:8: on the north and south the goat hair leaves the
     // lowest amah, the sockets, uncovered.
     goatBottom: 1,
     // Rashi, Shemot 26:9: two amot folded over the front of the tent.
     frontFold: 2,
-    // Shemot 26:6: fifty gold clasps.
+    // Shemot 26:6, 26:11: fifty gold clasps, and fifty copper ones above.
     clasps: 50,
-    curtainLength: 28,
     // Reconstruction: the upper cover set in a little, to show the one
     // beneath it.
     coverInset: 0.3,

@@ -6,6 +6,7 @@ An interactive 3D illustration of the Mishkan and the Second Temple, built with 
 
 - Tabs for the Mishkan and the Second Temple; the First and Third are still to come
 - The Mishkan: the courtyard with its hangings and gate, the copper altar and Kiyor, the boards, curtains and coverings, and the keilim inside, the Aron among them
+- A button that takes the Mishkan's coverings off layer by layer, down to the boards and bars
 - The Temple Mount with its walls and five gates, the Chuldah passages, porticoes and Royal Stoa
 - The soreg, hel, Ezrat Nashim and its chambers, the Nikanor gate and steps
 - The Azarah with the Ezrat Yisrael, dukhan and Ezrat Kohanim

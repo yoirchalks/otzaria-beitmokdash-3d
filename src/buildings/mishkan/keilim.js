@@ -1,0 +1,163 @@
+import * as THREE from "three";
+import { part } from "../../layout/placement.js";
+import {
+  createMenorah,
+  createMizbeachHazahav,
+  createShulchan,
+} from "../heichal/keilim/index.js";
+import { MISHKAN as M } from "./dimensions.js";
+import { add, rod } from "./shapes.js";
+
+const A = M.aron;
+
+// One keruv, facing +X, standing on the kapporet. Reconstruction: a plain
+// form without features.
+function createKeruv(gold) {
+  const keruv = new THREE.Group();
+  const robe = [
+    [0, 0],
+    [0.22, 0],
+    [0.19, 0.12],
+    [0.13, 0.55],
+    [0.16, 0.74],
+    [0.07, 0.84],
+    [0, 0.86],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+
+  add(keruv, new THREE.LatheGeometry(robe, 24), gold, 0, 0, 0);
+  // Sukkah 5b: a keruv's face is no less than a handbreadth.
+  add(keruv, new THREE.SphereGeometry(0.13, 20, 14), gold, 0, 0.97, 0);
+
+  // Up from the shoulder, then forward over the kapporet, with feathers
+  // along the lower edge.
+  const h = A.keruvHeight;
+  const outline = new THREE.Shape();
+
+  outline.moveTo(-0.08, 0.6);
+  outline.quadraticCurveTo(-0.34, h * 0.8, -0.05, h * 0.95);
+  outline.quadraticCurveTo(0.3, h * 1.03, 0.9, h * 0.97);
+
+  for (const [x, y] of [
+    [0.72, 0.9],
+    [0.54, 0.85],
+    [0.37, 0.78],
+    [0.22, 0.68],
+    [0.1, 0.55],
+  ]) {
+    outline.quadraticCurveTo(x + 0.02, h * (y + 0.07), x, h * y);
+  }
+
+  outline.closePath();
+
+  const wing = new THREE.ExtrudeGeometry(outline, {
+    depth: 0.03,
+    bevelEnabled: false,
+  });
+
+  for (const side of [-1, 1]) {
+    const mesh = add(keruv, wing, gold, 0, 0, side * 0.17 - 0.015);
+
+    mesh.rotation.x = side * 0.12;
+  }
+
+  return keruv;
+}
+
+function createAron(scene, materials) {
+  const group = part(scene, "mishkanAron");
+  const gold = materials.gold;
+  const lid = A.height + A.kapporet;
+
+  // Bava Batra 99a: ten amot of space on every side of it, so in the middle.
+  group.position.set(
+    M.entranceX - (M.parochetFromEntrance + M.length) / 2,
+    0,
+    0,
+  );
+
+  // Menachot 98a: its length across the width of the house.
+  add(
+    group,
+    new THREE.BoxGeometry(A.width, lid, A.length),
+    gold,
+    0,
+    lid / 2,
+    0,
+  );
+
+  // Shemot 25:11; Rashi: a crown around it, rising just above the kapporet.
+  const rim = 0.06;
+  const rimY = A.height + 0.06;
+  const rimHeight = 2 * (lid + 0.03 - rimY);
+
+  for (const side of [-1, 1]) {
+    add(
+      group,
+      new THREE.BoxGeometry(rim, rimHeight, A.length + 2 * rim),
+      gold,
+      side * (A.width / 2 + rim / 2),
+      rimY,
+      0,
+    );
+    add(
+      group,
+      new THREE.BoxGeometry(A.width, rimHeight, rim),
+      gold,
+      0,
+      rimY,
+      side * (A.length / 2 + rim / 2),
+    );
+
+    // Rashi, Shemot 25:12: rings at the upper corners, the poles along the
+    // breadth with the Aron's length between them.
+    const poleY = A.height - 0.25;
+    const poleZ = side * (A.length / 2 + A.poleRadius + 0.04);
+
+    for (const x of [-1, 1]) {
+      const ring = add(
+        group,
+        new THREE.TorusGeometry(A.poleRadius + 0.03, 0.03, 8, 20),
+        gold,
+        x * (A.width / 2 - 0.12),
+        poleY,
+        poleZ,
+      );
+
+      ring.rotation.y = Math.PI / 2;
+    }
+
+    rod(
+      group,
+      [-A.poleLength / 2, poleY, poleZ],
+      [A.poleLength / 2, poleY, poleZ],
+      A.poleRadius,
+      gold,
+    );
+
+    // Shemot 25:18-20: at the two ends, facing one another.
+    const keruv = createKeruv(gold);
+
+    keruv.position.set(0, lid, side * (A.length / 2 - 0.27));
+    keruv.rotation.y = (side * Math.PI) / 2;
+    group.add(keruv);
+  }
+}
+
+export function createMishkanKeilim(scene, materials) {
+  const K = M.keilim;
+  const x = M.entranceX - K.fromEntrance;
+  const z = M.width / 2 - K.wallGap;
+
+  createAron(scene, materials);
+
+  createShulchan(scene, materials, {
+    id: "mishkanShulchan",
+    // Half its width further in, so its edge is 2.5 amot from the wall.
+    at: { x, z: z - 0.5 },
+  });
+  createMenorah(scene, materials, { id: "mishkanMenorah", at: { x, z: -z } });
+  createMizbeachHazahav(scene, materials, {
+    id: "mishkanMizbeachHazahav",
+    at: { x: M.entranceX - K.mizbeachFromEntrance, z: 0 },
+  });
+}

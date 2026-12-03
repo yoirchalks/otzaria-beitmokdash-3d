@@ -1,4 +1,5 @@
 import { createCourtyard } from "./courtyard.js";
+import { createMishkanKeilim } from "./keilim.js";
 import { createMishkanMaterials } from "./materials.js";
 import { createTent } from "./tent.js";
 
@@ -7,4 +8,5 @@ export function createMishkan(scene, sharedMaterials) {
 
   createCourtyard(scene, materials);
   createTent(scene, materials);
+  createMishkanKeilim(scene, materials);
 }

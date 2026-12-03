@@ -16,6 +16,15 @@ const MOVES = {
   KeyE: [0, 1, 0],
 };
 
+const OPPOSITE = {
+  KeyW: "KeyS",
+  KeyS: "KeyW",
+  KeyA: "KeyD",
+  KeyD: "KeyA",
+  KeyQ: "KeyE",
+  KeyE: "KeyQ",
+};
+
 const MIN_CAMERA_HEIGHT = 1;
 const MIN_TARGET_HEIGHT = 0;
 
@@ -33,11 +42,22 @@ export function createKeyboardControls(camera, controls) {
 
   function onKeyDown(event) {
     if (!enabled) return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    // macOS sends no keyup for keys released while Cmd is held.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      clear();
+      return;
+    }
 
     fast = event.shiftKey;
 
-    if (event.code in MOVES) pressed.add(event.code);
+    if (!(event.code in MOVES)) return;
+
+    // A key left unhandled goes back to the host app, which may send it
+    // again after it was released, leaving it stuck.
+    event.preventDefault();
+    pressed.delete(OPPOSITE[event.code]);
+    pressed.add(event.code);
   }
 
   function onKeyUp(event) {

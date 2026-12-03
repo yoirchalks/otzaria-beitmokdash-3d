@@ -1,10 +1,16 @@
 import * as THREE from "three";
 import { mergeStaticMeshes } from "../scene/mergeStaticMeshes.js";
+import { firstTemple } from "./firstTemple.js";
 import { mishkan } from "./mishkan.js";
 import { secondTemple } from "./secondTemple.js";
 import { thirdTemple } from "./thirdTemple.js";
 
-const MODELS = { mishkan, second: secondTemple, third: thirdTemple };
+const MODELS = {
+  mishkan,
+  first: firstTemple,
+  second: secondTemple,
+  third: thirdTemple,
+};
 
 // How far one sees and can draw back; a model may set its own.
 const RANGE = { fogNear: 450, fogFar: 1300, far: 2000, maxDistance: 1200 };

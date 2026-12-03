@@ -79,7 +79,17 @@ function createPillar(parent, material, [x, z], floor) {
 export function createGate(
   parent,
   materials,
-  { side, wall, floor, base, steps, ulamOutside },
+  {
+    side,
+    wall,
+    floor,
+    base,
+    steps,
+    ulamOutside,
+    stone = "marble",
+    leaves = "gold",
+    frame = "ekdach",
+  },
 ) {
   const { box, point } = facing(side, wall);
   const ulamOuter = G.ulamHalf + G.ulamWall;
@@ -90,8 +100,10 @@ export function createGate(
   const front = ulamOutside ? u1 + 2 * G.pillarRadius : CELLS_OUT;
   const ceiling = floor + G.height;
 
-  const solids = [
+  const footings = [
     box(T.wall, CELLS_OUT, base, floor, -CELLS_END, CELLS_END),
+  ];
+  const solids = [
     ...bothSides(CELLS_START, CELLS_END).map(([a0, a1]) =>
       box(T.wall, CELLS_OUT, floor, floor + G.cellsHeight, a0, a1),
     ),
@@ -99,7 +111,7 @@ export function createGate(
   ];
 
   if (ulamOutside) {
-    solids.push(box(u0, front, base, floor, -ulamOuter, ulamOuter));
+    footings.push(box(u0, front, base, floor, -ulamOuter, ulamOuter));
   }
 
   const voids = [box(u0, u1, floor, ceiling, -G.ulamHalf, G.ulamHalf)];
@@ -143,7 +155,35 @@ export function createGate(
     }
   }
 
-  createMasonry(parent, solids, voids, materials.stone);
+  createMasonry(parent, footings, [], materials.sapphire);
+  createMasonry(parent, solids, voids, materials[stone]);
+
+  // The way through, paved like the court.
+  for (const [o0, o1, half] of [
+    [0, T.wall, G.halfWidth],
+    [T.wall, CELLS_OUT, CELLS_START],
+    ...(ulamOutside ? [[u0, front, G.ulamHalf]] : []),
+  ]) {
+    blockOf(
+      parent,
+      box(o0, o1, floor, floor + 0.05, -half, half),
+      materials.courtPaving,
+    );
+  }
+
+  // A frame around the opening, on the side away from the ulam.
+  const face = ulamOutside ? [-0.4, 0] : [T.wall, T.wall + 0.4];
+  const jamb = G.halfWidth + 1.5;
+
+  for (const [a0, a1] of bothSides(G.halfWidth, jamb)) {
+    blockOf(parent, box(...face, floor, ceiling, a0, a1), materials[frame]);
+  }
+
+  blockOf(
+    parent,
+    box(...face, ceiling, ceiling + 2, -jamb, jamb),
+    materials[frame],
+  );
 
   for (const sign of [-1, 1]) {
     createPillar(
@@ -161,7 +201,7 @@ export function createGate(
     blockOf(
       parent,
       box(0.5, 0.5 + G.halfWidth, floor, floor + G.height, ...leaf),
-      materials.copper,
+      materials[leaves],
     );
   }
 
@@ -179,7 +219,15 @@ export function createGate(
 }
 
 export const OUTER_GATES = [
-  { side: "east", wall: T.outerCourt.east, steps: 12 },
+  // Pesikta deRav Kahana 18:5: the eastern gate is of one pearl.
+  {
+    side: "east",
+    wall: T.outerCourt.east,
+    steps: 12,
+    stone: "pearl",
+    leaves: "pearl",
+    frame: "pearl",
+  },
   { side: "north", wall: T.outerCourt.half, steps: 7 },
   { side: "south", wall: T.outerCourt.half, steps: 7 },
 ].map((gate) => ({
@@ -196,4 +244,6 @@ export const INNER_GATES = ["east", "north", "south"].map((side) => ({
   floor: LEVELS.inner,
   base: LEVELS.outer,
   ulamOutside: true,
+  // Middot 2:3: all the gates were of gold but Nikanor, the eastern one.
+  leaves: side === "east" ? "copper" : "gold",
 }));

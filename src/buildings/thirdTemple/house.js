@@ -5,6 +5,7 @@ import { part } from "../../layout/placement.js";
 import { blockOf, onSide } from "./boxes.js";
 import { createCarvedGold } from "./carvings.js";
 import { HOUSE as H, LEVELS, THIRD as T } from "./dimensions.js";
+import { createPalmRelief } from "./palmRelief.js";
 
 const floor = LEVELS.house;
 const ground = LEVELS.outer;
@@ -56,8 +57,10 @@ function cellVoids() {
 }
 
 // Narrow inside and wide outside, above the roofs of the cells (41:16, 41:26).
+const WINDOWS = [-76, -84, -92, -100, -108, -119, -129];
+
 function windowVoids() {
-  return [-76, -84, -92, -100, -108, -119, -129].flatMap((x) =>
+  return WINDOWS.flatMap((x) =>
     SIDES.flatMap((side) => [
       onSide(side, [x - 0.5, x + 0.5, roof + 2.3, roof + 4.7, 9.9, 11.5]),
       onSide(side, [x - 1.5, x + 1.5, roof + 1.5, roof + 5.5, 11.5, towerHalf]),
@@ -85,6 +88,9 @@ function chalifotVoids() {
   });
 }
 
+// 41:26: closed windows on the shoulders of the Ulam.
+const shoulderWindow = [H.east - 1, H.east, floor + 33, floor + 41, 14, 17];
+
 const door = ({ half, height }, x0, x1) => [
   x0,
   x1,
@@ -108,6 +114,7 @@ const VOIDS = [
   ...cellVoids(),
   ...windowVoids(),
   ...chalifotVoids(),
+  ...SIDES.map((side) => onSide(side, shoulderWindow)),
   // The parapets.
   [H.frontWest + 1, H.east - 1, H.top - H.parapet, H.top, -49, 49],
   [
@@ -120,16 +127,54 @@ const VOIDS = [
   ],
 ];
 
+// Yeshayahu 54:12, as the Metzudot and the Radak explain it: what the sun
+// shines through is of kadkod.
+function createPane(parent, materials, box) {
+  blockOf(parent, box, materials.kadkod).castShadow = false;
+}
+
 function createUlam(scene, materials) {
   const ulam = part(scene, "thirdUlam");
   const landing = H.east + 4;
 
   createMasonry(
     ulam,
-    [[H.frontWest, H.east, ground, H.top, -H.frontHalf, H.frontHalf]],
+    [[H.frontWest, H.east, floor, H.top, -H.frontHalf, H.frontHalf]],
     VOIDS,
-    materials.stone,
+    materials.marble,
   );
+
+  // Yeshayahu 54:11: foundations of sapphire.
+  blockOf(
+    ulam,
+    [H.frontWest, H.east, ground, floor, -H.frontHalf, H.frontHalf],
+    materials.sapphire,
+  );
+
+  for (const [x0, x1, half] of [
+    [H.ulamEast, H.east, H.ulamDoor.half],
+    [H.ulamWest, H.ulamEast, H.half],
+    [H.heichalEast, H.ulamWest, H.heichalDoor.half],
+  ]) {
+    blockOf(
+      ulam,
+      [x0, x1, floor, floor + 0.05, -half, half],
+      materials.azarahPaving,
+    );
+  }
+
+  // 41:26: palms on the shoulders, under the windows.
+  for (const side of SIDES) {
+    const [x0, , ...rest] = shoulderWindow;
+
+    createPalmRelief(ulam, materials.carvedStone, {
+      x: H.east,
+      y: floor,
+      z: side * 15.5,
+      height: 30,
+    });
+    createPane(ulam, materials, onSide(side, [x0 + 0.3, x0 + 0.4, ...rest]));
+  }
 
   // 40:49. Reconstruction: the landing and the steps' width.
   blockOf(
@@ -177,13 +222,27 @@ function createHeichal(scene, materials, carved) {
   createMasonry(
     heichal,
     [
-      [H.west, H.frontWest, ground, floor, -H.bodyHalf, H.bodyHalf],
       [H.cellEast, H.frontWest, floor, roof, -heichalWall, heichalWall],
       [towerWest, H.frontWest, roof, H.top, -towerHalf, towerHalf],
     ],
     VOIDS,
-    materials.stone,
+    materials.marble,
   );
+  blockOf(
+    heichal,
+    [H.west, H.frontWest, ground, floor, -H.bodyHalf, H.bodyHalf],
+    materials.sapphire,
+  );
+
+  for (const x of WINDOWS) {
+    for (const side of SIDES) {
+      createPane(
+        heichal,
+        materials,
+        onSide(side, [x - 0.5, x + 0.5, roof + 2.3, roof + 4.7, 11.3, 11.4]),
+      );
+    }
+  }
 
   // 41:16-20; Rashi: cedar boards overlaid with gold, carved on every wall.
   const t = 0.05;
@@ -209,7 +268,7 @@ function createHeichal(scene, materials, carved) {
     blockOf(
       parent,
       [x0, x1, floor, floor + t, -H.half, H.half],
-      materials.paving,
+      materials.azarahPaving,
     );
   };
 
@@ -288,7 +347,7 @@ function createCells(scene, materials) {
       [west + 4, H.munachWest, floor, roof, mesibahInner, mesibahOuter],
       [west + 4, H.munachWest, floor, roof - 2, -mesibahOuter, -mesibahInner],
     ],
-    materials.stone,
+    materials.marble,
   );
 
   const landing = west + 8;

@@ -61,7 +61,7 @@ function createBalcony(parent, materials, { side, wall, from, to, count }) {
       box(-B.depth, 0.4 - B.depth, chambersY, chambersY + 1.7, from, to),
     ],
     voids,
-    materials.stone,
+    materials.marble,
   );
 
   const columns = Math.round((to - from) / 18);
@@ -70,7 +70,7 @@ function createBalcony(parent, materials, { side, wall, from, to, count }) {
     const a = from + 2 + ((to - from - 4) * i) / columns;
     const [x, z] = point(1.8 - B.depth, a);
 
-    createColumn(parent, materials.carvedStone, {
+    createColumn(parent, materials.columnMarble, {
       x,
       y: floor,
       z,
@@ -144,13 +144,24 @@ export function createOuterCourt(scene, materials) {
   blockOf(
     court,
     [C.west, C.east, -1, floor, -C.half, C.half],
-    materials.paving,
+    materials.courtPaving,
+  );
+
+  const outline = [C.west - w, C.east + w];
+  const depth = [-C.half - w, C.half + w];
+
+  // Yeshayahu 54:11: foundations of sapphire.
+  createMasonry(
+    court,
+    [[...outline, -1, floor, ...depth]],
+    [[C.west, C.east, -1, floor, -C.half, C.half]],
+    materials.sapphire,
   );
   createMasonry(
     court,
-    [[C.west - w, C.east + w, -1, wallTop, -C.half - w, C.half + w]],
+    [[...outline, floor, wallTop, ...depth]],
     [
-      [C.west, C.east, -1, wallTop, -C.half, C.half],
+      [C.west, C.east, floor, wallTop, -C.half, C.half],
       ...OUTER_GATES.flatMap(gateWallVoids),
     ],
     materials.stone,

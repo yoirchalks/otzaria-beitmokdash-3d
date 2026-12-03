@@ -9,7 +9,7 @@ const floor = LEVELS.outer;
 
 // A hundred amot of chambers along the outer court, three storeys high, the
 // upper ones drawn in from the side of the court.
-function createRow(parent, materials, x0, side) {
+function createRow(parent, material, x0, side) {
   const solids = [];
   const voids = [];
   const pitch = C.length / ROOMS;
@@ -43,7 +43,7 @@ function createRow(parent, materials, x0, side) {
     parent,
     solids.map((box) => onSide(side, box)),
     voids.map((box) => onSide(side, box)),
-    materials.stone,
+    material,
   );
 }
 
@@ -52,7 +52,7 @@ export function createChambers(scene, materials) {
   const east = part(scene, "thirdEastChambers");
 
   for (const side of [1, -1]) {
-    createRow(kohanim, materials, -T.innerHalf - C.length, side);
-    createRow(east, materials, T.eastChambersX, side);
+    createRow(kohanim, materials.rose, -T.innerHalf - C.length, side);
+    createRow(east, materials.stone, T.eastChambersX, side);
   }
 }

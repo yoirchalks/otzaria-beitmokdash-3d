@@ -34,16 +34,25 @@ const PASSAGES = [1, -1].map((side) =>
 function createWalls(parent, materials) {
   const top = floor + T.gate.height + T.gate.roof;
 
-  blockOf(parent, [-h, h, LEVELS.outer, floor, -h, h], materials.paving);
+  blockOf(parent, [-h, h, LEVELS.outer, floor, -h, h], materials.azarahPaving);
+
+  const walls = (y0, y1) => [
+    [h, h + w, y0, y1, -h - w, h + w],
+    [-h, h, y0, y1, h, h + w],
+    [-h, h, y0, y1, -h - w, -h],
+  ];
+
   createMasonry(
     parent,
-    [
-      [h, h + w, LEVELS.outer, top, -h - w, h + w],
-      [-h, h, LEVELS.outer, top, h, h + w],
-      [-h, h, LEVELS.outer, top, -h - w, -h],
-    ],
+    walls(LEVELS.outer, floor),
+    PASSAGES,
+    materials.sapphire,
+  );
+  createMasonry(
+    parent,
+    walls(floor, top),
     [...NICHES, ...PASSAGES, ...INNER_GATES.flatMap(gateWallVoids)],
-    materials.stone,
+    materials.marble,
   );
 }
 

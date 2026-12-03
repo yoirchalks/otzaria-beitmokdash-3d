@@ -17,15 +17,15 @@ function texture(canvas) {
   return map;
 }
 
-function canvasOf(colour) {
+function canvasOf(colour, size = SIZE) {
   const canvas = document.createElement("canvas");
 
-  canvas.width = canvas.height = SIZE;
+  canvas.width = canvas.height = size;
 
   const ctx = canvas.getContext("2d");
 
   ctx.fillStyle = colour;
-  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.fillRect(0, 0, size, size);
 
   return ctx;
 }
@@ -104,7 +104,7 @@ function gemFloor({ colours, between, joint, glow }) {
       tilt: 0.22,
       seed: 12,
     }),
-    { tile: [24, 18], glow, metalness: 0.35 },
+    { tile: [24, 18], glow },
   );
 }
 
@@ -134,47 +134,69 @@ function gemWall({ colour, joint, size, columns, rows, shift = 0, ...rest }) {
   );
 }
 
-// One pearl, without a joint: only the play of its colours.
+// The colours of mother-of-pearl turn with the angle of sight: rose, gold,
+// green and lavender over the white.
+const NACRE = /* glsl */ `
+  #include <normal_fragment_maps>
+  {
+    float facing = saturate( dot( normalize( vViewPosition ), normal ) );
+    float drift = dot( mapN.xy, vec2( 1.1, 0.8 ) );
+    vec3 play = cos( 6.2832 * ( facing * 1.5 + drift + vec3( 0.0, 0.36, 0.68 ) ) );
+
+    diffuseColor.rgb *= vec3( 0.9, 0.87, 0.88 ) + 0.13 * play;
+    // A soft light from within, at the rim of each swell.
+    totalEmissiveRadiance *= diffuseColor.rgb * ( 0.6 + 1.2 * pow( 1.0 - facing, 2.0 ) );
+  }
+`;
+
+// One pearl, without a joint. Its face swells gently, as a flat one has no
+// lustre.
 function createPearl() {
-  const ctx = canvasOf("#f4ece4");
-  const random = randomGenerator(3);
-  const tints = ["255,205,220", "200,235,225", "205,215,255", "255,240,205"];
+  const size = 512;
+  const ctx = canvasOf("rgb(128,128,255)", size);
+  const pixels = ctx.getImageData(0, 0, size, size);
+  const turn = (Math.PI * 2) / size;
 
-  for (let i = 0; i < 70; i++) {
-    const [x, y] = [random() * SIZE, random() * SIZE];
-    const r = 90 + random() * 170;
+  for (let i = 0; i < size * size; i++) {
+    const x = (i % size) * turn;
+    const y = Math.floor(i / size) * turn;
+    // Slopes of a sum of waves, each whole over the tile.
+    const a = Math.cos(2 * x + y + Math.sin(y)) * 0.13;
+    const b = Math.cos(x - 3 * y + Math.sin(2 * x)) * 0.1;
+    const c = Math.cos(4 * x + 3 * y) * 0.04;
 
-    for (const dx of [-SIZE, 0, SIZE]) {
-      for (const dy of [-SIZE, 0, SIZE]) {
-        const glow = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-
-        glow.addColorStop(0, `rgba(${tints[i % 4]},0.45)`);
-        glow.addColorStop(1, `rgba(${tints[i % 4]},0)`);
-        ctx.fillStyle = glow;
-        ctx.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r);
-      }
-    }
+    pixels.data[i * 4] = 128 + 127 * (a + b * 0.4 + c);
+    pixels.data[i * 4 + 1] = 128 + 127 * (a * 0.5 - b + c);
+    pixels.data[i * 4 + 2] = 250;
   }
 
-  const map = texture(ctx.canvas);
+  ctx.putImageData(pixels, 0, 0);
+
+  const normalMap = texture(ctx.canvas);
+
+  normalMap.colorSpace = THREE.NoColorSpace;
+
   const material = new THREE.MeshPhysicalMaterial({
-    map,
+    color: 0xfffaf3,
+    normalMap,
     emissive: 0xffffff,
-    emissiveMap: map,
-    emissiveIntensity: 0.1,
-    roughness: 0.2,
-    metalness: 0.15,
-    clearcoat: 1,
-    clearcoatRoughness: 0.06,
-    iridescence: 1,
-    iridescenceIOR: 1.7,
-    iridescenceThicknessMinimum: 250,
-    iridescenceThicknessMaximum: 450,
+    emissiveIntensity: 0.16,
+    metalness: 0.3,
+    roughness: 0.32,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.14,
+    clearcoatNormalMap: normalMap,
   });
 
-  material.userData.tileWidth = material.userData.tileHeight = 48;
+  material.userData.tileWidth = material.userData.tileHeight = 40;
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <normal_fragment_maps>",
+      NACRE,
+    );
+  };
 
-  return shine(material, 2.4);
+  return shine(material, 2.2);
 }
 
 function createColumnMarble() {
@@ -228,13 +250,16 @@ export function createPalette(materials) {
       roughness: 0.6,
     }),
     sapphire: gemWall({
-      colour: [28, 72, 200],
-      joint: "#0c1a4a",
+      colour: [8, 58, 215],
+      joint: "#050d33",
       size: [4, 2],
       columns: 4,
       rows: 4,
       shift: 0.5,
-      glow: 0.15,
+      glow: 0.3,
+      depth: 0.8,
+      clearcoat: 1,
+      clearcoatRoughness: 0,
     }),
     columnMarble: createColumnMarble(),
 
@@ -294,7 +319,8 @@ export function createPalette(materials) {
       size: [1, 1.2],
       columns: 2,
       rows: 2,
-      glow: 0.6,
+      glow: 0.8,
+      depth: 0.2,
       transparent: true,
       opacity: 0.88,
     }),

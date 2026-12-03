@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { randomGenerator } from "../../materials.js";
 
-// Cut gems. Every facet has a colour and a slope of its own, in a colour map
-// and a normal map, so that each catches the light at a different moment.
+// Cut gems, like coloured glass: a smooth polished face with bevelled edges,
+// and under it the facets of the stone, which shift as one moves.
 const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
 
 function canvas(width, height, colour) {
@@ -29,32 +29,51 @@ function toTexture(ctx, isColour) {
   return map;
 }
 
-// What the gems reflect: many small bright lights on a darker sky.
+// What the gems reflect: a clear sky, with lights far brighter than it, so
+// that they glint.
 function createSparkle() {
-  const ctx = canvas(1024, 512, "#000");
+  const [width, height] = [2048, 1024];
+  const data = new Uint16Array(width * height * 4);
   const random = randomGenerator(77);
-  const sky = ctx.createLinearGradient(0, 0, 0, 512);
+  const half = THREE.DataUtils.toHalfFloat;
+  const fill = (x0, x1, y0, y1, colour) => {
+    const pixel = [...colour, 1].map(half);
 
-  sky.addColorStop(0, "#7fa4d8");
-  sky.addColorStop(0.45, "#e6d9c4");
-  sky.addColorStop(0.55, "#7a6a55");
-  sky.addColorStop(1, "#3a3028");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 1024, 512);
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) data.set(pixel, (y * width + x) * 4);
+    }
+  };
+  const horizon = height / 2;
 
-  for (let i = 0; i < 90; i++) {
-    ctx.fillStyle = i % 3 ? "#ffffff" : "#26344f";
-    ctx.fillRect(
-      random() * 1000,
-      random() * 240,
-      14 + random() * 40,
-      10 + random() * 26,
-    );
+  // The first row is straight down.
+  fill(0, width, 0, horizon, [0.2, 0.17, 0.13]);
+
+  for (let y = horizon; y < height; y++) {
+    const t = Math.sqrt((y - horizon) / horizon);
+
+    fill(0, width, y, y + 1, [1.2 - t, 1.15 - 0.7 * t, 1.1 - 0.1 * t]);
   }
 
-  const map = toTexture(ctx, true);
+  for (let i = 0; i < 36; i++) {
+    const x = Math.floor(random() * (width - 90));
+    const y = Math.floor(horizon + 20 + random() * (horizon - 160));
+    const w = Math.floor(20 + random() * 60);
+    const h = Math.floor(16 + random() * 50);
 
-  map.mapping = THREE.EquirectangularReflectionMapping;
+    fill(x, x + w, y, y + h, [13, 12.5, 11.5]);
+  }
+
+  const map = new THREE.DataTexture(
+    data,
+    width,
+    height,
+    THREE.RGBAFormat,
+    THREE.HalfFloatType,
+    THREE.EquirectangularReflectionMapping,
+  );
+
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
 
   return map;
 }
@@ -101,36 +120,30 @@ export function cutGems({ width, height, joint, stones, tilt, seed }) {
   const normals = canvas(width, height, "rgb(128,128,255)");
   const random = randomGenerator(seed);
 
-  const facet = (points, colour, light, [nx, ny]) => {
-    // Some facets flash white.
-    const flash = random() > 0.88 ? 0.5 : 0;
-    const fill = colour.map((c) => {
-      const lit = c * light;
+  const fill = (ctx, style, points) => {
+    ctx.fillStyle = ctx.strokeStyle = style;
+    ctx.lineWidth = 1;
 
-      return clamp(lit + (255 - lit) * flash);
-    });
-    const nz = Math.sqrt(Math.max(0.1, 1 - nx * nx - ny * ny));
-    // The texture's v runs up, and the canvas's y down.
-    const normal = [nx, -ny, nz].map((n) => clamp((n * 0.5 + 0.5) * 255));
-
-    for (const [ctx, style] of [
-      [colours, `rgb(${fill})`],
-      [normals, `rgb(${normal})`],
-    ]) {
-      ctx.fillStyle = ctx.strokeStyle = style;
-      ctx.lineWidth = 1;
-
-      // Again past each edge, to keep it seamless.
-      for (const dx of [-width, 0, width]) {
-        for (const dy of [-height, 0, height]) {
-          ctx.beginPath();
-          points.forEach(([x, y]) => ctx.lineTo(x + dx, y + dy));
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        }
+    // Again past each edge, to keep it seamless.
+    for (const dx of [-width, 0, width]) {
+      for (const dy of [-height, 0, height]) {
+        ctx.beginPath();
+        points.forEach(([x, y]) => ctx.lineTo(x + dx, y + dy));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       }
     }
+  };
+
+  const facet = (points, colour, light) => {
+    // Some facets flash white.
+    const flash = random() > 0.9 ? 0.45 : 0;
+    const lit = colour.map((c) =>
+      clamp(c * light + (255 - c * light) * flash),
+    );
+
+    fill(colours, `rgb(${lit})`, points);
   };
 
   for (const { outline, colour } of stones) {
@@ -145,56 +158,86 @@ export function cutGems({ width, height, joint, stones, tilt, seed }) {
       const [p0, p1] = [outline[i], outline[(i + 1) % n]];
       const [q0, q1] = [table[i], table[(i + 1) % n]];
       const [m, k] = [mix(p0, p1, 0.5), mix(q0, q1, 0.5)];
+      const away = [m[0] - centre[0], m[1] - centre[1]];
+      const length = Math.hypot(...away);
+      const [nx, ny] = away.map((d) => (d / length) * tilt);
 
-      // The crown, sloping outward.
       for (const points of [
         [p0, m, q0],
         [m, q1, q0],
         [m, p1, q1],
       ]) {
-        const dx = (points[0][0] + points[1][0] + points[2][0]) / 3 - centre[0];
-        const dy = (points[0][1] + points[1][1] + points[2][1]) / 3 - centre[1];
-        const length = Math.hypot(dx, dy) || 1;
-        const slope = tilt * (0.7 + random() * 0.6);
-        const [nx, ny] = [(dx / length) * slope, (dy / length) * slope];
-
-        facet(
-          points,
-          colour,
-          0.85 + random() * 0.35 - (dy / length) * 0.3,
-          [nx, ny],
-        );
+        facet(points, colour, 0.65 + random() * 0.5 - (ny / tilt) * 0.2);
       }
 
-      // The table, with the fire of the facets beneath it.
-      for (const [points, light] of [
-        [[centre, q0, k], 0.6],
-        [[centre, k, q1], 1.25],
-      ]) {
-        facet(points, colour, light + random() * 0.35, [
-          (random() - 0.5) * tilt * 0.5,
-          (random() - 0.5) * tilt * 0.5,
-        ]);
-      }
+      facet([centre, q0, k], colour, 0.4 + random() * 0.35);
+      facet([centre, k, q1], colour, 1.1 + random() * 0.5);
+
+      // The polished face is flat, but for the bevel along its edge. The
+      // texture's v runs up, and the canvas's y down.
+      const normal = [nx, -ny, Math.sqrt(1 - tilt * tilt)].map((c) =>
+        clamp((c * 0.5 + 0.5) * 255),
+      );
+
+      fill(normals, `rgb(${normal})`, [
+        p0,
+        p1,
+        mix(centre, p1, 0.86),
+        mix(centre, p0, 0.86),
+      ]);
     }
   }
 
   return { map: toTexture(colours, true), normalMap: toTexture(normals, false) };
 }
 
+// Looks through the polished face, bending as in glass, to the facets lying
+// `gemDepth` (in the texture's measure) beneath it. Each has its own fire.
+const THROUGH_GLASS = /* glsl */ `
+  #include <normal_fragment_maps>
+  {
+    vec3 toEye = normalize( vViewPosition );
+    vec3 ray = refract( - toEye, normal, 1.0 / 1.6 );
+    vec3 alongU = tbn[ 0 ] / max( length( tbn[ 0 ] ), 1e-5 );
+    vec3 alongV = tbn[ 1 ] / max( length( tbn[ 1 ] ), 1e-5 );
+    vec2 slant = vec2( dot( ray, alongU ), dot( ray, alongV ) );
+    vec2 under = vMapUv + slant * gemDepth / max( - dot( ray, tbn[ 2 ] ), 0.4 );
+    vec3 deep = textureGrad( map, under, dFdx( vMapUv ), dFdy( vMapUv ) ).rgb;
+    float fire = sin( dot( deep, vec3( 31.0, 23.0, 17.0 ) ) + dot( slant, vec2( 9.0, 7.0 ) ) );
+
+    // Only where the facets are large enough to be told apart.
+    vec2 grain = fwidth( vMapUv );
+
+    fire *= 1.0 - smoothstep( 0.01, 0.04, max( grain.x, grain.y ) );
+    deep *= 1.0 + 0.45 * fire;
+    diffuseColor.rgb = deep;
+    totalEmissiveRadiance *= deep;
+  }
+`;
+
 // A material of cut gems; `glow` is the light they give of themselves.
-export function gemMaterial(maps, { tile, glow, metalness = 0.45, ...rest }) {
-  const material = new THREE.MeshStandardMaterial({
+export function gemMaterial(maps, { tile, glow, depth = 0.5, ...rest }) {
+  const material = new THREE.MeshPhysicalMaterial({
     ...maps,
     emissive: 0xffffff,
-    emissiveMap: maps.map,
     emissiveIntensity: glow,
-    metalness,
-    roughness: 0.1,
+    roughness: 0.03,
+    // Near a diamond's, for strong reflections.
+    ior: 2.3,
     ...rest,
   });
 
   [material.userData.tileWidth, material.userData.tileHeight] = tile;
+
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.gemDepth = {
+      value: new THREE.Vector2(depth / tile[0], depth / tile[1]),
+    };
+    shader.fragmentShader = `uniform vec2 gemDepth;\n${shader.fragmentShader}`.replace(
+      "#include <normal_fragment_maps>",
+      THROUGH_GLASS,
+    );
+  };
 
   return shine(material, 3);
 }

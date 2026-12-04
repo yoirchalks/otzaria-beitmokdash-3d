@@ -79,6 +79,9 @@ export function createStoneTextures({
       for (const wrap of [-size, 0, size]) {
         const x = originalX + wrap;
 
+        // Copies that fall outside the canvas leave nothing on it.
+        if (x >= size || x + blockWidth <= 0) continue;
+
         ctx.save();
         bump.save();
 

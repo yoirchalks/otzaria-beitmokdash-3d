@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const BATCH_SIZE = 100;
 
@@ -23,7 +22,7 @@ function getBatchKey(mesh, center) {
     structureOf(mesh),
     mesh.userData.noWalk ? 1 : 0,
     mesh.userData.passable ? 1 : 0,
-    // mergeGeometries needs matching attributes and indexing.
+    // Merging needs matching attributes and indexing.
     geometry.index ? 1 : 0,
     Object.keys(geometry.attributes).sort().join(","),
     cellX,
@@ -45,6 +44,82 @@ function removeFromScene(mesh, scene) {
     parent = emptyParent.parent;
     parent?.remove(emptyParent);
   }
+}
+
+// One geometry of all the meshes' own, each moved to its place in the world.
+// Written straight into the merged arrays, as copying thousands of geometries
+// first is slow. Null if their attributes do not match.
+function mergeInPlace(meshes) {
+  const merged = new THREE.BufferGeometry();
+  const geometries = meshes.map((mesh) => mesh.geometry);
+  const first = geometries[0];
+  const normalMatrix = new THREE.Matrix3();
+
+  for (const [name, { array, itemSize, normalized }] of Object.entries(
+    first.attributes,
+  )) {
+    const parts = geometries.map((geometry) => geometry.attributes[name]);
+
+    if (
+      parts.some(
+        (part) =>
+          part.array.constructor !== array.constructor ||
+          part.itemSize !== itemSize ||
+          part.normalized !== normalized,
+      )
+    ) {
+      return null;
+    }
+
+    const length = parts.reduce((sum, part) => sum + part.array.length, 0);
+    const target = new array.constructor(length);
+    let offset = 0;
+
+    parts.forEach((part, i) => {
+      const end = offset + part.array.length;
+
+      target.set(part.array, offset);
+
+      const placed = new THREE.BufferAttribute(
+        target.subarray(offset, end),
+        itemSize,
+        normalized,
+      );
+      const { matrixWorld } = meshes[i];
+
+      if (name === "position") placed.applyMatrix4(matrixWorld);
+      if (name === "normal") {
+        placed.applyNormalMatrix(normalMatrix.getNormalMatrix(matrixWorld));
+      }
+
+      offset = end;
+    });
+
+    merged.setAttribute(
+      name,
+      new THREE.BufferAttribute(target, itemSize, normalized),
+    );
+  }
+
+  if (first.index) {
+    const length = geometries.reduce((sum, { index }) => sum + index.count, 0);
+    const vertices = merged.attributes.position.count;
+    const target = new (vertices > 65535 ? Uint32Array : Uint16Array)(length);
+    let offset = 0;
+    let firstVertex = 0;
+
+    for (const { index, attributes } of geometries) {
+      for (let i = 0; i < index.count; i++) {
+        target[offset++] = index.array[i] + firstVertex;
+      }
+
+      firstVertex += attributes.position.count;
+    }
+
+    merged.setIndex(new THREE.BufferAttribute(target, 1));
+  }
+
+  return merged;
 }
 
 export function mergeStaticMeshes(scene) {
@@ -93,23 +168,13 @@ export function mergeStaticMeshes(scene) {
   for (const meshes of batches.values()) {
     if (meshes.length < 2) continue;
 
-    const geometries = meshes.map((mesh) => {
-      const geometry = mesh.geometry.clone();
-      geometry.applyMatrix4(mesh.matrixWorld);
-      geometry.clearGroups();
-      geometriesToDispose.add(mesh.geometry);
-      return geometry;
-    });
-
-    const mergedGeometry = mergeGeometries(geometries);
-    geometries.forEach((geometry) => geometry.dispose());
+    const mergedGeometry = mergeInPlace(meshes);
 
     if (!mergedGeometry) {
       console.warn("mergeStaticMeshes: skipping incompatible batch");
       continue;
     }
 
-    mergedGeometry.computeBoundingBox();
     mergedGeometry.computeBoundingSphere();
 
     const source = meshes[0];
@@ -123,6 +188,7 @@ export function mergeStaticMeshes(scene) {
     if (source.userData.passable) mergedMesh.userData.passable = true;
 
     for (const mesh of meshes) {
+      geometriesToDispose.add(mesh.geometry);
       removeFromScene(mesh, scene);
     }
 

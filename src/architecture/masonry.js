@@ -64,8 +64,8 @@ export function createMasonry(parent, solids, voids, material) {
   solids.forEach((box) => fill(box, 1));
   voids.forEach((box) => fill(box, 0));
 
-  const isFilled = (cell) =>
-    cell.every((v, axis) => v >= 0 && v < size[axis]) && filled[at(...cell)];
+  // How far apart neighbours along each axis lie in `filled`.
+  const stride = [size[1] * size[2], size[2], 1];
 
   const tileWidth = material.userData.tileWidth ?? 8;
   const tileHeight = material.userData.tileHeight ?? 8;
@@ -82,18 +82,20 @@ export function createMasonry(parent, solids, voids, material) {
     for (let layer = 0; layer <= size[axis]; layer++) {
       for (const sign of [-1, 1]) {
         const mask = new Uint8Array(size[u] * size[v]);
+        const inside = sign > 0 ? layer - 1 : layer;
+        const beyond = inside + sign;
+
+        if (inside < 0 || inside >= size[axis]) continue;
+
+        const open = beyond < 0 || beyond >= size[axis];
 
         for (let b = 0; b < size[v]; b++) {
           for (let a = 0; a < size[u]; a++) {
-            const cell = [];
-            cell[u] = a;
-            cell[v] = b;
-            cell[axis] = sign > 0 ? layer - 1 : layer;
+            const cell = a * stride[u] + b * stride[v] + inside * stride[axis];
 
-            const beyond = [...cell];
-            beyond[axis] += sign;
-
-            mask[b * size[u] + a] = isFilled(cell) && !isFilled(beyond) ? 1 : 0;
+            if (filled[cell] && (open || !filled[cell + sign * stride[axis]])) {
+              mask[b * size[u] + a] = 1;
+            }
           }
         }
 

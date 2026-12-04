@@ -10,9 +10,10 @@ const LATITUDE = THREE.MathUtils.degToRad(31.8);
 // the sun) by night, so there is only ever one shadow map.
 const LIGHT_DISTANCE = 450;
 
-// How many times faster than real time the day may play. At 100 a full day
-// takes about a quarter of an hour.
-export const SPEEDS = [1, 10, 20, 60, 100];
+// How many times faster than real time the day may play. At 360 a full day
+// takes four minutes.
+export const SPEEDS = [1, 10, 20, 60, 100, 360];
+const START_SPEED = 100;
 
 const STAR_COUNT = 1500;
 const STAR_RADIUS = 1500;
@@ -208,7 +209,7 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
     apply();
   }
 
-  setSpeed(SPEEDS.at(-1));
+  setSpeed(START_SPEED);
 
   return {
     update,

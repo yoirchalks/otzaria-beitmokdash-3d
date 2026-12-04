@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+import { createRaycaster } from "./raycasting.js";
 
 // Walking on foot: mouse to look (pointer lock), WASD or arrows to walk,
 // Shift to run. No flying: the walker stays on whatever floor is under
@@ -37,7 +38,7 @@ const LOCK_TIMEOUT = 600;
 
 export function createFirstPerson({ scene, camera, renderer }) {
   const look = new PointerLockControls(camera, renderer.domElement);
-  const raycaster = new THREE.Raycaster();
+  const raycaster = createRaycaster();
   const pressed = new Set();
   const feet = new THREE.Vector3();
   const forward = new THREE.Vector3();

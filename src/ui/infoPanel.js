@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createRaycaster } from "../scene/raycasting.js";
 import { CATALOG } from "../info/catalog.js";
 import { detectionHref, openRef, refQuery } from "../otzaria.js";
 
@@ -134,7 +135,7 @@ export function createInfoPanel(
     panel.hidden = true;
   }
 
-  const raycaster = new THREE.Raycaster();
+  const raycaster = createRaycaster();
   const pointer = new THREE.Vector2();
 
   function pick(x, y) {

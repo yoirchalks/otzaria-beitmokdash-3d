@@ -1,19 +1,36 @@
-import * as THREE from "three";
 import { createBlock } from "../../buildingBlocks.js";
 import { part } from "../../layout/placement.js";
-import { NIKANOR as N } from "./dimensions.js";
-
-const darkness = new THREE.MeshBasicMaterial({ color: 0x0d0a07 });
+import * as F from "../props/furniture.js";
+import { instrumentStore, instrumentTable } from "../props/instruments.js";
+import { place } from "../props/shapes.js";
+import * as S from "../props/stores.js";
+import { LEVITE_ROOM as L, NIKANOR as N } from "./dimensions.js";
 
 // Middot 1:4: two chambers by the Nikanor gate, one on its right and one
 // on its left: Lishkat Pinchas HaMalbish and Lishkat Osei Chavitin. Built
 // here inside the Ezrat Yisrael against the wall, beyond the wickets.
 // Side, size and placement are reconstruction.
 const ROOMS = [
-  { id: "lishkatPinchas", direction: 1 },
-  { id: "lishkatChavitin", direction: -1 },
+  { id: "lishkatPinchas", direction: 1, furnish: vestments },
+  { id: "lishkatChavitin", direction: -1, furnish: griddleCakes },
 ];
 const ROOM = { from: 16, to: 28, depth: 6, height: 12, wall: 1, door: 3 };
+
+// Their frame: the middle of the room's back wall, +Z toward the door.
+function vestments(g) {
+  place(g, F.garments, [0, 0, 0.6], 0, { count: 3 });
+  for (const x of [-3.7, 3.7]) place(g, F.foldedGarments, [x, 0, 0.5]);
+  place(g, F.chest, [-4, 0, 3]);
+  place(g, F.chest, [4, 0, 3]);
+}
+
+function griddleCakes(g) {
+  place(g, S.griddle, [0, 0, 1.4]);
+  place(g, F.table, [3.3, 0, 0.9], 0, { width: 2.6 });
+  place(g, S.loaves, [3.3, 1.5, 0.9], 0, { columns: 4, rows: 2 });
+  for (const x of [-4.2, -3]) place(g, S.sack, [x, 0, 0.8]);
+  place(g, S.jars, [-3.6, 0, 2.6], 0, { columns: 2, rows: 1, height: 1.1 });
+}
 
 function createRoom(scene, materials, direction) {
   const { from, to, depth, height, wall, door } = ROOM;
@@ -89,16 +106,13 @@ function createRoom(scene, materials, direction) {
 
 // Middot 2:6: chambers under the Ezrat Yisrael, opening to the Ezrat
 // Nashim, where the Levites kept their harps, lyres, cymbals and all
-// the instruments of song. Shown as a doorway in the retaining wall on
-// each side of the steps; their number and size are reconstruction.
+// the instruments of song. Shown as a room behind a doorway in the retaining
+// wall on each side of the steps; their number and size are reconstruction.
 function createLeviteDoors(scene, materials) {
-  const width = 3;
-  const height = 5;
+  const { doorWidth: width, doorHeight: height } = L;
   const bottom = -N.drop;
 
-  // Between the foot of the steps (radius 21.5) and the corner chambers
-  // of the Ezrat Nashim (from 27.5).
-  for (const z of [-24.5, 24.5]) {
+  for (const z of [-L.z, L.z]) {
     // Jambs and lintel standing proud of the wall face.
     for (const s of [-1, 1]) {
       createBlock(
@@ -124,20 +138,45 @@ function createLeviteDoors(scene, materials) {
       materials.carvedStone,
     );
 
-    const opening = new THREE.Mesh(
-      new THREE.PlaneGeometry(width, height),
-      darkness,
+    createBlock(
+      scene,
+      L.depth,
+      0.05,
+      L.length,
+      -N.wallThickness - L.depth / 2,
+      bottom + 0.025,
+      z,
+      materials.paving,
     );
 
-    opening.rotation.y = Math.PI / 2;
-    opening.position.set(0.02, bottom + height / 2, z);
-    scene.add(opening);
+    // Against the back wall, opposite the door.
+    const back = -N.wallThickness - L.depth;
+
+    place(
+      scene,
+      instrumentStore,
+      [back + 0.6, bottom + 0.05, z],
+      Math.PI / 2,
+    );
+
+    for (const s of [-1, 1]) {
+      place(
+        scene,
+        instrumentTable,
+        [back + 3.8, bottom + 0.05, z + s * 3.2],
+        s > 0 ? Math.PI : 0,
+      );
+    }
   }
 }
 
 export function createNikanorRooms(scene, materials) {
-  for (const { id, direction } of ROOMS) {
-    createRoom(part(scene, id), materials, direction);
+  for (const { id, direction, furnish } of ROOMS) {
+    const room = part(scene, id);
+    const z = (direction * (ROOM.from + ROOM.to)) / 2;
+
+    createRoom(room, materials, direction);
+    place(room, furnish, [-N.wallThickness, 0, z], -Math.PI / 2);
   }
 
   createLeviteDoors(part(scene, "leviteChambers"), materials);

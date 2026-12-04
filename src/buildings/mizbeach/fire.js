@@ -233,9 +233,9 @@ export function createLampFlames(parent, xs, y) {
   parent.add(createFlames(flames, 0.35));
 }
 
-// `y` is where the flames stand, `spread` how far they reach from the middle
-// and `height` that of the tallest.
-export function createFire(parent, { x = 0, y, z = 0, spread, height }) {
+// Flames without the pillar of smoke. `y` is where they stand, `spread` how far
+// they reach from the middle and `height` that of the tallest.
+export function createHearthFire(parent, { x = 0, y, z = 0, spread, height }) {
   const count = 18;
   const tongues = [];
 
@@ -258,6 +258,10 @@ export function createFire(parent, { x = 0, y, z = 0, spread, height }) {
 
   flames.position.set(x, y, z);
   parent.add(flames);
+}
+
+export function createFire(parent, { x = 0, y, z = 0, spread, height }) {
+  createHearthFire(parent, { x, y, z, spread, height });
 
   const puffs = [];
 

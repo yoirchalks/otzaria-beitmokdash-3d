@@ -5,6 +5,9 @@ import { createBasin } from "../kiyor/index.js";
 import { createAltar } from "../mizbeach/altar.js";
 import { createRamp } from "../mizbeach/ramp.js";
 import { createMaarachah } from "../mizbeach/surroundings.js";
+import { instrumentStore, instrumentTable } from "../props/instruments.js";
+import { place } from "../props/shapes.js";
+import { altarTools } from "../props/stores.js";
 import { blockOf, facing, onSide } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
 import { INNER_GATES, createGate, gateWallVoids } from "./gates.js";
@@ -174,20 +177,25 @@ export function createInnerCourt(scene, materials) {
 
   // 40:44-46: one by the northern gate, facing south, and one by the eastern
   // gate, facing north. Reconstruction: their size.
-  createRoom(
+  const singers = createRoom(
     scene,
     "thirdSingers",
     [-14.5, -6, 38, h],
     [-12, -9, 38, 39.2],
     materials,
   );
-  createRoom(
+  const guards = createRoom(
     scene,
     "thirdAltarGuards",
     [38, h, -14.5, -6],
     [42, 45, -7.2, -6],
     materials,
   );
+
+  // Reconstruction: what they keep there.
+  place(singers, instrumentStore, [-10.25, floor, 48.2], Math.PI);
+  place(singers, instrumentTable, [-12.5, floor, 43.5], Math.PI / 2);
+  place(guards, altarTools, [44, floor, -12.8]);
 
   createDukhan(scene, materials);
   createMizbeach(scene, materials);

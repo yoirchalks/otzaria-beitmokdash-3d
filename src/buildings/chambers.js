@@ -1,6 +1,8 @@
 import { createChamber } from "./chambers/chamber.js";
 import { TEMPLE_DIMENSIONS } from "../constants.js";
 import { part } from "../layout/placement.js";
+import { CHAMBER_PROPS } from "./ezratNashim/chamberProps.js";
+import { place } from "./props/shapes.js";
 
 export function createChambers(scene, materials) {
   const { courtyardSize, chamberSize } = TEMPLE_DIMENSIONS;
@@ -18,6 +20,15 @@ export function createChambers(scene, materials) {
     // Southwest — לשכת בית שמניה (the oils)
     ["lishkatHashmanim", -offset, -offset],
   ]) {
-    createChamber(part(scene, id), materials, x, z);
+    const chamber = part(scene, id);
+
+    createChamber(chamber, materials, x, z);
+    // The doors face the middle of the court.
+    place(
+      chamber,
+      CHAMBER_PROPS[id],
+      [x, 0.1, z],
+      (-Math.sign(x) * Math.PI) / 2,
+    );
   }
 }

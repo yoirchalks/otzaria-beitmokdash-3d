@@ -1,13 +1,18 @@
 import * as THREE from "three";
+import { createMasonry } from "../../architecture/masonry.js";
 import { createBlock } from "../../buildingBlocks.js";
 import { HOURS } from "../../dailySchedule.js";
 import { part } from "../../layout/placement.js";
 import { createDoubleDoors } from "../doors.js";
+import { place } from "../props/shapes.js";
+import { CHAMBER_PROPS } from "./chamberProps.js";
 import { AZARAH as A } from "./dimensions.js";
 
 // Chambers across the north and south walls, in the Azarah's local frame
 // (floor 0 at the Ezrat Yisrael, +Z north). A distance `u` is measured
 // outward from the wall's inner face.
+
+const darkness = new THREE.MeshBasicMaterial({ color: 0x0d0a07 });
 
 const sideSign = (side) => (side === "north" ? 1 : -1);
 const zAt = (side, u) => sideSign(side) * (A.depth / 2 + u);
@@ -30,14 +35,14 @@ function blockAcross(scene, side, x0, x1, u0, u1, y0, y1, material) {
 }
 
 // A wall along X between outward distances u0 and u1, with an optional
-// centred door.
+// door, centred unless it is `at` an X.
 function longWall(scene, side, x0, x1, u0, u1, floor, height, door, material) {
   if (!door) {
     blockAcross(scene, side, x0, x1, u0, u1, floor, floor + height, material);
     return;
   }
 
-  const mid = (x0 + x1) / 2;
+  const mid = door.at ?? (x0 + x1) / 2;
   const half = door.width / 2;
 
   blockAcross(
@@ -75,6 +80,48 @@ function longWall(scene, side, x0, x1, u0, u1, floor, height, door, material) {
   );
 }
 
+function furnish(scene, { id, side }, x, y, options) {
+  const turn = side === "north" ? Math.PI : 0;
+
+  place(scene, CHAMBER_PROPS[id], [x, y, zAt(side, 0)], turn, options);
+}
+
+// Middot 1:6: in the north-western room one went down to the place of
+// immersion. Steps down to the mouth of the passage (Middot 1:9), in a pit
+// whose box is returned. Their form is reconstruction.
+function mokedStair(scene, materials, c, x0, floor) {
+  const depth = 5;
+  const tread = 0.5;
+  const west = x0 + 1.5;
+  const [u0, u1] = [5.5, 8.5];
+
+  for (let i = 1; i < depth / tread; i++) {
+    const x = west + 5 - i * tread;
+
+    blockAcross(
+      scene,
+      c.side,
+      x,
+      x + tread,
+      u0,
+      u1,
+      floor - depth,
+      floor - i * tread,
+      materials.carvedStone,
+    );
+  }
+
+  const mouth = new THREE.Mesh(new THREE.PlaneGeometry(2, 4), darkness);
+
+  mouth.rotation.y = Math.PI / 2;
+  mouth.position.set(west + 0.02, floor - depth + 2, zAt(c.side, (u0 + u1) / 2));
+  scene.add(mouth);
+
+  const z = [zAt(c.side, u0), zAt(c.side, u1)].sort((a, b) => a - b);
+
+  return [west, west + 5, floor - depth, floor, ...z];
+}
+
 function createRoom(scene, materials, c) {
   const t = A.wallThickness;
   const w = A.chamberWall;
@@ -89,25 +136,28 @@ function createRoom(scene, materials, c) {
   // Raised base under the part outside the Azarah wall.
   const baseFrom = Math.max(u0, t);
 
-  blockAcross(
-    scene,
-    c.side,
-    x0,
-    x1,
-    baseFrom,
-    u1,
-    -A.foundationHeight,
-    floor,
-    materials.concrete,
-  );
+  const base = [x0, x1, -A.foundationHeight, floor];
+  const baseZ = [zAt(c.side, baseFrom), zAt(c.side, u1)].sort((a, b) => a - b);
+
+  if (c.moked) {
+    const pit = mokedStair(scene, materials, c, x0, floor);
+
+    createMasonry(scene, [[...base, ...baseZ]], [pit], materials.concrete);
+  } else {
+    blockAcross(scene, c.side, x0, x1, baseFrom, u1, ...base.slice(2), materials.concrete);
+  }
 
   // Inner face (toward the Azarah) with its door, outer face, ends.
   const innerDoor = c.moked
     ? { width: A.gateWidth, height: A.gateHeight }
     : c.door
+      ? { ...A.chamberDoor, at: c.doorFrom && A.east - c.doorFrom }
+      : null;
+  const outerDoor = c.moked
+    ? { width: 6, height: 10 }
+    : c.backDoor
       ? A.chamberDoor
       : null;
-  const outerDoor = c.moked ? { width: 6, height: 10 } : null;
 
   longWall(scene, c.side, x0, x1, u0, u0 + w, floor, height, innerDoor, stone);
   longWall(scene, c.side, x0, x1, u1 - w, u1, floor, height, outerDoor, stone);
@@ -151,6 +201,8 @@ function createRoom(scene, materials, c) {
     floor + 0.05,
     materials.paving,
   );
+
+  furnish(scene, c, (x0 + x1) / 2, floor, { roof: height + 1 });
 
   if (c.moked) {
     createMokedInterior(scene, materials, c, { x0, x1, u0, u1, floor, height });
@@ -338,6 +390,8 @@ function createUpperRoom(scene, materials, r) {
   }
 
   blockAcross(scene, r.side, x0, x1, u0, u1, top, top + 1, stone);
+
+  furnish(scene, r, x, bottom, {});
 
   // Columns under the overhanging corners.
   const floorInside = A.floorLevelAt(gate.fromEast);

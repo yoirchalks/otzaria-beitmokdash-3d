@@ -184,7 +184,7 @@ export const CATALOG = {
         "מידות ב:ה",
       ],
     ],
-    reconstruction: ["גובה כתליה ומקום פתחה"],
+    reconstruction: ["גובה כתליה ומקום פתחה", "הכלים שבה וסידורם"],
   },
 
   lishkatHaetzim: {
@@ -196,7 +196,7 @@ export const CATALOG = {
         "מידות ב:ה",
       ],
     ],
-    reconstruction: ["גובה כתליה ומקום פתחה"],
+    reconstruction: ["גובה כתליה ומקום פתחה", "הכלים שבה וסידורם"],
   },
 
   lishkatHametzoraim: {
@@ -205,7 +205,7 @@ export const CATALOG = {
       ["ארבע לשכות בארבע מקצעותיה, של ארבעים אמה, ולא היו מקורות", "מידות ב:ה"],
       ["צפונית מערבית: ששם המצורעים טובלים", "מידות ב:ה"],
     ],
-    reconstruction: ["גובה כתליה ומקום פתחה"],
+    reconstruction: ["גובה כתליה ומקום פתחה", "הכלים שבה וסידורם"],
   },
 
   lishkatHashmanim: {
@@ -217,7 +217,7 @@ export const CATALOG = {
         "מידות ב:ה",
       ],
     ],
-    reconstruction: ["גובה כתליה ומקום פתחה"],
+    reconstruction: ["גובה כתליה ומקום פתחה", "הכלים שבה וסידורם"],
   },
 
   nikanor: {

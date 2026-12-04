@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { createBlock } from "../../../buildingBlocks.js";
 import { part } from "../../../layout/placement.js";
+import { dovePair } from "../../props/animals.js";
+import { chest } from "../../props/furniture.js";
+import { P } from "../../props/materials.js";
+import { place } from "../../props/shapes.js";
+import * as S from "../../props/stores.js";
 import { STOA } from "../royalStoa/dimensions.js";
 
 // A modest market along the north side of the Royal Stoa, near where the
@@ -17,20 +22,6 @@ const awning = [0xa8432f, 0xd9c7a0, 0x3f5f7a].map(
       side: THREE.DoubleSide,
     }),
 );
-const pottery = new THREE.MeshStandardMaterial({
-  color: 0xb06a3f,
-  roughness: 0.9,
-});
-const sacking = new THREE.MeshStandardMaterial({
-  color: 0xcdbb94,
-  roughness: 1,
-});
-const coins = new THREE.MeshStandardMaterial({
-  color: 0xc9b37a,
-  metalness: 0.8,
-  roughness: 0.35,
-});
-
 const STALL = { width: 6, depth: 3, height: 3.5, counter: 1.2 };
 
 function stall(scene, materials, x, z, colour) {
@@ -77,58 +68,51 @@ function stall(scene, materials, x, z, colour) {
   return counter;
 }
 
-function moneyChanger(scene, x, top, z) {
-  const stack = new THREE.CylinderGeometry(0.06, 0.06, 0.12, 10);
+// What lies on and around each kind of stall. The frame: the middle of the
+// counter, +Z toward the buyer, with the counter's top at `top`.
+function moneyChanger(g, { top }) {
+  place(g, S.scales, [0, top, 0]);
+  for (const x of [-1.8, 1.8]) place(g, S.coins, [x, top, 0]);
+  place(g, chest, [1.6, 0, -1.4]);
+}
 
-  for (let i = 0; i < 6; i++) {
-    const m = new THREE.Mesh(stack, coins);
-    m.position.set(x - 1.5 + i * 0.6, top + 0.06, z);
-    scene.add(m);
+// Kinim: each cage holds a pair.
+function birds(g, { top }) {
+  [-2.1, -0.7, 0.7, 2.1].forEach((x, i) => {
+    place(g, dovePair, [x, top, 0], 0, { material: i % 2 ? P.white : P.dove });
+  });
+  for (const x of [-1.5, 1.5]) place(g, dovePair, [x, 0, 0.9]);
+}
+
+function wineAndOil(g, { top }) {
+  for (const [x, material] of [
+    [-1.5, P.clay],
+    [1.5, P.darkClay],
+  ]) {
+    const row = { columns: 3, rows: 1, material };
+
+    place(g, S.jars, [x, top, 0], 0, { ...row, height: 0.9, gap: 0.8 });
+    place(g, S.jars, [x, 0, -1.4], 0, { ...row, height: 1.8, gap: 1 });
   }
 }
 
-function birdCages(scene, materials, x, top, z) {
-  for (let i = 0; i < 4; i++) {
-    createBlock(
-      scene,
-      0.8,
-      0.6,
-      0.6,
-      x - 1.8 + i * 1.2,
-      top + 0.3,
-      z,
-      materials.wood,
-    );
+function flour(g, { top }) {
+  place(g, S.scales, [0, top, 0]);
+  for (const x of [-2, -1, 1, 2]) {
+    place(g, S.bowl, [x, top, 0], 0, { fill: P.white, radius: 0.38 });
   }
+  for (const x of [-2, -0.7, 0.7, 2]) place(g, S.sack, [x, 0, 1.1]);
 }
 
-function jars(scene, x, top, z) {
-  const jar = new THREE.CylinderGeometry(0.15, 0.25, 0.8, 10);
-
-  for (let i = 0; i < 5; i++) {
-    const m = new THREE.Mesh(jar, pottery);
-    m.position.set(x - 2 + i, top + 0.4, z);
-    m.castShadow = true;
-    scene.add(m);
-  }
-}
-
-function sacks(scene, x, top, z) {
-  const sack = new THREE.SphereGeometry(0.4, 10, 8);
-
-  for (let i = 0; i < 4; i++) {
-    const m = new THREE.Mesh(sack, sacking);
-    m.scale.y = 0.8;
-    m.position.set(x - 1.8 + i * 1.2, top + 0.3, z);
-    m.castShadow = true;
-    scene.add(m);
-  }
-}
-
-const KINDS = ["shulchanim", "mocherYonim", "chanuyot", "chanuyot"];
+const KINDS = [
+  ["shulchanim", moneyChanger],
+  ["mocherYonim", birds],
+  ["chanuyot", wineAndOil],
+  ["chanuyot", flour],
+];
 
 export function createShops(scene, materials) {
-  const groups = Object.fromEntries(KINDS.map((id) => [id, part(scene, id)]));
+  const groups = Object.fromEntries(KINDS.map(([id]) => [id, part(scene, id)]));
   const z = STOA.southZ + STOA.depth + 2 + STALL.depth / 2;
   const step = STALL.width + 2;
   let n = 0;
@@ -142,16 +126,11 @@ export function createShops(scene, materials) {
       x <= to - STALL.width / 2;
       x += step, n++
     ) {
-      const kind = KINDS[n % KINDS.length];
-      const group = groups[kind];
+      const [id, wares] = KINDS[n % KINDS.length];
+      const group = groups[id];
       const top = stall(group, materials, x, z, n);
-      const front = z + STALL.depth / 2 - 0.4;
 
-      if (kind === "shulchanim") moneyChanger(group, x, top, front);
-      else if (kind === "mocherYonim")
-        birdCages(group, materials, x, top, front);
-      else if (n % 2) jars(group, x, top, front);
-      else sacks(group, x, top, front);
+      place(group, wares, [x, 0, z + STALL.depth / 2 - 0.4], 0, { top });
     }
   }
 }

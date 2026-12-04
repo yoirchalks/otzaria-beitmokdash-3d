@@ -1,5 +1,9 @@
 import { createMasonry } from "../../architecture/masonry.js";
 import { part } from "../../layout/placement.js";
+import * as F from "../props/furniture.js";
+import { P } from "../props/materials.js";
+import { place } from "../props/shapes.js";
+import * as S from "../props/stores.js";
 import { onSide } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
 
@@ -47,12 +51,38 @@ function createRow(parent, material, x0, side) {
   );
 }
 
+// 42:13-14: the kohanim eat the holy offerings here, and leave here the garments
+// they serve in. The forms are reconstruction.
+function kohanimRoom(g) {
+  for (const x of [-4.5, 4.5]) {
+    for (const z of [-12, 12]) {
+      place(g, F.table, [x, 0, z], Math.PI / 2, { width: 9, depth: 1.8 });
+      place(g, S.loaves, [x, 1.5, z - 2.5], 0, { columns: 2, rows: 3 });
+      place(g, S.bowl, [x, 1.5, z + 0.5], 0, { fill: P.flesh, radius: 0.7 });
+      place(g, S.bowl, [x, 1.5, z + 2.8], 0, { fill: P.flesh, radius: 0.7 });
+      place(g, F.bench, [x * 1.4, 0, z], Math.PI / 2, { width: 8 });
+    }
+
+    const turn = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+
+    place(g, F.garments, [x * 1.6, 0, 0], turn, { count: 5 });
+  }
+}
+
 export function createChambers(scene, materials) {
   const kohanim = part(scene, "thirdKohanimChambers");
   const east = part(scene, "thirdEastChambers");
 
   for (const side of [1, -1]) {
     createRow(kohanim, materials.rose, -T.innerHalf - C.length, side);
+
+    for (let i = 0; i < ROOMS; i++) {
+      place(kohanim, kohanimRoom, [
+        -T.innerHalf - C.length + ((i + 0.5) * C.length) / ROOMS,
+        floor,
+        (side * (C.z0 + C.z1)) / 2,
+      ]);
+    }
     createRow(east, materials.stone, T.eastChambersX, side);
   }
 }

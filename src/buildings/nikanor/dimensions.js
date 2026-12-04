@@ -48,3 +48,15 @@ export const NIKANOR = {
   // wickets. Not given in the sources; the bottom radius follows (21).
   landingRadius: 14,
 };
+
+// Middot 2:6: the Levites' chambers under the Ezrat Yisrael. The doors are
+// between the foot of the steps (radius 21.5) and the corner chambers of the
+// Ezrat Nashim (from 27.5). Sizes are reconstruction.
+export const LEVITE_ROOM = {
+  z: 24.5,
+  doorWidth: 3,
+  doorHeight: 5,
+  depth: 6,
+  length: 9,
+  height: 6,
+};

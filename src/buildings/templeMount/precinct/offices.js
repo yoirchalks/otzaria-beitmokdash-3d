@@ -1,4 +1,7 @@
 import { part } from "../../../layout/placement.js";
+import * as F from "../../props/furniture.js";
+import { place } from "../../props/shapes.js";
+import * as S from "../../props/stores.js";
 import { building } from "./building.js";
 
 // Tiferet Yisrael on Middot 2:1: chambers on the Temple Mount for the
@@ -17,8 +20,28 @@ const OFFICES = [
   { x: -70, z: 196, width: 40, depth: 22, height: 12, facing: "south" },
 ];
 
+// The buildings are solid, so their work is shown before the door: an
+// official's desk, records and stores. Reconstruction.
+function officeWork(g) {
+  place(g, F.desk, [-4, 0, 1.8]);
+  place(g, F.bench, [-4, 0, 0.7], 0, { width: 1.5 });
+  place(g, F.scrollShelves, [-6.5, 0, 0.5]);
+  place(g, F.chest, [3.5, 0, 0.6]);
+  place(g, S.jars, [6, 0, 1], 0, { columns: 2, rows: 1 });
+}
+
 export function createOffices(scene, materials) {
   const group = part(scene, "mountChambers");
 
-  for (const office of OFFICES) building(group, materials, office);
+  for (const office of OFFICES) {
+    const { x, z, width, depth, facing } = office;
+
+    building(group, materials, office);
+
+    if (facing === "west") {
+      place(group, officeWork, [x - width / 2, 0, z], -Math.PI / 2);
+    } else {
+      place(group, officeWork, [x, 0, z - depth / 2], Math.PI);
+    }
+  }
 }

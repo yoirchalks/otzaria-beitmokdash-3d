@@ -3,6 +3,8 @@ import { part } from "../../../layout/placement.js";
 import { POSITIONS } from "../../../layout/positions.js";
 import { PRECINCT_BOUNDS as P } from "../../../layout/precinctBounds.js";
 import { CHULDAH } from "../chuldah/dimensions.js";
+import { desk } from "../../props/furniture.js";
+import { place } from "../../props/shapes.js";
 import { hall } from "./building.js";
 
 // Sanhedrin 11:2: three courts sat in the Temple: one at the entrance to
@@ -43,6 +45,11 @@ function createCourt(scene, materials, { x, z }) {
     const sz = z - 2 + Math.sin(angle) * radius * 0.7;
 
     createBlock(scene, 0.8, 0.9, 0.8, sx, 0.4 + 0.45, sz, materials.wood);
+  }
+
+  // Sanhedrin 4:3: two scribes stood before them.
+  for (const dx of [-3, 3]) {
+    place(scene, desk, [x + dx, 0.4, z - 3], Math.PI, { height: 1.9 });
   }
 }
 

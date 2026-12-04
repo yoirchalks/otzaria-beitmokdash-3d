@@ -1,5 +1,6 @@
 import { createBlock } from "../../buildingBlocks.js";
-import { NIKANOR as N } from "./dimensions.js";
+import { createMasonry } from "../../architecture/masonry.js";
+import { LEVITE_ROOM as L, NIKANOR as N } from "./dimensions.js";
 
 // The wall between the Ezrat Nashim and the Azarah. Below the Ezrat
 // Yisrael floor it retains the Azarah; above it, it carries the gate
@@ -10,15 +11,19 @@ export function createNikanorWall(scene, materials) {
   const x = -t / 2;
   const half = N.wallLength / 2;
 
-  // Retaining wall, from the Ezrat Nashim floor up to the threshold.
-  createBlock(
+  // Retaining wall, from the Ezrat Nashim floor up to the threshold, with the
+  // doors of the Levites' chambers.
+  createMasonry(
     scene,
-    t,
-    N.drop,
-    N.wallLength,
-    x,
-    -N.drop / 2,
-    0,
+    [[-t, 0, -N.drop, 0, -half, half]],
+    [-L.z, L.z].map((z) => [
+      -t,
+      0,
+      -N.drop,
+      L.doorHeight - N.drop,
+      z - L.doorWidth / 2,
+      z + L.doorWidth / 2,
+    ]),
     materials.stone,
   );
 

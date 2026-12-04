@@ -4,6 +4,9 @@ import { part } from "../../../layout/placement.js";
 import { POSITIONS } from "../../../layout/positions.js";
 import { ELEVATIONS } from "../../../layout/elevations.js";
 import { PRECINCT_BOUNDS as P } from "../../../layout/precinctBounds.js";
+import { bench } from "../../props/furniture.js";
+import { place } from "../../props/shapes.js";
+import { torch } from "../../props/stores.js";
 import { AZARAH } from "../../azarah/dimensions.js";
 import { HEICHAL } from "../../heichal/dimensions.js";
 import { MOUNT_GATES, GATE } from "../gates/dimensions.js";
@@ -46,6 +49,10 @@ function createPost(scene, materials, x, y, z) {
   createBlock(scene, size, 1.2, 0.2, x, y + 0.6, z - half, materials.stone);
   createBlock(scene, 0.2, 1.2, size, x - half, y + 0.6, z, materials.stone);
   createBlock(scene, 0.2, 1.2, size, x + half, y + 0.6, z, materials.stone);
+
+  place(scene, bench, [x, y, z - half + 0.5], 0, { width: 2 });
+  // Middot 1:2: torches were carried on the rounds of the watch.
+  place(scene, torch, [x + half - 0.3, y, z + half - 0.4]);
 
   // Pyramid roof.
   const roof = new THREE.Mesh(

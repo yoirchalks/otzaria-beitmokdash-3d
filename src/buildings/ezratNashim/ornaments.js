@@ -42,12 +42,13 @@ export function createOrnaments(scene, materials) {
     });
   }
 
-  // Decorative columns flanking the Nikanor steps
+  // Decorative columns flanking the Nikanor steps, clear of the doors of the
+  // Levites' chambers.
   for (const direction of [-1, 1]) {
     createColumn(scene, material, {
-      x: -half + 3,
+      x: -half + 10.5,
       y: 0,
-      z: direction * 24,
+      z: direction * 21,
       height: 15,
       radius: 1.2,
     });

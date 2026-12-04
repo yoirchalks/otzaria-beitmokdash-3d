@@ -135,6 +135,7 @@ AZARAH.chambers = [
     inside: 6,
     outside: 4,
     door: true,
+    backDoor: true,
     wallOpening: DOOR,
   },
   {
@@ -144,6 +145,9 @@ AZARAH.chambers = [
     to: 59,
     behind: 4,
     outside: 5,
+    // Reconstruction: entered from Lishkat HaGolah.
+    door: true,
+    doorFrom: (48 + 59) / 2,
   },
 
   // Middot 1:6-7: Beit HaMoked, a large domed hall across its gate, half

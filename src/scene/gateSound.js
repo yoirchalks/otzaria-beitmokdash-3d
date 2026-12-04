@@ -1,11 +1,10 @@
-import { openness } from "../dailySchedule.js";
+import { SWING_SECONDS, openness } from "../dailySchedule.js";
 
 // The Heichal's great gate was heard opening as far as Jericho (Tamid 3:8),
 // so it is equally loud wherever one stands. What it sounded like is
 // reconstruction: the bolt drawn back (Tamid 3:7), the leaves groaning on
 // their hinges, and the thud as they come to rest.
 const SECONDS = 4.5;
-const SWING_SECONDS = 3; // as long as the leaves take while the day plays
 const ECHO_SECONDS = 3;
 
 const STORAGE_KEY = "mikdash.muted";
@@ -177,9 +176,11 @@ export function createGateSound(panel, dayNight) {
     update() {
       if (!gate) return;
 
-      const shut = openness(dayNight.getHours(), gate) === 0;
+      const hours = dayNight.getHours();
+      const shut = openness(hours, gate) === 0;
 
-      if (wasShut && !shut) play();
+      // Not when the clock is put back to while it was being shut.
+      if (wasShut && !shut && hours < gate.closes) play();
       wasShut = shut;
     },
   };

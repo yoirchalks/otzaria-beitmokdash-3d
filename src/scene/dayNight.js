@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { setClockSpeed } from "../dailySchedule.js";
 
 // Sun path for Jerusalem at the equinox: rises due east, crosses the
 // southern sky (about 58° high at noon) and sets due west. World axes are
@@ -9,8 +10,9 @@ const LATITUDE = THREE.MathUtils.degToRad(31.8);
 // the sun) by night, so there is only ever one shadow map.
 const LIGHT_DISTANCE = 450;
 
-// A full day takes four real minutes while playing.
-const HOURS_PER_SECOND = 24 / 240;
+// How many times faster than real time the day may play. At 100 a full day
+// takes about a quarter of an hour.
+export const SPEEDS = [1, 10, 20, 60, 100];
 
 const STAR_COUNT = 1500;
 const STAR_RADIUS = 1500;
@@ -135,6 +137,7 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
 
   let hours = startHours;
   let playing = false;
+  let speed;
   let followers = [];
 
   const direction = new THREE.Vector3();
@@ -194,12 +197,18 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
   }
 
   function update(delta) {
-    if (playing) hours = (hours + delta * HOURS_PER_SECOND) % 24;
+    if (playing) hours = (hours + (delta * speed) / 3600) % 24;
     stars.position.copy(camera.position);
     apply();
   }
 
-  apply();
+  function setSpeed(value) {
+    speed = value;
+    setClockSpeed(speed);
+    apply();
+  }
+
+  setSpeed(SPEEDS.at(-1));
 
   return {
     update,
@@ -213,6 +222,8 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
       followers = list;
       apply();
     },
+    getSpeed: () => speed,
+    setSpeed,
     isPlaying: () => playing,
     setPlaying(value) {
       playing = Boolean(value);

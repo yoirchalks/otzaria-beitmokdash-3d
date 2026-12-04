@@ -1,4 +1,7 @@
-// Small overlay to play/pause the day cycle and scrub the time of day.
+import { SPEEDS } from "./dayNight.js";
+
+// Small overlay to play/pause the day cycle, set its speed and scrub the
+// time of day.
 function formatTime(hours) {
   const totalMinutes = Math.floor(hours * 60) % (24 * 60);
   const h = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
@@ -30,7 +33,14 @@ export function createTimeControls(container, dayNight) {
   clock.className = "time-controls__clock";
   clock.htmlFor = slider.id;
 
-  panel.append(button, label, slider, clock);
+  const speed = document.createElement("select");
+  speed.dir = "ltr";
+  speed.title = "מהירות";
+  speed.setAttribute("aria-label", "מהירות");
+  speed.append(...SPEEDS.map((value) => new Option(`${value}x`, value)));
+  speed.value = String(dayNight.getSpeed());
+
+  panel.append(button, label, slider, clock, speed);
   container.appendChild(panel);
 
   let dragging = false;
@@ -55,6 +65,12 @@ export function createTimeControls(container, dayNight) {
   button.addEventListener("click", () => {
     dayNight.setPlaying(!dayNight.isPlaying());
     refreshButton();
+  });
+
+  speed.addEventListener("change", () => {
+    dayNight.setSpeed(Number(speed.value));
+    // Leave the arrow keys to walking.
+    speed.blur();
   });
 
   slider.addEventListener("pointerdown", () => (dragging = true));

@@ -17,14 +17,22 @@ export const HOURS = {
   menorah: { lit: 16, tended: 5.7 },
 };
 
-// How long a gate takes to swing, in hours (ten seconds each while playing).
-const SWING = 0.3;
+// How long a gate takes to swing while the day plays, in real seconds.
+export const SWING_SECONDS = 3;
+
+// The same in hours of the model's clock, so it depends on the clock's speed.
+let swing = 0;
+
+// `speed` is how many times faster than real time the day plays.
+export function setClockSpeed(speed) {
+  swing = (SWING_SECONDS * speed) / 3600;
+}
 
 // 0 when shut, 1 when open.
 export function openness(hours, { opens, closes }) {
   return (
-    MathUtils.smoothstep(hours, opens, opens + SWING) -
-    MathUtils.smoothstep(hours, closes, closes + SWING)
+    MathUtils.smoothstep(hours, opens, opens + swing) -
+    MathUtils.smoothstep(hours, closes, closes + swing)
   );
 }
 

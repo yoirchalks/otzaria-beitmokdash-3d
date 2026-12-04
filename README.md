@@ -20,7 +20,7 @@ An interactive 3D illustration of the Mishkan and the First, Second and Third Te
 - Overview mode (orbit, zoom, pan, keyboard) and first-person walking with stairs and collisions
 - Preset viewpoints, including the view west from the Mount of Olives along the Temple's axis
 - Click any structure to see what the sources state about it, kept apart from what the model reconstructs
-- Day and night cycle with a time slider: in the Second Temple the gates open at dawn and are locked toward evening, and the Menorah is lit in the afternoon
+- Day and night cycle with a time slider and a choice of speeds: in the Second Temple the gates open at dawn and are locked toward evening, and the Menorah is lit in the afternoon
 - The sound of the Heichal's great gate opening, with a mute button
 
 The Second Temple follows Mishnah Middot and the Rambam's Hilchot Beit HaBechirah, the Mishkan follows Shemot with Rashi, the First Temple follows Melachim and Divrei HaYamim with Rashi, and the Third Temple follows Yechezkel 40-47 with Rashi, as the Tosafot Yom Tov lays it out. Where the sources are silent the model makes a choice, and the code comments and the info panel mark it as reconstruction.

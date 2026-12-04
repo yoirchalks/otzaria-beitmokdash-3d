@@ -139,6 +139,21 @@ canvas {
   width: 180px;
 }
 
+.time-controls select {
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-hud-button);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.time-controls option {
+  color: var(--color-text);
+}
+
 .time-controls__clock {
   min-width: 3.2em;
   font-variant-numeric: tabular-nums;

@@ -11,18 +11,22 @@ export function createTerrain(scene, material) {
     new THREE.Vector2(-half, half),
   ]);
 
-  // Opening for the lower plaza south of the mount. The shape lies in XY
-  // and is turned flat, so world Z is the shape's -Y.
-  const [minX, maxX, minZ, maxZ] = CHULDAH.groundHole;
-
-  shape.holes.push(
-    new THREE.Path([
-      new THREE.Vector2(minX, -maxZ),
-      new THREE.Vector2(minX, -minZ),
-      new THREE.Vector2(maxX, -minZ),
-      new THREE.Vector2(maxX, -maxZ),
-    ]),
-  );
+  // Openings for the lower plaza south of the mount and for the Chuldah
+  // passages' stairs. The shape lies in XY and is turned flat, so world Z is
+  // the shape's -Y.
+  for (const [minX, maxX, minZ, maxZ] of [
+    CHULDAH.groundHole,
+    ...CHULDAH.pavingHoles,
+  ]) {
+    shape.holes.push(
+      new THREE.Path([
+        new THREE.Vector2(minX, -maxZ),
+        new THREE.Vector2(minX, -minZ),
+        new THREE.Vector2(maxX, -minZ),
+        new THREE.Vector2(maxX, -maxZ),
+      ]),
+    );
+  }
 
   const ground = new THREE.Mesh(new THREE.ShapeGeometry(shape), material);
 

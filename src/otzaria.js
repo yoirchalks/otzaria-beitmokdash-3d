@@ -25,7 +25,7 @@ const NOT_A_REF = new Set(["ממצא ארכיאולוגי"]);
 
 // What to type into Otzaria's find-ref for a citation as the catalog
 // writes it, or null when the citation is not a text:
-//   "מידות ב:ד"               → "משנה מידות ב ד"
+//   "מידות ב:ד"               → "משנה מדות ב ד"
 //   "פסחים יג:" / "שבת טו."   → "פסחים יג ב" / "שבת טו א"
 //   "רמב״ם, בית הבחירה ו:ה"   → "רמב"ם הלכות בית הבחירה ו ה"
 //   "שמות כה:כג", "רש״י שמות כו:א", "ברטנורא, שקלים ו:א" as they are
@@ -34,6 +34,8 @@ export function refQuery(ref) {
 
   let q = ref
     .replace(/״/g, '"')
+    // The library's spelling; with the yud only commentaries match.
+    .replace("מידות", "מדות")
     .replace(/-[^\s]+$/, "") // a range: its start
     .replace(/:$/, " ב")
     .replace(/\.$/, " א");

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createMasonry } from "../../architecture/masonry.js";
-import { part } from "../../layout/placement.js";
+import { nameRoom, part } from "../../layout/placement.js";
 import { createBasin } from "../kiyor/index.js";
 import { createAltar } from "../mizbeach/altar.js";
 import { createRamp } from "../mizbeach/ramp.js";
@@ -34,10 +34,12 @@ const PASSAGES = [1, -1].map((side) =>
   onSide(side, [-h, 1 - h, LEVELS.outer, LEVELS.outer + 10, h + 1, h + w]),
 );
 
-function createWalls(parent, materials) {
+function createWalls(scene, materials) {
+  const court = part(scene, "thirdInnerCourt");
+  const wall = part(scene, "thirdInnerWall");
   const top = floor + T.gate.height + T.gate.roof;
 
-  blockOf(parent, [-h, h, LEVELS.outer, floor, -h, h], materials.azarahPaving);
+  blockOf(court, [-h, h, LEVELS.outer, floor, -h, h], materials.azarahPaving);
 
   const walls = (y0, y1) => [
     [h, h + w, y0, y1, -h - w, h + w],
@@ -46,17 +48,20 @@ function createWalls(parent, materials) {
   ];
 
   createMasonry(
-    parent,
+    part(scene, "thirdFoundations"),
     walls(LEVELS.outer, floor),
     PASSAGES,
     materials.sapphire,
   );
   createMasonry(
-    parent,
+    wall,
     walls(floor, top),
     [...NICHES, ...PASSAGES, ...INNER_GATES.flatMap(gateWallVoids)],
     materials.marble,
   );
+
+  for (const box of NICHES) nameRoom(wall, box, "thirdInnerNiches");
+  for (const box of PASSAGES) nameRoom(wall, box, "thirdPassage");
 }
 
 // A small room with a doorway.
@@ -167,11 +172,11 @@ function createMizbeach(scene, materials) {
 }
 
 export function createInnerCourt(scene, materials) {
-  createWalls(part(scene, "thirdInnerCourt"), materials);
+  createWalls(scene, materials);
 
-  const gates = part(scene, "thirdInnerGates");
-
-  for (const gate of INNER_GATES) createGate(gates, materials, gate);
+  for (const gate of INNER_GATES) {
+    createGate(part(scene, gate.id), materials, gate);
+  }
 
   createSlaughterPlace(scene, materials);
 

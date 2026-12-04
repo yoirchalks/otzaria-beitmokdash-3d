@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createMasonry } from "../../architecture/masonry.js";
-import { nameRoom, ordinal } from "../../layout/placement.js";
+import { nameRoom, ordinal, part } from "../../layout/placement.js";
 import { blockOf, facing } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
 
@@ -122,15 +122,27 @@ export function createGate(
   const front = ulamOutside ? u1 + 2 * G.pillarRadius : CELLS_OUT;
   const ceiling = floor + G.height;
 
+  // Each part of the gate has its own entry in the info panel.
+  const id = ulamOutside ? "thirdInnerGate" : "thirdOuterGate";
+  const cellsPart = part(parent, `${id}Cells`);
+  const ulamPart = part(parent, `${id}Ulam`);
+  const stepsPart = part(parent, `${id}Steps`);
+  const pillarsPart = part(parent, "thirdGatePillars");
+
   const footings = [
     box(T.wall, CELLS_OUT, base, floor, -CELLS_END, CELLS_END),
   ];
-  const solids = [
-    ...bothSides(CELLS_START, CELLS_END).map(([a0, a1]) =>
-      box(T.wall, CELLS_OUT, floor, floor + G.cellsHeight, a0, a1),
-    ),
-    box(u0, u1, floor, ceiling + G.roof, -ulamOuter, ulamOuter),
-  ];
+  const cellBlocks = bothSides(CELLS_START, CELLS_END).map(([a0, a1]) =>
+    box(T.wall, CELLS_OUT, floor, floor + G.cellsHeight, a0, a1),
+  );
+  const ulamBlock = box(
+    u0,
+    u1,
+    floor,
+    ceiling + G.roof,
+    -ulamOuter,
+    ulamOuter,
+  );
 
   if (ulamOutside) {
     footings.push(box(u0, front, base, floor, -ulamOuter, ulamOuter));
@@ -177,9 +189,15 @@ export function createGate(
     }
   }
 
-  nameCells(parent, { side, floor, ulamOutside }, box);
-  createMasonry(parent, footings, [], materials.sapphire);
-  createMasonry(parent, solids, voids, materials[stone]);
+  nameCells(cellsPart, { side, floor, ulamOutside }, box);
+  createMasonry(
+    part(parent, "thirdFoundations"),
+    footings,
+    [],
+    materials.sapphire,
+  );
+  createMasonry(cellsPart, cellBlocks, voids, materials[stone]);
+  createMasonry(ulamPart, [ulamBlock], voids, materials[stone]);
 
   // The way through, paved like the court.
   for (const [o0, o1, half] of [
@@ -210,7 +228,7 @@ export function createGate(
 
   for (const sign of [-1, 1]) {
     createPillar(
-      parent,
+      pillarsPart,
       materials.carvedStone,
       point(pillarsAt, sign * (G.ulamHalf + G.pillarRadius)),
       floor,
@@ -234,7 +252,7 @@ export function createGate(
     const out = front + (i - 1) * T.step;
 
     blockOf(
-      parent,
+      stepsPart,
       box(out, out + T.step, base, floor - i * T.step, -stepsHalf, stepsHalf),
       materials.carvedStone,
     );
@@ -244,6 +262,7 @@ export function createGate(
 export const OUTER_GATES = [
   // Pesikta deRav Kahana 18:5: the eastern gate is of one pearl.
   {
+    id: "thirdOuterGateEast",
     side: "east",
     wall: T.outerCourt.east,
     steps: 12,
@@ -254,6 +273,7 @@ export const OUTER_GATES = [
   { side: "north", wall: T.outerCourt.half, steps: 7 },
   { side: "south", wall: T.outerCourt.half, steps: 7 },
 ].map((gate) => ({
+  id: "thirdOuterGate",
   ...gate,
   floor: LEVELS.outer,
   base: -1,
@@ -261,6 +281,7 @@ export const OUTER_GATES = [
 }));
 
 export const INNER_GATES = ["east", "north", "south"].map((side) => ({
+  id: side === "east" ? "thirdInnerGateEast" : "thirdInnerGate",
   side,
   wall: T.innerHalf,
   steps: 8,

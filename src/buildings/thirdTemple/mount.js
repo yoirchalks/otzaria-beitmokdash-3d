@@ -80,9 +80,10 @@ function createWall(parent, materials) {
 // and out; a thread at first (Yoma 77b), growing into a river.
 function createWaters(parent, { water: material }) {
   const waters = part(parent, "thirdWaters");
+  const river = part(parent, "thirdRiver");
   const { innerHalf, outerCourt, wall } = T;
   const south = T.riverZ;
-  const stretch = ([x0, z0], [x1, z1], [y0, y1], from, to) => {
+  const stretch = (target, [x0, z0], [x1, z1], [y0, y1], from, to) => {
     const dx = x1 - x0;
     const dz = z1 - z0;
     const length = Math.hypot(dx, dz);
@@ -109,31 +110,40 @@ function createWaters(parent, { water: material }) {
     const mesh = new THREE.Mesh(geometry, material);
 
     mesh.receiveShadow = true;
-    waters.add(mesh);
+    target.add(mesh);
   };
   const lift = 0.06;
   const inner = [LEVELS.inner + lift, LEVELS.inner + lift];
   const outer = [LEVELS.outer + lift, LEVELS.outer + lift];
   const outside = outerCourt.east + wall;
 
-  stretch([-40, -7], [-20, south], inner, 0.15, 0.25);
-  stretch([-20, south], [innerHalf, south], inner, 0.25, 0.4);
-  stretch([innerHalf + wall, south], [outerCourt.east, south], outer, 0.5, 0.8);
+  stretch(waters, [-40, -7], [-20, south], inner, 0.15, 0.25);
+  stretch(waters, [-20, south], [innerHalf, south], inner, 0.25, 0.4);
   stretch(
+    waters,
+    [innerHalf + wall, south],
+    [outerCourt.east, south],
+    outer,
+    0.5,
+    0.8,
+  );
+  stretch(
+    river,
     [outside, south],
     [M.slopeEast, south],
     [groundAt(outside) + lift, lift],
     1,
     1.5,
   );
-  stretch([M.slopeEast, south], [half, south], [lift, lift * 4], 1.5, 40);
-  stretch([half, south], [EDGE, south], [lift * 4, 1], 40, 40);
+  stretch(river, [M.slopeEast, south], [half, south], [lift, lift * 4], 1.5, 40);
+  stretch(river, [half, south], [EDGE, south], [lift * 4, 1], 40, 40);
 
   // Down the mountain, a little over the ground.
   for (let i = 1; i < RINGS.length; i++) {
     const [x0, x1] = [EDGE + RINGS[i - 1], EDGE + RINGS[i]];
 
     stretch(
+      river,
       [x0, south],
       [x1, south],
       [hillsAt(x0, south) + 1, hillsAt(x1, south) + 1],
@@ -147,6 +157,6 @@ export function createMount(scene, materials) {
   const mount = part(scene, "thirdMount");
 
   createLandscape(mount, materials);
-  createWall(mount, materials);
+  createWall(part(mount, "thirdMountWall"), materials);
   createWaters(scene, materials);
 }

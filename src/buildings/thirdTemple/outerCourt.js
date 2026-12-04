@@ -51,7 +51,7 @@ function createBalcony(parent, materials, { side, wall, from, to, count }) {
     nameRoom(
       parent,
       box(inside, 0, chambersY, chambersY + B.chamberHeight, a0, a0 + length),
-      "thirdBalcony",
+      "thirdBalconyChambers",
       `הלשכה ה${ordinalF(n)} שעל הרצפה, ${SIDE_NAMES[side]}`,
     );
 
@@ -176,13 +176,13 @@ export function createOuterCourt(scene, materials) {
 
   // Yeshayahu 54:11: foundations of sapphire.
   createMasonry(
-    court,
+    part(scene, "thirdFoundations"),
     [[...outline, -1, floor, ...depth]],
     [[C.west, C.east, -1, floor, -C.half, C.half]],
     materials.sapphire,
   );
   createMasonry(
-    court,
+    part(scene, "thirdOuterWall"),
     [[...outline, floor, wallTop, ...depth]],
     [
       [C.west, C.east, floor, wallTop, -C.half, C.half],
@@ -191,9 +191,9 @@ export function createOuterCourt(scene, materials) {
     materials.stone,
   );
 
-  const gates = part(scene, "thirdOuterGates");
-
-  for (const gate of OUTER_GATES) createGate(gates, materials, gate);
+  for (const gate of OUTER_GATES) {
+    createGate(part(scene, gate.id), materials, gate);
+  }
 
   const balconies = part(scene, "thirdBalcony");
 

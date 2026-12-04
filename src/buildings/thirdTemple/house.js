@@ -165,7 +165,7 @@ function createUlam(scene, materials) {
 
   // Yeshayahu 54:11: foundations of sapphire.
   blockOf(
-    ulam,
+    part(scene, "thirdFoundations"),
     [H.frontWest, H.east, ground, floor, -H.frontHalf, H.frontHalf],
     materials.sapphire,
   );
@@ -182,22 +182,39 @@ function createUlam(scene, materials) {
     );
   }
 
+  // The wings to either side, in one piece with the Ulam.
+  for (const side of SIDES) {
+    nameRoom(
+      ulam,
+      onSide(side, [H.frontWest, H.east, floor, floor + 15, 20, H.frontHalf]),
+      "thirdChalifot",
+    );
+  }
+
   // 41:26: palms on the shoulders, under the windows.
+  const shoulders = part(scene, "thirdUlamShoulders");
+
   for (const side of SIDES) {
     const [x0, , ...rest] = shoulderWindow;
 
-    createPalmRelief(ulam, materials.carvedStone, {
+    createPalmRelief(shoulders, materials.carvedStone, {
       x: H.east,
       y: floor,
       z: side * 15.5,
       height: 30,
     });
-    createPane(ulam, materials, onSide(side, [x0 + 0.3, x0 + 0.4, ...rest]));
+    createPane(
+      shoulders,
+      materials,
+      onSide(side, [x0 + 0.3, x0 + 0.4, ...rest]),
+    );
   }
 
   // 40:49. Reconstruction: the landing and the steps' width.
+  const steps = part(scene, "thirdUlamSteps");
+
   blockOf(
-    ulam,
+    steps,
     [H.east, landing, LEVELS.inner, floor, -15, 15],
     materials.carvedStone,
   );
@@ -206,7 +223,7 @@ function createUlam(scene, materials) {
     const x = landing + (i - 1) * T.step;
 
     blockOf(
-      ulam,
+      steps,
       [x, x + T.step, LEVELS.inner, floor - i * T.step, -15, 15],
       materials.carvedStone,
     );
@@ -214,8 +231,10 @@ function createUlam(scene, materials) {
 
   // 40:49; Rashi: in place of Yachin and Boaz. Their height is as theirs
   // (I Kings 7:15-16): eighteen and a capital of five.
+  const pillars = part(scene, "thirdUlamPillars");
+
   for (const side of SIDES) {
-    createColumn(ulam, materials.copper, {
+    createColumn(pillars, materials.copper, {
       x: H.east + 2,
       y: floor,
       z: side * 9.2,
@@ -225,9 +244,11 @@ function createUlam(scene, materials) {
   }
 
   // 41:25; Rashi: cedar beams from the Heichal's wall to the Ulam's.
+  const beams = part(scene, "thirdUlamBeams");
+
   for (const z of [-8, -4, 0, 4, 8]) {
     blockOf(
-      ulam,
+      beams,
       [H.ulamWest, H.ulamEast, floor + 50, floor + 51, z - 0.5, z + 0.5],
       materials.wood,
     );
@@ -248,13 +269,18 @@ function createHeichal(scene, materials, carved) {
     materials.marble,
   );
   blockOf(
-    heichal,
+    part(scene, "thirdFoundations"),
     [H.west, H.frontWest, ground, floor, -H.bodyHalf, H.bodyHalf],
     materials.sapphire,
   );
 
   for (const x of WINDOWS) {
     for (const side of SIDES) {
+      nameRoom(
+        heichal,
+        onSide(side, [x - 1.5, x + 1.5, roof + 1.5, roof + 5.5, 9.9, towerHalf]),
+        "thirdHeichalWindows",
+      );
       createPane(
         heichal,
         materials,
@@ -265,9 +291,9 @@ function createHeichal(scene, materials, carved) {
 
   // 41:16-20; Rashi: cedar boards overlaid with gold, carved on every wall.
   const t = 0.05;
-  const room = (parent, x0, x1) => {
+  const room = (parent, walls, x0, x1) => {
     createMasonry(
-      parent,
+      walls,
       [
         [x0, x1, floor, ceiling, -H.half, t - H.half],
         [x0, x1, floor, ceiling, H.half - t, H.half],
@@ -291,23 +317,30 @@ function createHeichal(scene, materials, carved) {
     );
   };
 
-  room(heichal, H.heichalWest, H.heichalEast);
+  room(
+    heichal,
+    part(scene, "thirdCarvings"),
+    H.heichalWest,
+    H.heichalEast,
+  );
 
   const kodesh = part(scene, "thirdKodesh");
 
-  room(kodesh, H.kodeshWest, H.kodeshEast);
+  room(kodesh, kodesh, H.kodeshWest, H.kodeshEast);
 
   // 41:23-25; Rashi: four leaves to the Heichal, the outer ones opening into
   // the doorway and the inner ones into the house; two to the Kodesh
   // HaKodashim, shown open on the Heichal's side.
   const leaf = 0.3;
+  const heichalDoors = part(scene, "thirdHeichalDoors");
+  const kodeshDoors = part(scene, "thirdKodeshDoors");
 
   for (const side of SIDES) {
     const top = floor + H.heichalDoor.height;
     const width = H.heichalDoor.half;
 
     blockOf(
-      heichal,
+      heichalDoors,
       onSide(side, [
         H.ulamWest - width,
         H.ulamWest,
@@ -319,7 +352,7 @@ function createHeichal(scene, materials, carved) {
       carved,
     );
     blockOf(
-      heichal,
+      heichalDoors,
       onSide(side, [
         H.heichalEast - t - leaf,
         H.heichalEast - t,
@@ -331,7 +364,7 @@ function createHeichal(scene, materials, carved) {
       carved,
     );
     blockOf(
-      kodesh,
+      kodeshDoors,
       onSide(side, [
         H.heichalWest + t,
         H.heichalWest + t + leaf / 2,
@@ -395,13 +428,29 @@ function createCells(scene, materials) {
     materials.carvedStone,
   );
 
+  const munach = part(scene, "thirdMunach");
+
   // Reconstruction: steps from the open space up to the munach.
   for (const side of SIDES) {
+    // Its floor is the top of the House's foundation.
+    nameRoom(
+      munach,
+      onSide(side, [
+        H.munachWest,
+        H.frontWest,
+        floor - 0.1,
+        floor + 0.1,
+        heichalWall,
+        H.bodyHalf,
+      ]),
+      "thirdMunach",
+    );
+
     for (let i = 1; i < (floor - ground) / T.step; i++) {
       const z = H.bodyHalf + (i - 1) * T.step;
 
       blockOf(
-        cells,
+        munach,
         onSide(side, [
           H.munachWest,
           H.frontWest,

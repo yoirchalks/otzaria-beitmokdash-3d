@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { part } from "../../layout/placement.js";
 import { randomGenerator } from "../../materials.js";
 import { THIRD as T } from "./dimensions.js";
 
@@ -54,6 +55,7 @@ function createTop(parent, materials) {
   const xs = unique([...cuts, M.slopeWest, M.slopeEast]);
   const zs = unique(cuts);
   const surfaces = new Map();
+  const migrash = part(parent, "thirdMigrash");
   const onLine = (v) => lines.some((l) => Math.abs(v - l) < half);
 
   for (let i = 0; i < xs.length - 1; i++) {
@@ -95,7 +97,7 @@ function createTop(parent, materials) {
     const mesh = new THREE.Mesh(geometry, material);
 
     mesh.receiveShadow = true;
-    parent.add(mesh);
+    (material === materials.meadow ? migrash : parent).add(mesh);
   }
 }
 
@@ -231,7 +233,9 @@ function createTrees(parent) {
 export const riverWidth = (x) => 40 + Math.max(x - EDGE, 0) * 0.03;
 
 export function createLandscape(parent, materials) {
+  const hills = part(parent, "thirdHills");
+
   createTop(parent, materials);
-  createSlopes(parent, materials);
-  createTrees(parent);
+  createSlopes(hills, materials);
+  createTrees(hills);
 }

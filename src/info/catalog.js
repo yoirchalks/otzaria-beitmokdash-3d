@@ -15,7 +15,7 @@ import { FIRST_TEMPLE_CATALOG } from "./firstTemple.js";
 import { HEICHAL_CELLS_CATALOG } from "./heichalCells.js";
 import { MISHKAN_CATALOG } from "./mishkan.js";
 import { MOUNT_CATALOG } from "./mount.js";
-import { THIRD_TEMPLE_CATALOG } from "./thirdTemple.js";
+import { THIRD_TEMPLE_CATALOG } from "./thirdTemple/index.js";
 
 export const CATALOG = {
   ...KEILIM_CATALOG,

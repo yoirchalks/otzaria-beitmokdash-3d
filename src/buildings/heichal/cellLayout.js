@@ -1,3 +1,4 @@
+import { STOREYS, ordinal } from "../../layout/placement.js";
 import { HEICHAL as H } from "./dimensions.js";
 
 // Where the 38 cells stand, and every room and opening hollowed out of the
@@ -53,9 +54,10 @@ function westCells(count) {
 }
 
 const ROWS = [
-  { box: alongX(1), storeys: [sideCells, sideCells, sideCells] },
-  { box: alongX(-1), storeys: [sideCells, sideCells, sideCells] },
+  { side: "בצפון", box: alongX(1), storeys: [sideCells, sideCells, sideCells] },
+  { side: "בדרום", box: alongX(-1), storeys: [sideCells, sideCells, sideCells] },
   {
+    side: "במערב",
     box: alongZ,
     storeys: [westCells(3), westCells(3), westCells(2)],
     // Clear of the partition between the two cells above.
@@ -64,6 +66,9 @@ const ROWS = [
 ];
 
 export const CELL_VOIDS = [];
+// Each cell's box and name, counted from the west, or in the west row from the
+// south.
+export const CELL_ROOMS = [];
 export const STAIR_STEPS = [];
 
 function addStair(box, u0, storey) {
@@ -101,14 +106,20 @@ function addStair(box, u0, storey) {
   );
 }
 
-for (const { box, storeys, stairAtEnd } of ROWS) {
+for (const { side, box, storeys, stairAtEnd } of ROWS) {
   storeys.forEach((cells, storey) => {
     const floor = H.cellFloors[storey];
     const ceiling = H.cellCeilings[storey];
     const inner = OUTER - H.cellWidths[storey];
 
     cells.forEach(([u0, u1], i) => {
-      CELL_VOIDS.push(box(u0, u1, floor, ceiling, inner, OUTER));
+      const cell = box(u0, u1, floor, ceiling, inner, OUTER);
+
+      CELL_VOIDS.push(cell);
+      CELL_ROOMS.push([
+        cell,
+        `התא ה${ordinal(i)} ${side}, בדיוטה ${STOREYS[storey]}`,
+      ]);
 
       if (storey < 2) addStair(box, stairAtEnd ? u1 - SIDE_LENGTH : u0, storey);
 

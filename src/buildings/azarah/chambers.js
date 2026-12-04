@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createMasonry } from "../../architecture/masonry.js";
 import { createBlock } from "../../buildingBlocks.js";
 import { HOURS } from "../../dailySchedule.js";
-import { part } from "../../layout/placement.js";
+import { nameRoom, part } from "../../layout/placement.js";
 import { createDoubleDoors } from "../doors.js";
 import { place } from "../props/shapes.js";
 import { CHAMBER_PROPS } from "./chamberProps.js";
@@ -80,6 +80,13 @@ function longWall(scene, side, x0, x1, u0, u1, floor, height, door, material) {
   );
 }
 
+// Names the space between two outward distances.
+function nameAcross(scene, side, x0, x1, u0, u1, y0, y1, id) {
+  const z = [zAt(side, u0), zAt(side, u1)].sort((a, b) => a - b);
+
+  nameRoom(scene, [x0, x1, y0, y1, ...z], id);
+}
+
 function furnish(scene, { id, side }, x, y, options) {
   const turn = side === "north" ? Math.PI : 0;
 
@@ -146,6 +153,8 @@ function createRoom(scene, materials, c) {
   } else {
     blockAcross(scene, c.side, x0, x1, baseFrom, u1, ...base.slice(2), materials.concrete);
   }
+
+  nameAcross(scene, c.side, x0, x1, u0, u1, floor, floor + height + 1, c.id);
 
   // Inner face (toward the Azarah) with its door, outer face, ends.
   const innerDoor = c.moked
@@ -265,16 +274,21 @@ function createMokedInterior(
   }
 
   // Four corner rooms: partitions toward the hall.
-  for (const [xa, xb] of [
-    [x0 + w, x0 + w + room],
-    [x1 - w - room, x1 - w],
+  for (const [xa, xb, ids] of [
+    [x0 + w, x0 + w + room, ["lishkatTlaim", "lishkatBeitHatevilah"]],
+    [x1 - w - room, x1 - w, ["lishkatLechemHapanim", "lishkatAvneiMizbeach"]],
   ]) {
     const xWall = xa === x0 + w ? xb : xa - w;
 
-    for (const [ua, ub] of [
-      [u0 + w, u0 + w + room],
-      [u1 - w - room, u1 - w],
+    for (const [ua, ub, id] of [
+      [u0 + w, u0 + w + room, ids[0]],
+      [u1 - w - room, u1 - w, ids[1]],
     ]) {
+      // Down to the foot of the stair.
+      const bottom = id === "lishkatBeitHatevilah" ? floor - 5 : floor;
+
+      nameAcross(scene, c.side, xa, xb, ua, ub, bottom, floor + roomHeight, id);
+
       const uWall = ua === u0 + w ? ub : ua - w;
 
       // Side wall, and a front wall with a doorway into the hall.

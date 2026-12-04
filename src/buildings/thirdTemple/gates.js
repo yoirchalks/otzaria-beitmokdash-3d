@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createMasonry } from "../../architecture/masonry.js";
+import { nameRoom, ordinal } from "../../layout/placement.js";
 import { blockOf, facing } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
 
@@ -22,6 +23,27 @@ const bothSides = (a0, a1) => [
   [a0, a1],
   [-a1, -a0],
 ];
+
+const GATE_NAMES = { east: "המזרחי", north: "הצפוני", south: "הדרומי" };
+
+// Each cell is named by its side of the gate, counted from the opening.
+function nameCells(parent, { side, floor, ulamOutside }, box) {
+  const court = ulamOutside ? "הפנימית" : "החיצונה";
+  const [after, before] =
+    side === "east" ? ["מצפון", "מדרום"] : ["ממזרח", "ממערב"];
+  const half = G.cellWall / 2;
+
+  cells.forEach(([a0, a1], i) => {
+    bothSides(a0 - half, a1 + half).forEach((span, s) => {
+      nameRoom(
+        parent,
+        box(T.wall, CELLS_OUT, floor, floor + G.cellsHeight, ...span),
+        parent.userData.structureId,
+        `התא ה${ordinal(i)} ${s ? before : after} לשער ${GATE_NAMES[side]} של החצר ${court}`,
+      );
+    });
+  });
+}
 
 // The openings a gate makes in the court's wall. 40:16; Rashi: the cells have
 // windows into the court too.
@@ -155,6 +177,7 @@ export function createGate(
     }
   }
 
+  nameCells(parent, { side, floor, ulamOutside }, box);
   createMasonry(parent, footings, [], materials.sapphire);
   createMasonry(parent, solids, voids, materials[stone]);
 

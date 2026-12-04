@@ -2,7 +2,8 @@ import { createBlock } from "../../buildingBlocks.js";
 import { createMasonry } from "../../architecture/masonry.js";
 import { HOURS } from "../../dailySchedule.js";
 import { createLeaf } from "../doors.js";
-import { CELL_VOIDS, STAIR_STEPS, WICKET } from "./cellLayout.js";
+import { nameRoom } from "../../layout/placement.js";
+import { CELL_ROOMS, CELL_VOIDS, STAIR_STEPS, WICKET } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
 
 // The 38 cells around the Heichal in the north, west and south, with their
@@ -23,6 +24,8 @@ export function createCells(group, materials) {
     CELL_VOIDS,
     materials.stone,
   );
+
+  for (const [box, name] of CELL_ROOMS) nameRoom(group, box, "taim", name);
 
   createMasonry(group, STAIR_STEPS, [], materials.carvedStone);
 

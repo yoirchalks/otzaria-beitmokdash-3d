@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { createColumn } from "../../architecture/column.js";
 import { createMasonry } from "../../architecture/masonry.js";
-import { part } from "../../layout/placement.js";
+import { nameRoom, ordinalF, part } from "../../layout/placement.js";
 import { blockOf, facing } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
 import { OUTER_GATES, createGate, gateWallVoids } from "./gates.js";
@@ -19,6 +19,12 @@ const wallTop = chambersY + B.chamberHeight + 1;
 // reconstruction.
 const gap = T.gate.ulamHalf + T.gate.ulamWall;
 const corner = C.half - K.width;
+const SIDE_NAMES = {
+  east: "במזרח",
+  west: "במערב",
+  north: "בצפון",
+  south: "בדרום",
+};
 const BALCONIES = [
   { side: "east", wall: C.east, from: gap, to: corner, count: 4 },
   { side: "east", wall: C.east, from: -corner, to: -gap, count: 4 },
@@ -38,6 +44,16 @@ function createBalcony(parent, materials, { side, wall, from, to, count }) {
   for (let i = 0; i < count; i++) {
     const a0 = from + i * length;
     const middle = a0 + length / 2;
+
+    // Counted along the whole side, from the south or the west.
+    const n = i + (from > 0 ? count : 0);
+
+    nameRoom(
+      parent,
+      box(inside, 0, chambersY, chambersY + B.chamberHeight, a0, a0 + length),
+      "thirdBalcony",
+      `הלשכה ה${ordinalF(n)} שעל הרצפה, ${SIDE_NAMES[side]}`,
+    );
 
     voids.push(
       box(inside + 1, -1, chambersY, chambersY + 7.5, a0 + 1, a0 + length - 1),
@@ -94,6 +110,14 @@ function createKitchens(scene, materials) {
       const z0 = z > 0 ? C.half - K.width : -C.half;
       const z1 = z0 + K.width;
       const top = floor + K.height;
+
+      nameRoom(
+        kitchens,
+        [x0, x1, floor, top, z0, z1],
+        "thirdKitchens",
+        `החצר הקטורה ה${z > 0 ? "צפונית" : "דרומית"} ה${west ? "מערבית" : "מזרחית"}`,
+      );
+
       const ledge = floor + 1.2;
       const door = (x0 + x1) / 2;
       // The wall towards the middle of the court has the door.

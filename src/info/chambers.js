@@ -92,6 +92,35 @@ export const CHAMBERS_CATALOG = {
     ],
   },
 
+  lishkatTlaim: {
+    name: "לשכת טלאי קרבן",
+    sources: [["מערבית דרומית שבבית המוקד", "מידות א:ו"]],
+    reconstruction: ["גודלה", "הטלאים והאבוס"],
+  },
+
+  lishkatLechemHapanim: {
+    name: "לשכת עושי לחם הפנים",
+    sources: [["דרומית מזרחית שבבית המוקד", "מידות א:ו"]],
+    reconstruction: ["גודלה", "התנור והשולחן"],
+  },
+
+  lishkatAvneiMizbeach: {
+    name: "לשכת אבני המזבח",
+    sources: [
+      [
+        "מזרחית צפונית שבבית המוקד, בה גנזו בני חשמונאי את אבני המזבח ששקצום מלכי יון",
+        "מידות א:ו",
+      ],
+    ],
+    reconstruction: ["גודלה", "צורת האבנים"],
+  },
+
+  lishkatBeitHatevilah: {
+    name: "הלשכה שבה יורדין לבית הטבילה",
+    sources: [["מערבית צפונית שבבית המוקד", "מידות א:ו"]],
+    reconstruction: ["גודלה", "צורת המדרגות; המסיבה עצמה אינה מוצגת"],
+  },
+
   lishkatHamelach: {
     name: "לשכת המלח",
     sources: [

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createRaycaster } from "../scene/raycasting.js";
 import { CATALOG } from "../info/catalog.js";
+import { roomAt } from "./rooms.js";
 import { detectionHref, openRef, refQuery } from "../otzaria.js";
 
 const CLICK_TOLERANCE = 5;
@@ -103,10 +104,10 @@ export function createInfoPanel(
     li.append(element("span", null, text), cite);
   }
 
-  function show(id) {
+  function show({ id, name }) {
     const entry = CATALOG[id];
 
-    title.textContent = entry.name;
+    title.textContent = name ?? entry.name;
     body.replaceChildren();
 
     section("מן המקורות", "info-panel__sources", entry.sources, sourceItem);
@@ -146,7 +147,15 @@ export function createInfoPanel(
       .intersectObjects(scene.children, true)
       .find(({ object }) => object.visible);
 
-    return hit ? structureOf(hit.object) : null;
+    if (!hit) return null;
+
+    const room = roomAt(scene, hit.point);
+
+    if (room) return room;
+
+    const id = structureOf(hit.object);
+
+    return id && { id };
   }
 
   const down = { x: 0, y: 0, locked: false };
@@ -160,13 +169,13 @@ export function createInfoPanel(
   renderer.domElement.addEventListener("pointerup", (event) => {
     if (event.button !== 0) return;
 
-    let id;
+    let picked;
 
     if (viewModes.getMode() === "walk" && !viewModes.isDragLook()) {
       // The click that captures the mouse does not also identify.
       if (!down.locked) return;
 
-      id = pick(0, 0);
+      picked = pick(0, 0);
     } else {
       const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
 
@@ -174,13 +183,13 @@ export function createInfoPanel(
 
       const rect = renderer.domElement.getBoundingClientRect();
 
-      id = pick(
+      picked = pick(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1,
       );
     }
 
-    if (id) show(id);
+    if (picked) show(picked);
     else hide();
   });
 

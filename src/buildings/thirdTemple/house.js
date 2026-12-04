@@ -1,7 +1,12 @@
 import { createColumn } from "../../architecture/column.js";
 import { createMasonry } from "../../architecture/masonry.js";
 import { createSlope } from "../../architecture/slope.js";
-import { part } from "../../layout/placement.js";
+import {
+  STOREYS,
+  nameRoom,
+  ordinalF,
+  part,
+} from "../../layout/placement.js";
 import { blockOf, onSide } from "./boxes.js";
 import { createCarvedGold } from "./carvings.js";
 import { HOUSE as H, LEVELS, THIRD as T } from "./dimensions.js";
@@ -27,21 +32,35 @@ const towerWest = H.kodeshWest - 4;
 // R. Shemaya (TYT 64): five cells a side, each eleven long with a wall of five.
 const cellStarts = [0, 1, 2, 3, 4].map((i) => H.west + 5 + i * 16);
 
+// Each cell's box and name.
+const CELL_ROOMS = H.cellWidths.flatMap((width, storey) => {
+  const y = floor + storey * H.storeyHeight;
+  const high = [y, y + H.cellCeiling];
+  const where = `בקומה ${STOREYS[storey]}`;
+
+  return [
+    [
+      [H.cellWest, H.cellWest + width, ...high, -H.half, H.half],
+      `הצלע שבמערב, ${where}`,
+    ],
+    ...SIDES.flatMap((side) =>
+      cellStarts.map((x, i) => [
+        onSide(side, [x, x + 11, ...high, cellOuter - width, cellOuter]),
+        `הצלע ה${ordinalF(i)} ${side > 0 ? "בצפון" : "בדרום"}, ${where}`,
+      ]),
+    ),
+  ];
+});
+
 function cellVoids() {
-  const voids = [];
+  const voids = CELL_ROOMS.map(([box]) => box);
 
   H.cellWidths.forEach((width, storey) => {
     const y = floor + storey * H.storeyHeight;
-    const inner = cellOuter - width;
-    const high = [y, y + H.cellCeiling];
     const door = [y, y + 6];
-
-    voids.push([H.cellWest, H.cellWest + width, ...high, -H.half, H.half]);
 
     for (const side of SIDES) {
       cellStarts.forEach((x, i) => {
-        voids.push(onSide(side, [x, x + 11, ...high, inner, cellOuter]));
-
         // From cell to cell, and on the lowest storey out to the munach.
         if (i < 4 || storey === 0) {
           voids.push(onSide(side, [x + 11, x + 16, ...door, 16.5, 19]));
@@ -349,6 +368,10 @@ function createCells(scene, materials) {
     ],
     materials.marble,
   );
+
+  for (const [box, name] of CELL_ROOMS) {
+    nameRoom(cells, box, "thirdCells", name);
+  }
 
   const landing = west + 8;
   const mesibah = part(scene, "thirdMesibah");

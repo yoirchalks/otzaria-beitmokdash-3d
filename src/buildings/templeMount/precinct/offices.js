@@ -1,4 +1,4 @@
-import { part } from "../../../layout/placement.js";
+import { nameRoom, ordinalF, part } from "../../../layout/placement.js";
 import * as F from "../../props/furniture.js";
 import { place } from "../../props/shapes.js";
 import * as S from "../../props/stores.js";
@@ -33,8 +33,30 @@ function officeWork(g) {
 export function createOffices(scene, materials) {
   const group = part(scene, "mountChambers");
 
+  // Counted from the south.
+  const east = OFFICES.filter(({ facing }) => facing === "west").sort(
+    (a, b) => a.z - b.z,
+  );
+
   for (const office of OFFICES) {
-    const { x, z, width, depth, facing } = office;
+    const { x, z, width, depth, height, facing } = office;
+    const n = east.indexOf(office);
+    // With what stands before the door.
+    const front = 3;
+
+    nameRoom(
+      group,
+      [
+        x - width / 2 - (n < 0 ? 0 : front),
+        x + width / 2,
+        0,
+        height + 1,
+        z - depth / 2 - (n < 0 ? front : 0),
+        z + depth / 2,
+      ],
+      "mountChambers",
+      n < 0 ? "הלשכה שבצפון הר הבית" : `הלשכה ה${ordinalF(n)} במזרח הר הבית`,
+    );
 
     building(group, materials, office);
 

@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { createMasonry } from "../../architecture/masonry.js";
-import { part } from "../../layout/placement.js";
+import {
+  STOREYS,
+  nameRoom,
+  ordinal,
+  part,
+} from "../../layout/placement.js";
 import { add } from "../mishkan/shapes.js";
 import { blockOf, onSide } from "../thirdTemple/boxes.js";
 import { createCarvings } from "./carvings.js";
@@ -40,17 +45,33 @@ const westCells = (storey) => {
 const LULIM = { x: cellStarts[2] + 1.8, z: 1.7 - cellOuter, radius: 1.65 };
 const southDoor = [cellStarts[2] + 7, cellStarts[2] + 10];
 
+// Each cell's box and name.
+const CELL_ROOMS = H.cellWidths.flatMap((width, storey) => {
+  const y = storey * H.storeyHeight;
+  const high = [y, y + H.cellHeight];
+  const name = (i, side) =>
+    `התא ה${ordinal(i)} ${side}, בדיוטה ${STOREYS[storey]}`;
+
+  return [
+    ...westCells(storey).map((z, i) => [
+      [H.cellWest, H.cellWest + width, ...high, ...z],
+      name(i, "במערב"),
+    ]),
+    ...SIDES.flatMap((side) =>
+      cellStarts.map((x, i) => [
+        onSide(side, [x, x + CELL, ...high, cellOuter - width, cellOuter]),
+        name(i, side > 0 ? "בצפון" : "בדרום"),
+      ]),
+    ),
+  ];
+});
+
 function cellVoids() {
-  const voids = [];
+  const voids = CELL_ROOMS.map(([box]) => box);
 
   H.cellWidths.forEach((width, storey) => {
     const y = storey * H.storeyHeight;
-    const high = [y, y + H.cellHeight];
     const door = [y, y + 4];
-
-    for (const [z0, z1] of westCells(storey)) {
-      voids.push([H.cellWest, H.cellWest + width, ...high, z0, z1]);
-    }
 
     for (const [, z] of westCells(storey).slice(0, -1)) {
       voids.push([H.cellWest + 1.3, H.cellWest + 3.3, ...door, z, z + 2]);
@@ -58,10 +79,6 @@ function cellVoids() {
 
     for (const side of SIDES) {
       cellStarts.forEach((x, i) => {
-        voids.push(
-          onSide(side, [x, x + CELL, ...high, cellOuter - width, cellOuter]),
-        );
-
         // From cell to cell.
         if (i < 4) {
           voids.push(
@@ -368,6 +385,10 @@ function createCells(house, materials) {
     ],
     materials.stone,
   );
+
+  for (const [box, name] of CELL_ROOMS) {
+    nameRoom(cells, box, "firstCells", name);
+  }
 
   // Reconstruction: steps up to the way in.
   for (let i = 0; i < -ground / STEP; i++) {

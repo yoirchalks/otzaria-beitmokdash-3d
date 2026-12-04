@@ -1,5 +1,10 @@
 import { createMasonry } from "../../architecture/masonry.js";
-import { part } from "../../layout/placement.js";
+import {
+  STOREYS,
+  nameRoom,
+  ordinalF,
+  part,
+} from "../../layout/placement.js";
 import * as F from "../props/furniture.js";
 import { P } from "../props/materials.js";
 import { place } from "../props/shapes.js";
@@ -13,7 +18,7 @@ const floor = LEVELS.outer;
 
 // A hundred amot of chambers along the outer court, three storeys high, the
 // upper ones drawn in from the side of the court.
-function createRow(parent, material, x0, side) {
+function createRow(parent, material, x0, side, name) {
   const solids = [];
   const voids = [];
   const pitch = C.length / ROOMS;
@@ -30,6 +35,13 @@ function createRow(parent, material, x0, side) {
       const inside = [y, y + C.storeyHeight - 1];
       // The eastern rows begin against the inner court's wall.
       const south = x0 > 0 && i === 0 ? C.z0 + 3 : C.z0;
+
+      nameRoom(
+        parent,
+        onSide(side, [r0, r0 + pitch, y, y + C.storeyHeight, C.z0, z1]),
+        parent.userData.structureId,
+        `${name} ה${ordinalF(i)} ${side > 0 ? "בצפון" : "בדרום"}, בקומה ${STOREYS[storey]}`,
+      );
 
       voids.push([r0 + 2, r0 + pitch - 2, ...inside, C.z0 + 3, z1 - 3]);
 
@@ -74,7 +86,13 @@ export function createChambers(scene, materials) {
   const east = part(scene, "thirdEastChambers");
 
   for (const side of [1, -1]) {
-    createRow(kohanim, materials.rose, -T.innerHalf - C.length, side);
+    createRow(
+      kohanim,
+      materials.rose,
+      -T.innerHalf - C.length,
+      side,
+      "לשכת הקודש",
+    );
 
     for (let i = 0; i < ROOMS; i++) {
       place(kohanim, kohanimRoom, [
@@ -83,6 +101,12 @@ export function createChambers(scene, materials) {
         (side * (C.z0 + C.z1)) / 2,
       ]);
     }
-    createRow(east, materials.stone, T.eastChambersX, side);
+    createRow(
+      east,
+      materials.stone,
+      T.eastChambersX,
+      side,
+      "הלשכה המזרחית",
+    );
   }
 }

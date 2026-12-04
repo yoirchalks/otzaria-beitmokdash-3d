@@ -1,5 +1,5 @@
 import { createBlock } from "../../buildingBlocks.js";
-import { part } from "../../layout/placement.js";
+import { nameRoom, part } from "../../layout/placement.js";
 import * as F from "../props/furniture.js";
 import { instrumentStore, instrumentTable } from "../props/instruments.js";
 import { place } from "../props/shapes.js";
@@ -147,6 +147,20 @@ function createLeviteDoors(scene, materials) {
       bottom + 0.025,
       z,
       materials.paving,
+    );
+
+    nameRoom(
+      scene,
+      [
+        -N.wallThickness - L.depth,
+        -N.wallThickness,
+        bottom,
+        bottom + L.height,
+        z - L.length / 2,
+        z + L.length / 2,
+      ],
+      "leviteChambers",
+      `לשכת כלי השיר ה${z > 0 ? "צפונית" : "דרומית"}`,
     );
 
     // Against the back wall, opposite the door.

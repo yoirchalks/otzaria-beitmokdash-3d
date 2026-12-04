@@ -29,6 +29,11 @@ export function createScene(viewport) {
   const keyboard = createKeyboardControls(camera, controls);
   const lights = createLighting(scene);
 
+  // A restored context comes back with an empty shadow map.
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
+    lights.sun.shadow.needsUpdate = true;
+  });
+
   const dayNight = createDayNight({ scene, lights, camera });
   const timeControls = createTimeControls(viewport, dayNight);
   const gateSound = createGateSound(timeControls.panel, dayNight);

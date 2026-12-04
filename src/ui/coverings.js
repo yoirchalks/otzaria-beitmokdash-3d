@@ -1,7 +1,7 @@
 // A button that takes a model's coverings off one layer at a time, from the
 // outermost inward, and then puts them all back. Hidden for models without
 // any. A layer taken off leaves the scene, so clicks and walking miss it.
-export function createCoverings(panel) {
+export function createCoverings(panel, { lights }) {
   const button = document.createElement("button");
 
   button.type = "button";
@@ -22,6 +22,7 @@ export function createCoverings(panel) {
     if (layer) layer.group.removeFromParent();
     else for (const { group, parent } of layers) parent.add(group);
 
+    lights.sun.shadow.needsUpdate = true;
     refresh();
   });
 

@@ -13,7 +13,7 @@ const sceneSetup = createScene(viewport);
 
 const viewModes = createViewModes(viewport, sceneSetup);
 const viewpoints = createViewpoints(viewModes.panel, sceneSetup, viewModes);
-const coverings = createCoverings(viewModes.panel);
+const coverings = createCoverings(viewModes.panel, sceneSetup);
 const infoPanel = createInfoPanel(viewport, sceneSetup, viewModes);
 const eras = createEras(sceneSetup, materials, {
   viewModes,

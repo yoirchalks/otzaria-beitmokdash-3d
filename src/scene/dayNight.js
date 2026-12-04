@@ -195,11 +195,16 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
     stars.visible = look.stars > 0.01;
 
     for (const follow of followers) follow(hours);
+
+    sun.shadow.needsUpdate = true;
   }
 
   function update(delta) {
-    if (playing) hours = (hours + (delta * speed) / 3600) % 24;
     stars.position.copy(camera.position);
+
+    if (!playing) return;
+
+    hours = (hours + (delta * speed) / 3600) % 24;
     apply();
   }
 

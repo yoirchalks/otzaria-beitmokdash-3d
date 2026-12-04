@@ -15,6 +15,10 @@ export function createLighting(scene) {
   sun.shadow.camera.far = 1000;
   sun.shadow.normalBias = 0.05;
   sun.shadow.bias = -0.0002;
+  // Drawn again only when something that casts or moves them changes: the
+  // hour (dayNight.js) or the coverings (ui/coverings.js).
+  sun.shadow.autoUpdate = false;
+  sun.shadow.needsUpdate = true;
   scene.add(sun);
 
   return { ambient, sun };

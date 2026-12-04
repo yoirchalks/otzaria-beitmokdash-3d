@@ -12,7 +12,6 @@ export function createTimeControls(container, dayNight) {
 
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "time-controls__play";
 
   const label = document.createElement("label");
   label.className = "time-controls__label";
@@ -68,5 +67,5 @@ export function createTimeControls(container, dayNight) {
   refreshButton();
   refresh();
 
-  return { update: refresh };
+  return { panel, update: refresh };
 }

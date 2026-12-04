@@ -9,6 +9,7 @@ export function startRenderLoop({
   keyboard,
   dayNight,
   timeControls,
+  gateSound,
 }) {
   const clock = new THREE.Clock();
 
@@ -23,6 +24,7 @@ export function startRenderLoop({
     fitNear(camera, controls);
     dayNight?.update(delta);
     timeControls?.update();
+    gateSound?.update();
     renderer.render(scene, camera);
   }
 

@@ -26,7 +26,7 @@ const toScene = ([x, y, z]) => [x, y, -z];
 // taken out of the scene when another replaces it, so that clicks and
 // walking only ever meet the model on view.
 export function createEras(
-  { scene, camera, controls, lights, dayNight },
+  { scene, camera, controls, lights, dayNight, gateSound },
   materials,
   { viewModes, viewpoints, infoPanel, coverings },
 ) {
@@ -98,6 +98,7 @@ export function createEras(
     viewpoints.setViewpoints(current.viewpoints);
     coverings.setLayers(current.layers);
     dayNight.setFollowers(current.followers);
+    gateSound.setGate(MODELS[id].greatGate);
 
     const { range } = current;
 

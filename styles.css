@@ -120,7 +120,7 @@ canvas {
   user-select: none;
 }
 
-.time-controls__play {
+.time-controls button {
   width: 32px;
   height: 32px;
   border: none;
@@ -131,7 +131,7 @@ canvas {
   cursor: pointer;
 }
 
-.time-controls__play:hover {
+.time-controls button:hover {
   background: var(--color-hud-active);
 }
 

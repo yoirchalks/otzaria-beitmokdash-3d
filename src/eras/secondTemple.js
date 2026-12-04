@@ -11,6 +11,7 @@ import { createKiyor } from "../buildings/kiyor/index.js";
 import { CHULDAH } from "../buildings/templeMount/chuldah/dimensions.js";
 import { HEICHAL } from "../buildings/heichal/dimensions.js";
 import { ELEVATIONS, POSITIONS, placeStructure } from "../layout/index.js";
+import { HOURS } from "../dailySchedule.js";
 import { createTerrain } from "../scene/terrain.js";
 
 const { heichal, azarah, mizbeach, ezratNashim, nikanor } = POSITIONS;
@@ -139,4 +140,5 @@ export const secondTemple = {
   // The shadow box must cover the whole 500-amah mount (half-diagonal ~354)
   // from any sun angle, or shadows get clipped as the sun moves.
   shadowExtent: 360,
+  greatGate: HOURS.heichalGate,
 };

@@ -564,6 +564,24 @@ export const DISPUTES = {
     ],
   },
 
+  gezuztra: {
+    title: "הכצוצרה",
+    structures: ["gezuztra"],
+    options: [
+      {
+        id: "fixed",
+        label: "רמב״ם: העזרה מוקפת גזוזטרא",
+        ref: "רמב״ם, בית הבחירה ה:ט",
+      },
+      {
+        id: "rashi",
+        label:
+          "רש״י: זיזים בולטים מן הכתלים, ובכל שנה מסדרים עליהם לוחות לשמחת בית השואבה",
+        ref: "רש״י סוכה נא:",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

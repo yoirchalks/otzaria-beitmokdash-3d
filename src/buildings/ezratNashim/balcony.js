@@ -1,5 +1,6 @@
 import { TEMPLE_DIMENSIONS } from "../../constants.js";
 import { part } from "../../layout/placement.js";
+import { opinions } from "../../opinions.js";
 import { blockOf, facing } from "../thirdTemple/boxes.js";
 
 // Middot 2:5: the court was surrounded with a balcony, so that the women would
@@ -30,15 +31,18 @@ const SECTIONS = [
   { side: "east", from: -end, to: -gateway, stair: -end, open: -gateway },
 ];
 
-function createSection(parent, materials, { side, from, to, stair, open }) {
+function createSection(
+  parent,
+  materials,
+  { side, from, to, stair, open },
+  bracketsOnly,
+) {
   const { box } = facing(side, half);
   const { wood, carvedStone } = materials;
   const add = (material, ...at) => blockOf(parent, box(...at), material);
   const top = B.height;
   const under = top - B.slab;
   const edge = -B.depth;
-
-  add(wood, edge, 0, under, top, from, to);
 
   // Stone brackets out of the wall.
   const brackets = Math.round((to - from) / B.bracketSpacing);
@@ -49,6 +53,10 @@ function createSection(parent, materials, { side, from, to, stair, open }) {
     add(carvedStone, edge + 0.8, 0, under - 0.5, under, a - 0.3, a + 0.3);
     add(carvedStone, edge + 2.6, 0, under - 1.1, under - 0.5, a - 0.3, a + 0.3);
   }
+
+  if (bracketsOnly) return;
+
+  add(wood, edge, 0, under, top, from, to);
 
   // The rail, leaving the head of the stair open.
   const atStart = stair === from;
@@ -92,8 +100,15 @@ function createSection(parent, materials, { side, from, to, stair, open }) {
   }
 }
 
+// Sukkah 51b: the Rambam, a balcony around the court; Rashi, brackets jutting
+// from the walls, on which boards are laid each year for the Simchat Beit
+// HaShoevah. Under Rashi the brackets alone are shown, as through the year.
 export function createBalcony(scene, materials) {
-  const balcony = part(scene, "gezuztra");
+  opinions(scene, "gezuztra", (group, option) => {
+    const balcony = part(group, "gezuztra");
 
-  for (const section of SECTIONS) createSection(balcony, materials, section);
+    for (const section of SECTIONS) {
+      createSection(balcony, materials, section, option === "rashi");
+    }
+  });
 }

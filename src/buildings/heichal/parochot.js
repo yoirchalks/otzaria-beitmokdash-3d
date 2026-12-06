@@ -1,3 +1,4 @@
+import { opinions } from "../../opinions.js";
 import * as THREE from "three";
 import { HEICHAL as H } from "./dimensions.js";
 import { lion, eagle } from "./parochetArt.js";
@@ -59,20 +60,44 @@ export function createParochot(scene) {
     { x: H.kodeshEast - thickness / 2, openSide: 1 },
   ];
 
-  for (const { x, openSide } of curtains) {
+  // The fields of a full-width curtain, its tiles drawn to fit it.
+  const wideTile = (H.interiorWidth - 2 * BORDER) / COLUMNS;
+  const wideFields = () => [
+    cloth(fieldTexture(lion(), 3, wideTile, tileHeight), weave),
+    cloth(fieldTexture(eagle(), 5, wideTile, tileHeight), weave),
+  ];
+
+  // Yoma 5:1, R. Yossi: there was only one parochet. Reconstruction: in the
+  // middle of the amah, hung across the whole width and drawn shut.
+  opinions(scene, "parochot", (group, option) => {
+    if (option === "rabbiYossi") {
+      const x = (H.heichalWest + H.kodeshEast) / 2;
+
+      hangOne(group, x, 0, H.interiorWidth, wideFields());
+      return;
+    }
+
+    for (const { x, openSide } of curtains) {
+      hangOne(group, x, openSide, width, [lionField, eagleField]);
+    }
+  });
+
+  function hangOne(group, x, openSide, across, [front, back]) {
     const z = -openSide * (opening / 2);
 
     // Reconstruction: the lion faces east (toward the Heichal) on both.
     for (const [facing, field] of [
-      [1, lionField],
-      [-1, eagleField],
+      [1, front],
+      [-1, back],
     ]) {
-      const face = createFace(field, border, width, height);
+      const face = createFace(field, border, across, height);
 
       face.position.set(x + (facing * thickness) / 2, height / 2, z);
       face.rotation.y = (facing * Math.PI) / 2;
-      scene.add(face);
+      group.add(face);
     }
+
+    if (!openSide) return;
 
     const gathered = new THREE.Mesh(roll, ground);
 
@@ -82,6 +107,6 @@ export function createParochot(scene) {
       openSide * (H.interiorWidth / 2 - opening),
     );
     gathered.castShadow = true;
-    scene.add(gathered);
+    group.add(gathered);
   }
 }

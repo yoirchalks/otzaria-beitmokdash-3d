@@ -314,6 +314,23 @@ export const DISPUTES = {
     ],
   },
 
+  parochot: {
+    title: "הפרוכות שבין הקודש לקודש הקדשים",
+    structures: ["parochot"],
+    options: [
+      {
+        id: "tannaKamma",
+        label: "תנא קמא: שתי פרוכות, וביניהן אמה",
+        ref: "יומא ה:א; רמב״ם, בית הבחירה ד:ב",
+      },
+      {
+        id: "rabbiYossi",
+        label: "רבי יוסי: לא היתה שם אלא פרוכת אחת בלבד",
+        ref: "יומא ה:א; תוספות יום טוב, יומא ה:א",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

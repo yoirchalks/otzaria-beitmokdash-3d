@@ -23,12 +23,15 @@ export function createKeilim(house, materials) {
     opinions(group, "shulchanMeasure", (table, measureOption) => {
       const [measure, levonah] = SHULCHAN_OPINIONS[measureOption];
 
-      createShulchan(table, materials, {
-        id: "firstShulchanMoshe",
-        at: { x: K.moshe, z: K.middle },
-        direction,
-        measure,
-        levonah,
+      opinions(table, "loafShape", (shape, loaf) => {
+        createShulchan(shape, materials, {
+          id: "firstShulchanMoshe",
+          at: { x: K.moshe, z: K.middle },
+          direction,
+          measure,
+          levonah,
+          loaf,
+        });
       });
     });
     createMenorah(group, materials, {

@@ -59,6 +59,23 @@ export const DISPUTES = {
     ],
   },
 
+  loafShape: {
+    title: "צורת לחם הפנים",
+    structures: ["shulchan", "mishkanShulchan", "firstShulchanMoshe"],
+    options: [
+      {
+        id: "box",
+        label: "רבי חנינא: כמין תיבה פרוצה, והסניפין על גבי קרקע",
+        ref: "מנחות צד:",
+      },
+      {
+        id: "boat",
+        label: "רבי יוחנן: כמין ספינה רוקדת, והסניפין על גבי השולחן",
+        ref: "מנחות צד:; רש״י מנחות צד:",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

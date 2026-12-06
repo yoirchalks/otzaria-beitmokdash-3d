@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { part } from "../../../layout/placement.js";
 import { followDay, HOURS } from "../../../dailySchedule.js";
 import { createLampFlames } from "../../mizbeach/fire.js";
+import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { opinions } from "../../../opinions.js";
 import { KEILIM as K, TEFACH } from "./dimensions.js";
 
@@ -53,6 +54,9 @@ export function createShulchan(
     // Where the frankincense stands: on the stacks, or between them as
     // Abba Shaul says.
     levonah = "onStacks",
+    // Menachot 94b: R. Chanina's loaf is an open box ("box"), R.
+    // Yochanan's a dancing boat ("boat").
+    loaf: loafShape = "box",
   } = {},
 ) {
   const s = {
@@ -126,12 +130,36 @@ export function createShulchan(
   const wall = new THREE.BoxGeometry(s.loafWidth, s.loafTurnUp, t);
   const horn = new THREE.BoxGeometry(t, t, s.hornHeight);
   const centre = s.stackGap / 2 + s.loafWidth / 2;
+
+  // Rashi (Menachot 94b): R. Yochanan's loaf has no floor; wide at the top,
+  // it narrows to a fingerbreadth at the bottom, and its two ends rise
+  // sharp and slanting. Reconstruction: solid, with its ends at forty-five
+  // degrees, the dough's length running along the keel and up both ends.
+  const boat =
+    loafShape === "boat" &&
+    (() => {
+      const slant = s.loafTurnUp;
+      const keel = (s.loafLength - 2 * Math.SQRT2 * slant) / 2;
+      const rim = keel + slant;
+      const points = [];
+
+      for (const z of [-1, 1]) {
+        for (const x of [-1, 1]) {
+          points.push(
+            new THREE.Vector3((x * ETZBA) / 2, 0, z * keel),
+            new THREE.Vector3((x * s.loafWidth) / 2, slant, z * rim),
+          );
+        }
+      }
+
+      return new ConvexGeometry(points);
+    })();
   const sw = s.snifWidth;
   const snifZ = s.width / 2 + s.snifFromTable;
   const kaneh = new THREE.CylinderGeometry(
     s.kanehRadius,
     s.kanehRadius,
-    2 * snifZ,
+    loafShape === "boat" ? s.width - sw : 2 * snifZ,
     12,
     1,
     true,
@@ -153,6 +181,12 @@ export function createShulchan(
 
       loaf.position.set(dx * centre, loafY[i], 0);
       group.add(loaf);
+
+      if (boat) {
+        mesh(loaf, boat, bread, 0, 0, 0);
+        continue;
+      }
+
       mesh(loaf, floor, bread, 0, t / 2, 0);
 
       for (const dz of [-1, 1]) {
@@ -196,9 +230,15 @@ export function createShulchan(
     for (const dz of [-1, 1]) {
       const snif = new THREE.Group();
 
-      snif.position.set(dx * centre, 0, dz * snifZ);
+      // Menachot 94b, R. Abba bar Memel: for R. Yochanan the snifin stood on
+      // the table, at its edges (reconstruction); for R. Chanina on the
+      // ground.
+      const base = boat ? s.height : 0;
+      const z = boat ? s.width / 2 - sw / 2 : snifZ;
+
+      snif.position.set(dx * centre, base, dz * z);
       group.add(snif);
-      box(snif, sw, stackTop, sw, 0, stackTop / 2, 0, gold);
+      box(snif, sw, stackTop - base, sw, 0, (stackTop - base) / 2, 0, gold);
 
       for (const side of [-1, 1]) {
         box(
@@ -207,7 +247,7 @@ export function createShulchan(
           TEFACH,
           sw,
           (side * sw) / 3,
-          stackTop + TEFACH / 2,
+          stackTop - base + TEFACH / 2,
           0,
           gold,
         );
@@ -550,7 +590,14 @@ export function createHeichalKeilim(scene, materials) {
     opinions(group, "shulchanMeasure", (table, measureOption) => {
       const [measure, levonah] = SHULCHAN_OPINIONS[measureOption];
 
-      createShulchan(table, materials, { direction: shulchan, measure, levonah });
+      opinions(table, "loafShape", (shape, loaf) => {
+        createShulchan(shape, materials, {
+          direction: shulchan,
+          measure,
+          levonah,
+          loaf,
+        });
+      });
     });
     createMenorah(group, materials, { orientation: menorah });
   });

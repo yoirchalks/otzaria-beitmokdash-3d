@@ -223,13 +223,16 @@ export function createMishkanKeilim(scene, materials) {
     opinions(group, "shulchanMeasure", (table, measureOption) => {
       const [measure, levonah] = SHULCHAN_OPINIONS[measureOption];
 
-      createShulchan(table, materials, {
-        id: "mishkanShulchan",
-        // Half its breadth further in, so its edge is 2.5 amot from the wall.
-        at: { x, z: z - across / 2 },
-        direction,
-        measure,
-        levonah,
+      opinions(table, "loafShape", (shape, loaf) => {
+        createShulchan(shape, materials, {
+          id: "mishkanShulchan",
+          // Half its breadth further in, so its edge is 2.5 amot from the wall.
+          at: { x, z: z - across / 2 },
+          direction,
+          measure,
+          levonah,
+          loaf,
+        });
       });
     });
     createMenorah(group, materials, {

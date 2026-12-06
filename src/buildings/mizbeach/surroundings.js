@@ -1,3 +1,4 @@
+import { opinions } from "../../opinions.js";
 import * as THREE from "three";
 import { part } from "../../layout/placement.js";
 import { MIZBEACH as M } from "./dimensions.js";
@@ -85,11 +86,15 @@ const NANASIM_FROM = RINGS_FROM + RINGS_DEPTH + 4;
 // (some say four of six), where the animals were slaughtered. Spacing and
 // spread are reconstruction.
 function createTabaot(scene) {
-  const group = part(scene, "tabaot");
+  opinions(part(scene, "tabaot"), "tabaot", (group, option) => {
+    if (option === "yeshOmrim") layTabaot(group, 4, 6);
+    else layTabaot(group, 6, 4);
+  });
+}
+
+function layTabaot(group, rows, perRow) {
   const ring = new THREE.TorusGeometry(0.35, 0.06, 6, 16);
   const plate = new THREE.CylinderGeometry(0.2, 0.2, 0.04, 12);
-  const rows = 6;
-  const perRow = 4;
   const rowStep = RINGS_DEPTH / rows;
   const colStep = (M.size - 8) / (perRow - 1);
 

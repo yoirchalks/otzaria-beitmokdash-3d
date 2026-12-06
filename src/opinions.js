@@ -297,6 +297,23 @@ export const DISPUTES = {
     ],
   },
 
+  tabaot: {
+    title: "סדרי הטבעות",
+    structures: ["tabaot"],
+    options: [
+      {
+        id: "tannaKamma",
+        label: "תנא קמא: ששה סדרים של ארבע ארבע",
+        ref: "מידות ג:ה",
+      },
+      {
+        id: "yeshOmrim",
+        label: "ויש אומרים: ארבעה של שש שש",
+        ref: "מידות ג:ה",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

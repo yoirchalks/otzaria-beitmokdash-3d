@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { opinions } from "../../opinions.js";
 import { createColumn } from "../../architecture/column.js";
 import { createMasonry } from "../../architecture/masonry.js";
@@ -430,27 +431,40 @@ function createCells(scene, materials) {
     nameRoom(cells, box, "thirdCells", name);
   }
 
-  const landing = west + 8;
-  const mesibah = part(scene, "thirdMesibah");
+  // 41:7. Middot 4:5 and Radak: a way that winds up to the roofs of the
+  // cells, shown as a smooth ramp; Rashi: a column of stone with steps going
+  // up around it, from storey to storey. Reconstruction: either at the
+  // eastern end of the corridor, and the steps' size.
+  opinions(scene, "thirdMesibah", (group, option) => {
+    const mesibah = part(group, "thirdMesibah");
 
-  createSlope(
-    mesibah,
-    {
-      x0: landing,
-      y0: roof,
-      x1: H.munachWest,
-      y1: floor,
-      z0: mesibahInner,
-      z1: mesibahOuter,
-      thickness: 1,
-    },
-    materials.carvedStone,
-  );
-  blockOf(
-    mesibah,
-    [west + 4, landing, roof - 1, roof, mesibahInner, mesibahOuter],
-    materials.carvedStone,
-  );
+    if (option === "rashi") {
+      createWindingStair(mesibah, materials.carvedStone);
+
+      return;
+    }
+
+    const landing = west + 8;
+
+    createSlope(
+      mesibah,
+      {
+        x0: landing,
+        y0: roof,
+        x1: H.munachWest,
+        y1: floor,
+        z0: mesibahInner,
+        z1: mesibahOuter,
+        thickness: 1,
+      },
+      materials.carvedStone,
+    );
+    blockOf(
+      mesibah,
+      [west + 4, landing, roof - 1, roof, mesibahInner, mesibahOuter],
+      materials.carvedStone,
+    );
+  });
 
   const munach = part(scene, "thirdMunach");
 
@@ -486,6 +500,40 @@ function createCells(scene, materials) {
         materials.carvedStone,
       );
     }
+  }
+}
+
+// Rashi 41:7: steps wound about a stone column, in the corridor's width.
+function createWindingStair(parent, material) {
+  const half = (mesibahOuter - mesibahInner) / 2;
+  const x = H.munachWest - half;
+  const z = mesibahInner + half;
+  const rise = T.step;
+  const count = Math.round((roof - floor) / rise);
+  const tread = new THREE.BoxGeometry(half, rise, 0.9);
+
+  createColumn(parent, material, {
+    x,
+    y: floor,
+    z,
+    height: roof - floor,
+    radius: 0.35,
+    segments: 12,
+  });
+
+  for (let i = 0; i < count; i++) {
+    const step = new THREE.Mesh(tread, material);
+    const angle = (i * Math.PI) / 6;
+
+    step.position.set(
+      x + (Math.cos(angle) * half) / 2,
+      floor + (i + 0.5) * rise,
+      z - (Math.sin(angle) * half) / 2,
+    );
+    step.rotation.y = angle;
+    step.castShadow = true;
+    step.receiveShadow = true;
+    parent.add(step);
   }
 }
 

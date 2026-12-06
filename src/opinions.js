@@ -506,6 +506,24 @@ export const DISPUTES = {
     ],
   },
 
+  thirdMesibah: {
+    title: "צורת המסיבה",
+    structures: ["thirdMesibah"],
+    options: [
+      {
+        id: "ramp",
+        label: "מידות ורד״ק: מסיבה עולה מקרן לקרן לגגות התאים",
+        ref: "מידות ד:ה; רד״ק, יחזקאל מא:ז",
+      },
+      {
+        id: "rashi",
+        label:
+          "רש״י: בנין אבנים כמין עמוד, ומעלות עולות בו מן התחתון לאמצעי ומן האמצעי לעליון",
+        ref: "רש״י יחזקאל מא:ז",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

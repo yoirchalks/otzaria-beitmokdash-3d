@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { part } from "../../../layout/placement.js";
 import { followDay, HOURS } from "../../../dailySchedule.js";
 import { createLampFlames } from "../../mizbeach/fire.js";
+import { opinions } from "../../../opinions.js";
 import { KEILIM as K, TEFACH } from "./dimensions.js";
 
 function mesh(parent, geometry, material, x, y, z) {
@@ -45,10 +46,14 @@ export function createShulchan(
     height = K.shulchan.height,
     material = materials.gold,
     bread: withBread = true,
+    // Its length east-west, or north-south.
+    direction = "eastWest",
   } = {},
 ) {
   const s = { ...K.shulchan, height };
   const group = placed(scene, id, at);
+
+  if (direction !== "eastWest") group.rotation.y = Math.PI / 2;
   const gold = materials.gold;
   const top = TEFACH / 2;
   const leg = TEFACH / 2;
@@ -254,6 +259,7 @@ export function createMenorah(
     at = K.at.menorah,
     lit = true,
     stone: withStone = true,
+    orientation = K.menorah.orientation,
   } = {},
 ) {
   const m = K.menorah;
@@ -267,7 +273,7 @@ export function createMenorah(
   group.add(arm);
 
   // Lamps in a row east-west, or north-south.
-  if (m.orientation !== "eastWest") arm.rotation.y = Math.PI / 2;
+  if (orientation !== "eastWest") arm.rotation.y = Math.PI / 2;
 
   // A solid round foot, flaring from the stem to a wide rim on the floor.
   // Shape is reconstruction.
@@ -369,7 +375,7 @@ export function createMenorah(
   // and the others are lit from it toward evening. For R. Elazar b. R. Shimon,
   // whose lamps run north-south, it is the middle one.
   if (lit) {
-    const western = m.orientation === "eastWest" ? 2 * spacing : 0;
+    const western = orientation === "eastWest" ? 2 * spacing : 0;
     const others = new THREE.Group();
 
     createLampFlames(arm, [western], lampY + 0.08);
@@ -386,16 +392,22 @@ export function createMenorah(
 
   if (!withStone) return;
 
-  // Tamid 3:9: the stone with three steps in front of it, on the north.
+  // Tamid 3:9: the stone with three steps in front of it: on the north,
+  // toward the middle of the house, or with the lamps north-south, on the
+  // east, toward the entrance (reconstruction).
   const st = K.menorahStone;
   const stone = materials.carvedStone;
+  const steps = new THREE.Group();
+
+  steps.rotation.y = arm.rotation.y;
+  group.add(steps);
 
   // Highest step nearest the Menorah, descending away from it.
   for (let i = 0; i < st.steps; i++) {
     const height = st.rise * (st.steps - i);
 
     box(
-      group,
+      steps,
       st.width,
       height,
       st.tread,
@@ -475,9 +487,23 @@ function createEvenShetiyah(scene) {
   mesh(group, geometry, rock, 0, e.height / 2, 0);
 }
 
+// Menachot 98b: Rabbi lays them east-west, R. Elazar b. R. Shimon
+// north-south. The Rambam (Beit HaBechirah 3:12) lays the Shulchan along the
+// house and the Menorah's lamps across it. [Shulchan, Menorah] for each.
+const DIRECTIONS = {
+  rebbi: ["eastWest", "eastWest"],
+  rabbiElazar: ["northSouth", "northSouth"],
+  rambam: ["eastWest", "northSouth"],
+};
+
 export function createHeichalKeilim(scene, materials) {
-  createShulchan(scene, materials);
-  createMenorah(scene, materials);
+  opinions(scene, "keilimDirection", (group, option) => {
+    const [shulchan, menorah] = DIRECTIONS[option];
+
+    createShulchan(group, materials, { direction: shulchan });
+    createMenorah(group, materials, { orientation: menorah });
+  });
+
   createMizbeachHazahav(scene, materials);
   createEvenShetiyah(scene);
 }

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createMasonry } from "../../architecture/masonry.js";
 import { nameRoom, ordinal, part } from "../../layout/placement.js";
+import { opinions } from "../../opinions.js";
 import { blockOf, facing } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
 
@@ -112,6 +113,7 @@ export function createGate(
     leaves = "gold",
     frame = "ekdach",
     height = G.height,
+    shuttable = false,
   },
 ) {
   const { box, point } = facing(side, wall);
@@ -130,20 +132,11 @@ export function createGate(
   const stepsPart = part(parent, `${id}Steps`);
   const pillarsPart = part(parent, "thirdGatePillars");
 
-  const footings = [
-    box(T.wall, CELLS_OUT, base, floor, -CELLS_END, CELLS_END),
-  ];
+  const footings = [box(T.wall, CELLS_OUT, base, floor, -CELLS_END, CELLS_END)];
   const cellBlocks = bothSides(CELLS_START, CELLS_END).map(([a0, a1]) =>
     box(T.wall, CELLS_OUT, floor, floor + G.cellsHeight, a0, a1),
   );
-  const ulamBlock = box(
-    u0,
-    u1,
-    floor,
-    ceiling + G.roof,
-    -ulamOuter,
-    ulamOuter,
-  );
+  const ulamBlock = box(u0, u1, floor, ceiling + G.roof, -ulamOuter, ulamOuter);
 
   if (ulamOutside) {
     footings.push(box(u0, front, base, floor, -ulamOuter, ulamOuter));
@@ -187,7 +180,14 @@ export function createGate(
   ]) {
     for (const [w0, w1] of bothSides(a0, a1)) {
       voids.push(
-        box(u - half, u + half, floor + height * 0.6, floor + height * 0.72, w0, w1),
+        box(
+          u - half,
+          u + half,
+          floor + height * 0.6,
+          floor + height * 0.72,
+          w0,
+          w1,
+        ),
       );
     }
   }
@@ -236,17 +236,33 @@ export function createGate(
       point(pillarsAt, sign * (G.ulamHalf + G.pillarRadius)),
       floor,
     );
+  }
 
-    // The leaves, open against the sides of the opening.
-    const leaf = [sign * G.halfWidth, sign * (G.halfWidth - 0.4)].sort(
-      (a, b) => a - b,
-    );
+  // The leaves, open against the sides of the opening, or shut.
+  const hang = (group, shut) => {
+    for (const sign of [-1, 1]) {
+      const leaf = shut
+        ? [0, sign * G.halfWidth]
+        : [sign * G.halfWidth, sign * (G.halfWidth - 0.4)];
+      const [o0, o1] = shut ? [0.5, 0.9] : [0.5, 0.5 + G.halfWidth];
 
-    blockOf(
-      parent,
-      box(0.5, 0.5 + G.halfWidth, floor, ceiling, ...leaf),
-      materials[leaves],
+      blockOf(
+        group,
+        box(o0, o1, floor, ceiling, ...leaf.sort((a, b) => a - b)),
+        materials[leaves],
+      );
+    }
+  };
+
+  // 44:1-2, "this gate shall be shut": Rashi, from Middot 4:2, the southern
+  // wicket of the Heichal's gate; Malbim, the outer court's eastern gate,
+  // never to be opened.
+  if (shuttable) {
+    opinions(parent, "thirdEastGateShut", (group, option) =>
+      hang(group, option === "malbim"),
     );
+  } else {
+    hang(parent, false);
   }
 
   const stepsHalf = ulamOutside ? ulamOuter : CELLS_START;
@@ -278,6 +294,7 @@ export const OUTER_GATES = [
     stone: "pearl",
     leaves: "pearl",
     frame: "pearl",
+    shuttable: true,
   },
   { side: "north", wall: T.outerCourt.half, steps: 7 },
   { side: "south", wall: T.outerCourt.half, steps: 7 },

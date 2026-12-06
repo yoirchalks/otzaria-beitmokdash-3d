@@ -546,6 +546,24 @@ export const DISPUTES = {
     ],
   },
 
+  thirdEastGateShut: {
+    title: "השער הזה סגור יהיה",
+    structures: ["thirdOuterGateEast"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: זה הפשפש הדרומי שבשער ההיכל, והשער פתוח",
+        ref: "רש״י יחזקאל מד:ב; מידות ד:ב",
+      },
+      {
+        id: "malbim",
+        label:
+          "מלבי״ם: שער המזרח של החצר החיצונה לא ייפתח בשום זמן, כי ה׳ אלהי ישראל בא בו",
+        ref: "מלבי״ם, יחזקאל מד:ב",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

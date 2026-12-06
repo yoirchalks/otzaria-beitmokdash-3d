@@ -3,6 +3,12 @@ import { createRaycaster } from "../scene/raycasting.js";
 import { CATALOG } from "../info/catalog.js";
 import { roomAt } from "./rooms.js";
 import { detectionHref, openRef, refQuery } from "../otzaria.js";
+import {
+  chooseOpinion,
+  chosenOpinion,
+  DISPUTES,
+  disputesOf,
+} from "../opinions.js";
 
 const CLICK_TOLERANCE = 5;
 
@@ -76,8 +82,8 @@ export function createInfoPanel(
     body.append(wrapper);
   }
 
-  // The text, then each reference ("a; b") as a link into the library.
-  function sourceItem(li, [text, refs]) {
+  // Each reference ("a; b") as a link into the library.
+  function citation(refs) {
     const cite = element("cite");
 
     refs.split("; ").forEach((ref, i) => {
@@ -101,16 +107,54 @@ export function createInfoPanel(
       cite.append(link);
     });
 
-    li.append(element("span", null, text), cite);
+    return cite;
   }
 
-  function show({ id, name }) {
+  // The text, then its references.
+  function sourceItem(li, [text, refs]) {
+    li.append(element("span", null, text), citation(refs));
+  }
+
+  // A dispute the model can show either way: a button for each opinion,
+  // the one shown pressed.
+  function disputeSection(dispute) {
+    const { title: heading, options } = DISPUTES[dispute];
+    const shown = chosenOpinion(dispute);
+
+    section(
+      `הצגה לפי: ${heading}`,
+      "info-panel__opinions",
+      options,
+      (li, { id, label, ref }) => {
+        const button = element("button", "info-panel__opinion", label);
+
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(id === shown));
+        button.addEventListener("click", () => {
+          if (id === chosenOpinion(dispute)) return;
+
+          chooseOpinion(dispute, id);
+          if (current) show(current);
+        });
+
+        li.append(button, citation(ref));
+      },
+    );
+  }
+
+  let current = null;
+
+  function show(picked) {
+    const { id, name } = picked;
     const entry = CATALOG[id];
 
+    current = picked;
     title.textContent = name ?? entry.name;
     body.replaceChildren();
 
     section("מן המקורות", "info-panel__sources", entry.sources, sourceItem);
+
+    for (const dispute of disputesOf(id)) disputeSection(dispute);
 
     section(
       "חולקים",

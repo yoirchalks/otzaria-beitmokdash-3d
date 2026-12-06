@@ -1,0 +1,143 @@
+import * as THREE from "three";
+
+// Disputes the model can show either way. Each lists its opinions, the
+// first being the one the model follows by default, and the catalog
+// entries (structureIds) whose info panel offers the choice. A builder
+// makes one group for each opinion with `opinions()`, and only the chosen
+// one stays in the scene (see eras/index.js).
+export const DISPUTES = {
+  keilimDirection: {
+    title: "כיוון השולחן והמנורה",
+    structures: ["shulchan", "menorah"],
+    options: [
+      { id: "rebbi", label: "רבי: מזרח ומערב", ref: "מנחות צח:" },
+      {
+        id: "rabbiElazar",
+        label: "רבי אלעזר ברבי שמעון: צפון ודרום",
+        ref: "מנחות צח:",
+      },
+      {
+        id: "rambam",
+        label: "רמב״ם: השולחן לאורך הבית, ונרות המנורה לרוחבו",
+        ref: "רמב״ם, בית הבחירה ג:יב",
+      },
+    ],
+  },
+
+  parapet: {
+    title: "המעקה וכלה עורב",
+    structures: ["kalehOrev", "heichal"],
+    options: [
+      {
+        id: "tannaKamma",
+        label: "תנא קמא: שלש אמות מעקה, ואמה כלה עורב",
+        ref: "מידות ד:ו",
+      },
+      {
+        id: "rabbiYehuda",
+        label: "רבי יהודה: ארבע אמות מעקה, וכלה עורב אינו מן המידה",
+        ref: "מידות ד:ו",
+      },
+    ],
+  },
+
+  kalehOrevForm: {
+    title: "צורת כלה עורב",
+    structures: ["kalehOrev"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: טבלאות ברזל ובהן מסמרות",
+        ref: "רש״י ערכין ו.; רש״י מנחות קז.",
+      },
+      {
+        id: "rambam",
+        label: "רמב״ם: טס של ברזל חד כסיף",
+        ref: "רמב״ם, בית הבחירה ד:ג; ברטנורא, מידות ד:ו",
+      },
+    ],
+  },
+};
+
+const STORAGE_KEY = "mikdash.opinions";
+
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+const chosen = load();
+const listeners = new Set();
+
+export function chosenOpinion(dispute) {
+  const { options } = DISPUTES[dispute];
+  const id = chosen[dispute];
+
+  return options.some((option) => option.id === id) ? id : options[0].id;
+}
+
+export function chooseOpinion(dispute, option) {
+  chosen[dispute] = option;
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chosen));
+  } catch {
+    // Kept for this visit only.
+  }
+
+  for (const listener of listeners) listener(dispute, option);
+}
+
+export function onOpinionChange(listener) {
+  listeners.add(listener);
+}
+
+// Builds `build(group, option)` once for each opinion of the dispute, each
+// in its own group marked with it.
+export function opinions(parent, dispute, build) {
+  for (const { id } of DISPUTES[dispute].options) {
+    const group = new THREE.Group();
+
+    group.name = `${dispute}:${id}`;
+    group.userData.opinion = { dispute, option: id };
+    parent.add(group);
+    build(group, id);
+  }
+}
+
+// The opinion groups in a model, innermost first, so that each can be
+// merged on its own before the one around it.
+export function collectOpinions(root) {
+  const found = [];
+
+  root.traverse((object) => {
+    const { opinion } = object.userData;
+
+    if (!opinion) return;
+
+    let depth = 0;
+
+    for (let o = object.parent; o; o = o.parent) depth++;
+
+    found.push({ group: object, parent: object.parent, depth, ...opinion });
+  });
+
+  return found.sort((a, b) => b.depth - a.depth);
+}
+
+// The disputes the model on view can show either way.
+let shown = new Set();
+
+export function setShownDisputes(disputes) {
+  shown = disputes;
+}
+
+// Those that touch a catalog entry, for its info panel.
+export function disputesOf(structureId) {
+  return Object.keys(DISPUTES).filter(
+    (id) => shown.has(id) && DISPUTES[id].structures.includes(structureId),
+  );
+}

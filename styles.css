@@ -365,6 +365,41 @@ canvas {
   color: var(--color-source-heading);
 }
 
+.info-panel__opinions h3 {
+  color: var(--color-cholkim-heading);
+}
+
+.info-panel__opinions ul {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.info-panel__opinion {
+  display: block;
+  width: 100%;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-hud-hover);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.info-panel__opinion:hover {
+  background: var(--color-hud-button-hover);
+}
+
+.info-panel__opinion[aria-pressed="true"] {
+  border-color: var(--color-cholkim-heading);
+  background: var(--color-hud-active);
+}
+
+.info-panel__opinions cite {
+  padding-inline-start: 10px;
+}
+
 .info-panel__cholkim h3 {
   color: var(--color-cholkim-heading);
 }

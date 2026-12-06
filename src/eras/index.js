@@ -1,6 +1,12 @@
 import * as THREE from "three";
 import { collectFollowers } from "../dailySchedule.js";
 import { mergeStaticMeshes } from "../scene/mergeStaticMeshes.js";
+import {
+  chosenOpinion,
+  collectOpinions,
+  onOpinionChange,
+  setShownDisputes,
+} from "../opinions.js";
 import { firstTemple } from "./firstTemple.js";
 import { mishkan } from "./mishkan.js";
 import { secondTemple } from "./secondTemple.js";
@@ -33,6 +39,24 @@ export function createEras(
   const views = new Map();
   let current = null;
 
+  // Only the chosen opinion's group stays in the scene, so that clicks and
+  // walking meet only what is shown.
+  function showOpinion(opinions, dispute) {
+    const option = chosenOpinion(dispute);
+
+    for (const { group, parent, ...opinion } of opinions) {
+      if (opinion.dispute !== dispute) continue;
+      if (opinion.option === option) parent.add(group);
+      else group.removeFromParent();
+    }
+  }
+
+  onOpinionChange((dispute) => {
+    for (const view of views.values()) showOpinion(view.opinions, dispute);
+
+    lights.sun.shadow.needsUpdate = true;
+  });
+
   function open(id) {
     const model = MODELS[id];
     const group = new THREE.Group();
@@ -47,9 +71,24 @@ export function createEras(
       layer.group.userData.skipBatching = true;
     }
 
+    // Each opinion's group is merged on its own, innermost first, and kept
+    // out of the merging around it, so that it can be swapped whole.
+    const opinions = collectOpinions(group);
+
+    for (const opinion of opinions) {
+      mergeStaticMeshes(opinion.group);
+      opinion.group.userData.skipBatching = true;
+    }
+
     // Combine static meshes that share a material, per structure, to cut
     // draw calls.
     mergeStaticMeshes(group);
+
+    // Gathered while every opinion is still in place, so that each keeps
+    // following the day when it is chosen.
+    const followers = collectFollowers(group);
+
+    for (const { dispute } of opinions) showOpinion(opinions, dispute);
     group.scale.z = -1;
 
     const viewpoints = model.viewpoints.map((viewpoint) => ({
@@ -61,7 +100,9 @@ export function createEras(
     return {
       group,
       layers,
-      followers: collectFollowers(group),
+      opinions,
+      disputes: new Set(opinions.map(({ dispute }) => dispute)),
+      followers,
       viewpoints,
       spawn: new THREE.Vector3(...toScene(model.spawn.toArray())),
       // Walking headings turn from +Z towards +X.
@@ -97,6 +138,7 @@ export function createEras(
     viewModes.setStart(current.spawn, current.heading);
     viewpoints.setViewpoints(current.viewpoints);
     coverings.setLayers(current.layers);
+    setShownDisputes(current.disputes);
     dayNight.setFollowers(current.followers);
     gateSound.setGate(MODELS[id].greatGate);
 

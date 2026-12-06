@@ -46,14 +46,15 @@ function removeFromScene(mesh, scene) {
   }
 }
 
-// One geometry of all the meshes' own, each moved to its place in the world.
-// Written straight into the merged arrays, as copying thousands of geometries
-// first is slow. Null if their attributes do not match.
-function mergeInPlace(meshes) {
+// One geometry of all the meshes' own, each moved to its place in `root`'s
+// frame. Written straight into the merged arrays, as copying thousands of
+// geometries first is slow. Null if their attributes do not match.
+function mergeInPlace(meshes, toRoot) {
   const merged = new THREE.BufferGeometry();
   const geometries = meshes.map((mesh) => mesh.geometry);
   const first = geometries[0];
   const normalMatrix = new THREE.Matrix3();
+  const matrix = new THREE.Matrix4();
 
   for (const [name, { array, itemSize, normalized }] of Object.entries(
     first.attributes,
@@ -85,11 +86,11 @@ function mergeInPlace(meshes) {
         itemSize,
         normalized,
       );
-      const { matrixWorld } = meshes[i];
+      matrix.multiplyMatrices(toRoot, meshes[i].matrixWorld);
 
-      if (name === "position") placed.applyMatrix4(matrixWorld);
+      if (name === "position") placed.applyMatrix4(matrix);
       if (name === "normal") {
-        placed.applyNormalMatrix(normalMatrix.getNormalMatrix(matrixWorld));
+        placed.applyNormalMatrix(normalMatrix.getNormalMatrix(matrix));
       }
 
       offset = end;
@@ -124,6 +125,10 @@ function mergeInPlace(meshes) {
 
 export function mergeStaticMeshes(scene) {
   scene.updateMatrixWorld(true);
+
+  // The merged meshes are added to `scene`, which may itself be placed
+  // inside a larger model.
+  const toRoot = scene.matrixWorld.clone().invert();
 
   const batches = new Map();
   const center = new THREE.Vector3();
@@ -168,7 +173,7 @@ export function mergeStaticMeshes(scene) {
   for (const meshes of batches.values()) {
     if (meshes.length < 2) continue;
 
-    const mergedGeometry = mergeInPlace(meshes);
+    const mergedGeometry = mergeInPlace(meshes, toRoot);
 
     if (!mergedGeometry) {
       console.warn("mergeStaticMeshes: skipping incompatible batch");

@@ -315,6 +315,13 @@ export function createShulchan(
   }
 }
 
+// The Menorah, once for each opinion on its foot.
+export function createMenorahs(scene, materials, options) {
+  opinions(scene, "menorahFoot", (group, foot) => {
+    createMenorah(group, materials, { ...options, foot });
+  });
+}
+
 export function createMenorah(
   scene,
   materials,
@@ -324,6 +331,9 @@ export function createMenorah(
     lit = true,
     stone: withStone = true,
     orientation = K.menorah.orientation,
+    // "round" — a flaring foot (reconstruction); "rashi" — a box on three
+    // legs (Rashi, Shemot 25:31).
+    foot = "round",
   } = {},
 ) {
   const m = K.menorah;
@@ -353,7 +363,43 @@ export function createMenorah(
     [0, baseHeight],
   ].map(([r, y]) => new THREE.Vector2(r, y));
 
-  mesh(arm, new THREE.LatheGeometry(footProfile, 32), gold, 0, 0, 0);
+  if (foot === "rashi") {
+    // Rashi: "its thigh is the foot below, made like a box, and three legs
+    // come out of it downward"; the legs and the flower take three
+    // tefachim (Menachot 28b). Their sizes, and the legs set in a
+    // triangle, are reconstruction.
+    const legHeight = baseHeight / 2;
+    const side = 0.36;
+    const leg = 0.05;
+
+    box(
+      arm,
+      side,
+      baseHeight - legHeight,
+      side,
+      0,
+      (baseHeight + legHeight) / 2,
+      0,
+      gold,
+    );
+
+    for (let i = 0; i < 3; i++) {
+      const angle = (i * 2 * Math.PI) / 3;
+
+      box(
+        arm,
+        leg,
+        legHeight,
+        leg,
+        Math.cos(angle) * (side / 2 - leg),
+        legHeight / 2,
+        Math.sin(angle) * (side / 2 - leg),
+        gold,
+      );
+    }
+  } else {
+    mesh(arm, new THREE.LatheGeometry(footProfile, 32), gold, 0, 0, 0);
+  }
 
   // Central stem.
   mesh(
@@ -599,7 +645,7 @@ export function createHeichalKeilim(scene, materials) {
         });
       });
     });
-    createMenorah(group, materials, { orientation: menorah });
+    createMenorahs(group, materials, { orientation: menorah });
   });
 
   createMizbeachHazahav(scene, materials);

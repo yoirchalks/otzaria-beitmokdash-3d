@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {
-  createMenorah,
+  createMenorahs,
   createMizbeachHazahav,
   createShulchan,
   DIRECTIONS,
@@ -34,7 +34,7 @@ export function createKeilim(house, materials) {
         });
       });
     });
-    createMenorah(group, materials, {
+    createMenorahs(group, materials, {
       id: "firstMenorahMoshe",
       at: { x: K.moshe, z: -K.middle },
       orientation,
@@ -53,7 +53,7 @@ export function createKeilim(house, materials) {
             bread: all,
             direction,
           });
-          createMenorah(set, materials, {
+          createMenorahs(set, materials, {
             id: "firstMenorot",
             at: { x, z: -z },
             lit: all,

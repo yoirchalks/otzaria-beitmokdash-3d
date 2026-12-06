@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {
-  createMenorah,
+  createMenorahs,
   createMizbeachHazahav,
   createShulchan,
   DIRECTIONS,
@@ -32,7 +32,7 @@ export function createKeilim(scene, materials) {
       material: materials.wood,
       direction,
     });
-    createMenorah(group, materials, {
+    createMenorahs(group, materials, {
       id: "thirdMenorah",
       at: { x, z: -z },
       orientation,

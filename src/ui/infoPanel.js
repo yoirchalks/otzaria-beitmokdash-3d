@@ -137,7 +137,8 @@ export function createInfoPanel(
           if (current) show(current);
         });
 
-        li.append(button, citation(ref));
+        li.append(button);
+        if (ref) li.append(citation(ref));
       },
     );
   }

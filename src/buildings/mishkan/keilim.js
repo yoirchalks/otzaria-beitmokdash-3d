@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { part } from "../../layout/placement.js";
 import {
-  createMenorah,
+  createMenorahs,
   createMizbeachHazahav,
   createShulchan,
   DIRECTIONS,
@@ -235,7 +235,7 @@ export function createMishkanKeilim(scene, materials) {
         });
       });
     });
-    createMenorah(group, materials, {
+    createMenorahs(group, materials, {
       id: "mishkanMenorah",
       at: { x, z: -z },
       orientation,

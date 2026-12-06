@@ -76,6 +76,25 @@ export const DISPUTES = {
     ],
   },
 
+  menorahFoot: {
+    title: "רגל המנורה",
+    structures: [
+      "menorah",
+      "mishkanMenorah",
+      "firstMenorahMoshe",
+      "firstMenorot",
+      "thirdMenorah",
+    ],
+    options: [
+      { id: "round", label: "השלמה בשחזור: רגל עגולה ומתרחבת" },
+      {
+        id: "rashi",
+        label: "רש״י: הרגל העשוי כמין תיבה, ושלשה רגלים יוצאין הימנו ולמטה",
+        ref: "רש״י שמות כה:לא",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

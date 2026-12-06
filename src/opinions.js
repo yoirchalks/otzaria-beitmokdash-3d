@@ -204,6 +204,23 @@ export const DISPUTES = {
     ],
   },
 
+  firstHeight: {
+    title: "גובה הבית, מאה ועשרים",
+    structures: ["firstHeichal", "firstUlam", "firstDevir"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: כל הבית מאה ועשרים; שלשים עד התקרה, ועליות מעליה",
+        ref: "רש״י דברי הימים ב ג:ד",
+      },
+      {
+        id: "metzudat",
+        label: "מצודת דוד: יתכן שהמאה ועשרים נאמרו על האולם, והבית שלשים",
+        ref: "מצודת דוד, דברי הימים ב ג:ד",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

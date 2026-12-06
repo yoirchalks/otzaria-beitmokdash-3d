@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { opinions } from "../../opinions.js";
 import { createMasonry } from "../../architecture/masonry.js";
 import {
   STOREYS,
@@ -268,11 +269,37 @@ function createHeichal(house, materials) {
     [
       [H.west, cellsEast, ground, 0, -bodyHalf, bodyHalf],
       [H.cellEast, H.heichalEast, 0, cellsRoof, -lowerHalf, lowerHalf],
-      [towerWest, H.heichalEast, cellsRoof, H.top, -towerHalf, towerHalf],
     ],
     VOIDS,
     materials.stone,
   );
+
+  // II Chronicles 3:4, "and the height a hundred and twenty": Rashi, the
+  // whole House, thirty to the first ceiling and upper storeys above;
+  // Metzudat David, perhaps the Ulam alone, the House being thirty.
+  // Reconstruction: for Metzudat David, an amah of roof and the parapet
+  // above the thirty.
+  opinions(heichal, "firstHeight", (group, option) => {
+    const top =
+      option === "rashi" ? H.top : H.heichalHeight + 1 + H.parapet;
+
+    createMasonry(
+      group,
+      [[towerWest, H.heichalEast, cellsRoof, top, -towerHalf, towerHalf]],
+      [
+        ...VOIDS,
+        [
+          towerWest + 1,
+          H.heichalEast,
+          top - H.parapet,
+          top,
+          1 - towerHalf,
+          towerHalf - 1,
+        ],
+      ],
+      materials.stone,
+    );
+  });
 
   createRoom(
     heichal,

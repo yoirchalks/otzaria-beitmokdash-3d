@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { part } from "../../layout/placement.js";
 import { add } from "../mishkan/shapes.js";
+import { opinions } from "../../opinions.js";
 import { ARON, KERUV as K } from "./dimensions.js";
 
 // Half a keruv's wings, from its middle to the tip five amot away, with
@@ -49,10 +50,11 @@ function wing(side, inset) {
 
 // 6:23-28: olive wood overlaid with gold. II Chronicles 3:13: standing on
 // their feet, facing the House. Reconstruction: a plain form without features.
-function createKeruv(parent, gold, z) {
+function createKeruv(parent, gold, z, turn) {
   const keruv = new THREE.Group();
 
   keruv.position.set(ARON.x, 0.05, z);
+  keruv.rotation.y = turn;
   parent.add(keruv);
 
   const robe = [
@@ -77,8 +79,20 @@ function createKeruv(parent, gold, z) {
 
 // 6:27: wing touching wing in the middle, and the walls at either side. Rashi
 // 6:23: one north of the Aron and one south of it.
+// Bava Batra 99a: one says their faces were toward one another, the other
+// toward the House. The first: so when Israel did the will of the Omnipresent;
+// the second: askew, as Onkelos said, "like a student taking leave of his
+// master". Reconstruction: how far askew; turned to one another, the wings
+// turn with them.
+const TURNS = { house: 0, askew: 0.35, eachOther: Math.PI / 2 };
+
 export function createKeruvim(house, materials) {
   const keruvim = part(house, "firstKeruvim");
 
-  for (const z of [-K.wing, K.wing]) createKeruv(keruvim, materials.gold, z);
+  opinions(keruvim, "keruvimFaces", (group, option) => {
+    for (const z of [-K.wing, K.wing]) {
+      // Toward the middle: the northern one turns south, and the other north.
+      createKeruv(group, materials.gold, z, Math.sign(z) * TURNS[option]);
+    }
+  });
 }

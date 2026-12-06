@@ -842,6 +842,29 @@ export const DISPUTES = {
     ],
   },
 
+  keruvimFaces: {
+    title: "כיצד הכרובים עומדים",
+    structures: ["firstKeruvim"],
+    options: [
+      {
+        id: "house",
+        label: "חד אמר: פניהם לבית",
+        ref: "בבא בתרא צט.",
+      },
+      {
+        id: "askew",
+        label: "ולמאן דאמר פניהם לבית: מצודדים פניהם, כתלמיד הנפטר מרבו",
+        ref: "בבא בתרא צט.",
+      },
+      {
+        id: "eachOther",
+        label:
+          "וחד אמר: פניהם איש אל אחיו, בזמן שישראל עושין רצונו של מקום",
+        ref: "בבא בתרא צט.",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

@@ -64,20 +64,21 @@ export function createEras(
     // A model may return coverings that can be taken off.
     const layers = model.build(group, materials) ?? [];
 
-    // Merged each on its own, so that they stay separate.
-    for (const layer of layers) {
-      layer.parent = layer.group.parent;
-      mergeStaticMeshes(layer.group);
-      layer.group.userData.skipBatching = true;
-    }
-
     // Each opinion's group is merged on its own, innermost first, and kept
-    // out of the merging around it, so that it can be swapped whole.
+    // out of the merging around it, so that it can be swapped whole. First,
+    // as a covering may hold some.
     const opinions = collectOpinions(group);
 
     for (const opinion of opinions) {
       mergeStaticMeshes(opinion.group);
       opinion.group.userData.skipBatching = true;
+    }
+
+    // Merged each on its own, so that they stay separate.
+    for (const layer of layers) {
+      layer.parent = layer.group.parent;
+      mergeStaticMeshes(layer.group);
+      layer.group.userData.skipBatching = true;
     }
 
     // Combine static meshes that share a material, per structure, to cut

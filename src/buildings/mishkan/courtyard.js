@@ -5,11 +5,7 @@ import { createFace } from "../heichal/weaving.js";
 import { MISHKAN as M } from "./dimensions.js";
 import { add, passable, peg } from "./shapes.js";
 
-const C = M.court;
-const halfLength = C.length / 2;
-const halfWidth = C.width / 2;
-
-function createPillar(group, materials, x, z) {
+function createPillar(group, materials, x, z, C) {
   const r = C.pillarRadius;
 
   add(
@@ -39,7 +35,7 @@ function createPillar(group, materials, x, z) {
     z,
   );
 
-  for (const y of [1.6, 2.8, 4]) {
+  for (const y of [0.32, 0.56, 0.8].map((k) => k * C.height)) {
     add(
       group,
       new THREE.CylinderGeometry(r * 1.1, r * 1.1, 0.08, 12),
@@ -53,7 +49,7 @@ function createPillar(group, materials, x, z) {
 
 // Pillars five amot apart along a side, the hangings reaching two and a half
 // amot past each one (Baraita deMelechet haMishkan 5).
-function pillarRow(length) {
+function pillarRow(length, C) {
   const s = C.pillarSpacing;
 
   return Array.from({ length: length / s }, (_, i) => (i + 0.5) * s - length / 2);
@@ -61,9 +57,11 @@ function pillarRow(length) {
 
 // Fifty-six pillars: twenty on the north and south, ten on the west and three
 // on either side of the gate (Shemot 27:10-15). The gate's four make sixty.
-function pillarPositions() {
-  const long = pillarRow(C.length);
-  const short = pillarRow(C.width);
+function pillarPositions(C) {
+  const halfLength = C.length / 2;
+  const halfWidth = C.width / 2;
+  const long = pillarRow(C.length, C);
+  const short = pillarRow(C.width, C);
 
   return [
     ...long.flatMap((x) => [
@@ -77,8 +75,11 @@ function pillarPositions() {
   ];
 }
 
-export function createCourtyard(scene, materials) {
+// `C` is the court's measures, by the opinion shown (see altar.js).
+export function createCourtyard(scene, materials, C = M.court) {
   const group = part(scene, "mishkanCourt");
+  const halfLength = C.length / 2;
+  const halfWidth = C.width / 2;
   // The hangings run along the outer face of the pillars.
   const out = C.pillarRadius + C.clothThickness / 2;
   const linen = materials.plaitedLinen;
@@ -86,7 +87,9 @@ export function createCourtyard(scene, materials) {
   const y = C.height / 2;
   const shoulder = (C.width - C.gateWidth) / 2;
 
-  for (const [x, z] of pillarPositions()) createPillar(group, materials, x, z);
+  for (const [x, z] of pillarPositions(C)) {
+    createPillar(group, materials, x, z, C);
+  }
 
   for (const side of [-1, 1]) {
     createBlock(
@@ -146,7 +149,9 @@ export function createCourtyard(scene, materials) {
   const gate = part(scene, "mishkanGate");
   const gateX = halfLength + C.gateDistance;
 
-  for (const z of pillarRow(C.gateWidth)) createPillar(gate, materials, gateX, z);
+  for (const z of pillarRow(C.gateWidth, C)) {
+    createPillar(gate, materials, gateX, z, C);
+  }
 
   for (const facing of [-1, 1]) {
     const face = createFace(

@@ -5,12 +5,35 @@ import { createFire } from "../mizbeach/fire.js";
 import { MISHKAN as M } from "./dimensions.js";
 import { add, rod } from "./shapes.js";
 
+// Zevachim 59b-60a. The Torah's words as they read: five by five, three
+// high. R. Yossi: ten high, twice its length, the three counted from the
+// sovev up; and the court's hangings fifteen, five above the altar's edge.
+// Rashi, Shemot 27:5: then the ramp reaches to an amah from the southern
+// hangings. Malbim (Shemot 27:16): for R. Yossi the screen stood in line
+// with the hangings. R. Yehuda: it was measured from its middle, ten by
+// ten, and three high. Reconstruction: for R. Yossi, the karkov three amot
+// below the top.
 const A = M.mizbeach;
-const half = A.side / 2;
+
+export const ALTARS = {
+  pshat: { altar: A, court: M.court },
+  rabbiYossi: {
+    altar: {
+      ...A,
+      height: 10,
+      karkovY: 7,
+      rampLength:
+        M.court.width / 2 - 1 - A.side / 2 - A.karkovDepth - A.rampGap,
+    },
+    court: { ...M.court, height: 15, gateDistance: 0 },
+  },
+  rabbiYehuda: { altar: { ...A, side: 10 }, court: M.court },
+};
 
 // Shemot 27:4-5: a copper net around the altar, under the karkov and down to
 // half its height, with four rings at its corners.
-function createGrating(group, copper) {
+function createGrating(group, copper, A) {
+  const half = A.side / 2;
   const bottom = A.height / 2;
   const top = A.karkovY - A.karkovHeight / 2;
   const face = half + 0.04;
@@ -62,7 +85,8 @@ function createGrating(group, copper) {
   }
 }
 
-function createMizbeach(scene, materials) {
+function createMizbeach(scene, materials, A) {
+  const half = A.side / 2;
   const group = part(scene, "mishkanMizbeach");
   const copper = materials.copper;
 
@@ -88,7 +112,7 @@ function createMizbeach(scene, materials) {
     A.karkovY,
     0,
   );
-  createGrating(group, copper);
+  createGrating(group, copper, A);
 
   // Rashi, Shemot 27:5: its hollow was filled with earth at each camp.
   add(
@@ -137,7 +161,8 @@ function createMizbeach(scene, materials) {
 }
 
 // Shemot 20:23: no steps, but a smooth ramp; on the south.
-function createRamp(scene, materials) {
+function createRamp(scene, materials, A) {
+  const half = A.side / 2;
   const ramp = part(scene, "mishkanKevesh");
   const profile = new THREE.Shape();
 
@@ -164,10 +189,12 @@ function createRamp(scene, materials) {
   );
 }
 
-export function createAltarAndKiyor(scene, materials) {
-  createMizbeach(scene, materials);
-  createRamp(scene, materials);
+export function createAltar(scene, materials, A) {
+  createMizbeach(scene, materials, A);
+  createRamp(scene, materials, A);
+}
 
+export function createKiyor(scene, materials) {
   const kiyor = part(scene, "mishkanKiyor");
 
   kiyor.position.set(M.kiyor.x, 0, M.kiyor.z);

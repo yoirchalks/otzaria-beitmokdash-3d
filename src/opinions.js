@@ -349,6 +349,34 @@ export const DISPUTES = {
     ],
   },
 
+  mishkanAltar: {
+    title: "מידת מזבח הנחושת וקלעי החצר",
+    structures: [
+      "mishkanMizbeach",
+      "mishkanKevesh",
+      "mishkanCourt",
+      "mishkanGate",
+    ],
+    options: [
+      {
+        id: "pshat",
+        label: "כפשט הכתוב: חמש על חמש, ושלש אמות קומתו; הקלעים חמש",
+        ref: "שמות כז:א; שמות כז:יח",
+      },
+      {
+        id: "rabbiYossi",
+        label:
+          "רבי יוסי: גובהו עשר, ושלש משפת סובב ולמעלה; הקלעים חמש עשרה, חמש משפת מזבח ולמעלה",
+        ref: "זבחים נט:; זבחים ס.; רש״י שמות כז:ה; מלבי״ם, שמות כז:טז",
+      },
+      {
+        id: "rabbiYehuda",
+        label: "רבי יהודה: מאמצעיתו היה מודד, עשר על עשר, ושלש קומתו",
+        ref: "זבחים נט:; רש״י זבחים נט:",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

@@ -107,6 +107,11 @@ function chalifotVoids() {
 // 41:26: closed windows on the shoulders of the Ulam.
 const shoulderWindow = [H.east - 1, H.east, floor + 33, floor + 41, 14, 17];
 
+// 41:3, "and the doorway six amot": Rashi, its height; Radak, its depth,
+// with posts of two amot either side. Reconstruction: under Radak the depth
+// stands out into the Heichal, and the opening is as high as the Heichal's.
+const RADAK_DOOR = { depth: 6, post: 2, height: H.heichalDoor.height };
+
 const door = ({ half, height }, x0, x1) => [
   x0,
   x1,
@@ -119,7 +124,12 @@ const door = ({ half, height }, x0, x1) => [
 const DOORS = {
   ulam: door(H.ulamDoor, H.ulamEast, H.east),
   heichal: door(H.heichalDoor, H.heichalEast, H.ulamWest),
-  kodesh: door(H.kodeshDoor, H.kodeshEast, H.heichalWest),
+  // As high as Radak's, closed down to Rashi's where his is shown.
+  kodesh: door(
+    { ...H.kodeshDoor, height: RADAK_DOOR.height },
+    H.kodeshEast,
+    H.heichalWest,
+  ),
 };
 
 const VOIDS = [
@@ -404,20 +414,56 @@ function createHeichal(scene, materials, carved) {
     }
   });
 
-  for (const side of SIDES) {
-    blockOf(
-      kodeshDoors,
-      onSide(side, [
-        H.heichalWest + t,
-        H.heichalWest + t + leaf / 2,
-        floor,
-        floor + H.kodeshDoor.height,
-        H.kodeshDoor.half,
-        2 * H.kodeshDoor.half,
-      ]),
-      carved,
-    );
-  }
+  opinions(kodeshDoors, "kodeshDoorway", (group, option) => {
+    const half = H.kodeshDoor.half;
+    const radak = option === "radak";
+    const height = radak ? RADAK_DOOR.height : H.kodeshDoor.height;
+    // The doorway's eastern face.
+    const face = H.heichalWest + (radak ? RADAK_DOOR.depth - 2 : 0);
+
+    if (radak) {
+      const outer = half + RADAK_DOOR.post;
+      const top = floor + height;
+
+      for (const sign of SIDES) {
+        blockOf(
+          group,
+          onSide(sign, [H.heichalWest, face, floor, top + 2, half, outer]),
+          carved,
+        );
+      }
+
+      blockOf(group, [H.heichalWest, face, top, top + 2, -half, half], carved);
+    } else {
+      blockOf(
+        group,
+        [
+          H.kodeshEast - t,
+          H.heichalWest + t,
+          floor + height,
+          floor + RADAK_DOOR.height,
+          -half,
+          half,
+        ],
+        carved,
+      );
+    }
+
+    for (const side of SIDES) {
+      blockOf(
+        group,
+        onSide(side, [
+          face + t,
+          face + t + leaf / 2,
+          floor,
+          floor + height,
+          half,
+          2 * half,
+        ]),
+        carved,
+      );
+    }
+  });
 }
 
 function createCells(scene, materials) {

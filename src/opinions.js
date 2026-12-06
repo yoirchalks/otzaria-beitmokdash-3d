@@ -723,6 +723,24 @@ export const DISPUTES = {
     ],
   },
 
+  kodeshDoorway: {
+    title: "פתח קודש הקדשים",
+    structures: ["thirdKodeshDoors", "thirdKodesh"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: שש אמות גובהו, והמחיצה עוביה שתי אמות",
+        ref: "רש״י יחזקאל מא:ג",
+      },
+      {
+        id: "radak",
+        label:
+          "רד״ק: שש אמות עוביו של פתח ורחבו שבע, ואילי הפתח שתי אמות מזה ומזה",
+        ref: "רד״ק, יחזקאל מא:ג",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

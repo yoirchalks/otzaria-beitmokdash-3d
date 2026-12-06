@@ -145,26 +145,29 @@ function createBars(scene, materials, t) {
   // From one end of a wall to the other; `place` turns a distance along the
   // wall and a depth out from its outer face at height y into x, z.
   const wall = (start, end, place, turned) => {
-    // Rashi, Shemot 26:26: at a quarter of the height from each end. Each of
-    // these is two bars, meeting in the middle.
-    for (const y of [M.height / 4, (M.height * 3) / 4]) {
+    // An outer bar at height y through the rings, in two halves meeting in
+    // the middle or whole.
+    const outer = (parent, y, halves) => {
       const out = B.barRadius * 1.8;
       const middle = (start + end) / 2;
+      const spans = halves
+        ? [
+            [start, middle - B.joint],
+            [middle + B.joint, end],
+          ]
+        : [[start, end]];
 
-      for (const [from, to] of [
-        [start, middle - B.joint],
-        [middle + B.joint, end],
-      ]) {
+      for (const [from, to] of spans) {
         const [x1, z1] = place(from, out, y);
         const [x2, z2] = place(to, out, y);
 
-        rod(group, [x1, y, z1], [x2, y, z2], B.barRadius, materials.acacia);
+        rod(parent, [x1, y, z1], [x2, y, z2], B.barRadius, materials.acacia);
       }
 
       for (let d = start + B.width / 2; d < end; d += B.width) {
         const [x, z] = place(d, out, y);
-        const pipe = add(group, tube, materials.gold, x, y, z);
-        const loop = add(group, ring, materials.gold, x, y, z);
+        const pipe = add(parent, tube, materials.gold, x, y, z);
+        const loop = add(parent, ring, materials.gold, x, y, z);
 
         if (turned) {
           pipe.rotation.x = Math.PI / 2;
@@ -173,20 +176,34 @@ function createBars(scene, materials, t) {
           loop.rotation.y = Math.PI / 2;
         }
       }
-    }
+    };
 
-    // The middle bar runs inside the boards; only its ends show.
-    const inside = -t(M.height / 2) / 2;
-    const [x1, z1] = place(start - 0.04, inside, M.height / 2);
-    const [x2, z2] = place(end + 0.04, inside, M.height / 2);
+    // Rashi, Shemot 26:26: at a quarter of the height from each end. Each of
+    // these is two bars, meeting in the middle.
+    for (const y of [M.height / 4, (M.height * 3) / 4]) outer(group, y, true);
 
-    rod(
-      group,
-      [x1, M.height / 2, z1],
-      [x2, M.height / 2, z2],
-      B.barRadius,
-      materials.acacia,
-    );
+    // Shemot 26:28: Rashi, the middle bar runs inside the boards, and only
+    // its ends show; the Rashbam and Ibn Ezra, a middle bar to each wall,
+    // outside as the others.
+    opinions(group, "middleBar", (shown, option) => {
+      if (option === "rashbam") {
+        outer(shown, M.height / 2, false);
+
+        return;
+      }
+
+      const inside = -t(M.height / 2) / 2;
+      const [x1, z1] = place(start - 0.04, inside, M.height / 2);
+      const [x2, z2] = place(end + 0.04, inside, M.height / 2);
+
+      rod(
+        shown,
+        [x1, M.height / 2, z1],
+        [x2, M.height / 2, z2],
+        B.barRadius,
+        materials.acacia,
+      );
+    });
   };
 
   for (const side of [-1, 1]) {

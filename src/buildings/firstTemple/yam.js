@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { part } from "../../layout/placement.js";
 import { add, rod } from "../mishkan/shapes.js";
 import { blockOf } from "../thirdTemple/boxes.js";
+import { opinions } from "../../opinions.js";
 import { LEVELS, YAM as Y } from "./dimensions.js";
 
 export const waterMaterial = new THREE.MeshStandardMaterial({
@@ -43,14 +44,24 @@ function createOx(parent, copper, angle, across) {
   }
 }
 
+// 7:39, "from the right shoulder of the House, eastward, opposite the
+// south": Radak and Metzudat David, in the court's south-east; Rashi, in
+// its north-east, "mimul negev" being away from the south. Reconstruction:
+// the same distance from the axis either way.
 export function createYam(scene, materials) {
+  opinions(scene, "firstYam", (group, option) => {
+    buildYam(group, materials, option === "rashi" ? -Y.z : Y.z);
+  });
+}
+
+function buildYam(scene, materials, z) {
   const yam = part(scene, "firstYam");
   const { copper } = materials;
   const bottom = Y.oxHeight;
   const round = bottom + Y.squareHeight;
   const top = round + Y.roundHeight;
 
-  yam.position.set(Y.x, LEVELS.inner, Y.z);
+  yam.position.set(Y.x, LEVELS.inner, z);
 
   // 7:25: three to each wind, their hindquarters inward.
   for (let side = 0; side < 4; side++) {

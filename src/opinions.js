@@ -170,6 +170,23 @@ export const DISPUTES = {
     ],
   },
 
+  firstYam: {
+    title: "מקום הים",
+    structures: ["firstYam"],
+    options: [
+      {
+        id: "radak",
+        label: "רד״ק ומצודת דוד: במקצוע מזרחית דרומית שבעזרה",
+        ref: "רד״ק, מלכים א ז:לט; מצודת דוד, מלכים א ז:לט",
+      },
+      {
+        id: "rashi",
+        label: "רש״י: ממול נגב, משוך מן הדרום; במקצוע מזרחית צפונית",
+        ref: "רש״י מלכים א ז:לט",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

@@ -91,9 +91,6 @@ const aronX = (HOUSE.devirEast + HOUSE.devirWest) / 2;
 export const ARON = {
   // Bava Batra 99a: ten amot of space on every side of it.
   x: aronX,
-  // As in mishkan/keilim.js.
-  poleY: A.height - 0.25,
-  poleZ: A.length / 2 + A.poleRadius + 0.04,
   // 8:8; Radak: drawn out eastward, until their heads pressed into the
   // parochet. Reconstruction: how much is left behind the Aron.
   poles: [-1.75, PAROCHET.x + PAROCHET.bulge - 0.05 - aronX],

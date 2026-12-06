@@ -7,23 +7,13 @@ import {
   DIRECTIONS,
   SHULCHAN_OPINIONS,
 } from "../heichal/keilim/index.js";
-import { MISHKAN as M } from "./dimensions.js";
+import { ARON_RINGS as RINGS, MISHKAN as M } from "./dimensions.js";
 import { KEILIM as HEICHAL_KEILIM } from "../heichal/keilim/dimensions.js";
 import { opinions } from "../../opinions.js";
 import { add, rod } from "./shapes.js";
 
 const A = M.aron;
 const ARON = A;
-
-// Shemot 25:12, "on its four pa'amot": Rashi, at the upper corners by the
-// kapporet; the Ramban, at the lower corners, so that it is carried high;
-// Ibn Ezra, pa'amot are legs, the poles in the upper rings and four more
-// below for beauty.
-export const RINGS = {
-  rashi: { poles: "upper" },
-  ramban: { poles: "lower" },
-  ibnEzra: { poles: "upper", legs: true },
-};
 
 // The Aron, once for each opinion on its amah and on its rings. `beside`
 // builds what stands by it, for each amah.
@@ -104,6 +94,8 @@ export function createAron(
     // The amah it is measured in: "rabbiMeir" (six tefachim) or
     // "rabbiYehuda" (five).
     amah = "rabbiMeir",
+    // How high its floor is, as on the Even Shetiyah.
+    base = 0,
   } = {},
 ) {
   const group = part(scene, id);
@@ -122,7 +114,7 @@ export function createAron(
   const raised = ring.legs ? A.legHeight : 0;
   const lid = A.height + A.kapporet;
 
-  group.position.set(x, raised, 0);
+  group.position.set(x, base + raised, 0);
 
   // Ibn Ezra: it stood on four legs. Reconstruction: their size.
   if (ring.legs) {

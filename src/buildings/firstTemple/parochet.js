@@ -10,12 +10,14 @@ import {
   weaveMaps,
 } from "../heichal/weaving.js";
 import { add, passable, rod } from "../mishkan/shapes.js";
-import { ARON, HOUSE as H, PAROCHET as P } from "./dimensions.js";
+import { aronPoles } from "../mishkan/dimensions.js";
+import { firstAronOpinions } from "./aron.js";
+import { HOUSE as H, PAROCHET as P } from "./dimensions.js";
 
-// How far the poles' heads push the cloth out at (z, y).
-function pushed(z, y) {
+// How far the poles' heads, at `poles`, push the cloth out at (z, y).
+function pushed(poles, z, y) {
   return [-1, 1].reduce((sum, side) => {
-    const r = Math.hypot(z - side * ARON.poleZ, y - ARON.poleY);
+    const r = Math.hypot(z - side * poles.z, y - poles.y);
 
     return sum + P.bulge * Math.exp(-((r / P.bulgeRadius) ** 2));
   }, 0);
@@ -23,7 +25,7 @@ function pushed(z, y) {
 
 // Yoma 54a on 8:8: the poles' heads "were seen" and "were not seen": they
 // pressed and stood out in the parochet, like a woman's two breasts.
-function pushOut(face, facing) {
+function pushOut(face, facing, poles) {
   const point = new THREE.Vector3();
 
   face.traverse((mesh) => {
@@ -35,7 +37,10 @@ function pushOut(face, facing) {
 
     for (let i = 0; i < position.count; i++) {
       point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrix);
-      position.setZ(i, facing * pushed(point.x, point.y + P.height / 2));
+      position.setZ(
+        i,
+        facing * pushed(poles, point.x, point.y + P.height / 2),
+      );
     }
 
     mesh.geometry.computeVertexNormals();
@@ -72,18 +77,34 @@ export function createParochet(house, materials) {
   const tile = [(P.width - 2 * BORDER) / 2, (P.height - 2 * BORDER) / 3];
   const border = cloth(borderTexture(), weave);
 
-  for (const [facing, figure, seed] of [
+  const sides = [
     [1, lion(), 3],
     [-1, eagle(), 5],
-  ]) {
-    const field = cloth(fieldTexture(figure, seed, ...tile), weave);
-    const face = createFace(field, border, P.width, P.height, 10);
+  ].map(([facing, figure, seed]) => [
+    facing,
+    cloth(fieldTexture(figure, seed, ...tile), weave),
+  ]);
 
-    pushOut(face, facing);
-    face.position.set(P.x + (facing * P.thickness) / 2, P.height / 2 + 0.06, 0);
-    face.rotation.y = (facing * Math.PI) / 2;
-    parochet.add(face);
-  }
+  // The poles press in where the Aron of each opinion holds them (see
+  // aron.js). The Aron stands 0.05 above the floor (keilim.js).
+  firstAronOpinions(parochet, (group, opinion) => {
+    const poles = aronPoles(opinion);
+
+    poles.y += 0.05;
+
+    for (const [facing, field] of sides) {
+      const face = createFace(field, border, P.width, P.height, 10);
+
+      pushOut(face, facing, poles);
+      face.position.set(
+        P.x + (facing * P.thickness) / 2,
+        P.height / 2 + 0.06,
+        0,
+      );
+      face.rotation.y = (facing * Math.PI) / 2;
+      group.add(face);
+    }
+  });
 
   passable(parochet);
 

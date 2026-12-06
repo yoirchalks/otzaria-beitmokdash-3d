@@ -1,13 +1,15 @@
 import * as THREE from "three";
 import {
   createMenorahs,
+  createEvenShetiyah,
   createMizbeachHazahav,
   createShulchan,
   DIRECTIONS,
   SHULCHAN_OPINIONS,
 } from "../heichal/keilim/index.js";
 import { opinions } from "../../opinions.js";
-import { createArons } from "../mishkan/keilim.js";
+import { createAron } from "../mishkan/keilim.js";
+import { firstAronOpinions } from "./aron.js";
 import { ARON, KEILIM as K } from "./dimensions.js";
 
 export function createKeilim(house, materials) {
@@ -69,9 +71,23 @@ export function createKeilim(house, materials) {
     id: "firstMizbeachHazahav",
     at: { x: K.mizbeach, z: 0 },
   });
-  createArons(keilim, materials, {
-    id: "firstAron",
-    x: ARON.x,
-    poles: ARON.poles,
+  firstAronOpinions(keilim, (group, { amah, rings, base, onStone }) => {
+    // The Rambam (Beit HaBechirah 4:1): the Aron rested on the Even
+    // Shetiyah, in the west of the Kodesh HaKodashim.
+    if (onStone) {
+      createEvenShetiyah(group, {
+        id: "evenShetiyah",
+        at: { x: ARON.x, z: 0 },
+      });
+    }
+
+    createAron(group, materials, {
+      id: "firstAron",
+      x: ARON.x,
+      poles: ARON.poles,
+      amah,
+      rings,
+      base,
+    });
   });
 }

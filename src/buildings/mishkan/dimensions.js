@@ -145,3 +145,27 @@ export const MISHKAN = {
     mizbeachFromEntrance: 11,
   },
 };
+
+// Shemot 25:12, "on its four pa'amot": Rashi, at the upper corners by the
+// kapporet; the Ramban, at the lower corners, so that it is carried high;
+// Ibn Ezra, pa'amot are legs, the poles in the upper rings and four more
+// below for beauty.
+export const ARON_RINGS = {
+  rashi: { poles: "upper" },
+  ramban: { poles: "lower" },
+  ibnEzra: { poles: "upper", legs: true },
+};
+
+// Where an Aron's poles run, from the floor under it and its middle, by
+// the opinions on its amah and its rings (see mishkan/keilim.js).
+export function aronPoles({ amah, rings, base = 0 }) {
+  const A = MISHKAN.aron;
+  const k = amah === "rabbiYehuda" ? 5 / 6 : 1;
+  const { poles, legs } = ARON_RINGS[rings];
+  const floor = base + (legs ? A.legHeight : 0);
+
+  return {
+    y: floor + (poles === "upper" ? A.height * k - 0.25 : 0.25),
+    z: (A.length * k) / 2 + A.poleRadius + 0.04,
+  };
+}

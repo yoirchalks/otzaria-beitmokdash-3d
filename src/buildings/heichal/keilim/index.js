@@ -571,9 +571,12 @@ export function createMizbeachHazahav(
   );
 }
 
-function createEvenShetiyah(scene) {
+export function createEvenShetiyah(
+  scene,
+  { id = "evenShetiyah", at = K.at.evenShetiyah } = {},
+) {
   const e = K.evenShetiyah;
-  const group = placed(scene, "evenShetiyah", K.at.evenShetiyah);
+  const group = placed(scene, id, at);
   const rock = new THREE.MeshStandardMaterial({
     color: 0x9d9284,
     roughness: 1,

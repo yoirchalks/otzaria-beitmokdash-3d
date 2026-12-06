@@ -157,6 +157,19 @@ export const DISPUTES = {
     ],
   },
 
+  firstAronStone: {
+    title: "מקום הארון בדביר",
+    structures: ["firstAron", "evenShetiyah", "firstDevir"],
+    options: [
+      { id: "floor", label: "השלמה בשחזור: על רצפת הדביר" },
+      {
+        id: "rambam",
+        label: "רמב״ם: אבן היתה בקודש הקדשים במערבו, שעליה היה הארון מונח",
+        ref: "רמב״ם, בית הבחירה ד:א",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

@@ -113,7 +113,6 @@ export function piece(part, id) {
 export function createFigure(id) {
   const root = new THREE.Group();
   root.userData.structureId = id;
-  root.userData.person = true;
 
   const body = new THREE.Group();
   root.add(body);

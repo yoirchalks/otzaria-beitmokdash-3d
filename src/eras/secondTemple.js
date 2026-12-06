@@ -13,6 +13,7 @@ import { HEICHAL } from "../buildings/heichal/dimensions.js";
 import { ELEVATIONS, POSITIONS, placeStructure } from "../layout/index.js";
 import { HOURS } from "../dailySchedule.js";
 import { createTerrain } from "../scene/terrain.js";
+import { createPeople } from "../buildings/people/index.js";
 
 const { heichal, azarah, mizbeach, ezratNashim, nikanor } = POSITIONS;
 const axis = heichal.z;
@@ -126,6 +127,8 @@ function build(group, materials) {
   placeStructure(group, "soreg", createSoreg, materials, POSITIONS.templeMount);
 
   placeStructure(group, "hel", createHel, materials, POSITIONS.templeMount);
+
+  createPeople(group);
 }
 
 export const secondTemple = {

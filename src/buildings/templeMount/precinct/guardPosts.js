@@ -67,7 +67,7 @@ function createPost(scene, materials, x, y, z) {
   scene.add(roof);
 }
 
-function postPositions() {
+export function postPositions() {
   const inner = 250 - 5;
   const along = GATE.towerWidth / 2 + 3;
   const posts = [];

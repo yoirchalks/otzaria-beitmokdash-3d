@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { collectFollowers } from "../dailySchedule.js";
+import { collectAnimators, collectFollowers } from "../dailySchedule.js";
 import { mergeStaticMeshes } from "../scene/mergeStaticMeshes.js";
 import {
   chosenOpinion,
@@ -87,6 +87,7 @@ export function createEras(
     // Gathered while every opinion is still in place, so that each keeps
     // following the day when it is chosen.
     const followers = collectFollowers(group);
+    const animators = collectAnimators(group);
 
     for (const { dispute } of opinions) showOpinion(opinions, dispute);
     group.scale.z = -1;
@@ -103,6 +104,7 @@ export function createEras(
       opinions,
       disputes: new Set(opinions.map(({ dispute }) => dispute)),
       followers,
+      animators,
       viewpoints,
       spawn: new THREE.Vector3(...toScene(model.spawn.toArray())),
       // Walking headings turn from +Z towards +X.
@@ -140,6 +142,7 @@ export function createEras(
     coverings.setLayers(current.layers);
     setShownDisputes(current.disputes);
     dayNight.setFollowers(current.followers);
+    dayNight.setAnimators(current.animators);
     gateSound.setGate(MODELS[id].greatGate);
 
     const { range } = current;

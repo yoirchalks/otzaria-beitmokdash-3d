@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createRaycaster } from "../scene/raycasting.js";
 import { CATALOG } from "../info/catalog.js";
+import { PEOPLE_CATALOG } from "../info/people.js";
 import { roomAt } from "./rooms.js";
 import { detectionHref, openRef, refQuery } from "../otzaria.js";
 import {
@@ -194,11 +195,14 @@ export function createInfoPanel(
 
     if (!hit) return null;
 
+    const id = structureOf(hit.object);
+
+    // A person, or what he wears, before the room he stands in.
+    if (id && PEOPLE_CATALOG[id]) return { id };
+
     const room = roomAt(scene, hit.point);
 
     if (room) return room;
-
-    const id = structureOf(hit.object);
 
     return id && { id };
   }

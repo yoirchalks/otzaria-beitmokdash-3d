@@ -140,6 +140,7 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
   let playing = false;
   let speed;
   let followers = [];
+  let animators = [];
 
   const direction = new THREE.Vector3();
   const look = {
@@ -202,10 +203,12 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
   function update(delta) {
     stars.position.copy(camera.position);
 
-    if (!playing) return;
+    if (playing) {
+      hours = (hours + (delta * speed) / 3600) % 24;
+      apply();
+    }
 
-    hours = (hours + (delta * speed) / 3600) % 24;
-    apply();
+    for (const animate of animators) animate(delta, hours);
   }
 
   function setSpeed(value) {
@@ -227,6 +230,10 @@ export function createDayNight({ scene, lights, camera, startHours = 8 }) {
     setFollowers(list) {
       followers = list;
       apply();
+    },
+    // What moves on every frame (see everyFrame in dailySchedule.js).
+    setAnimators(list) {
+      animators = list;
     },
     getSpeed: () => speed,
     setSpeed,

@@ -52,3 +52,26 @@ export function collectFollowers(root) {
 
   return followers;
 }
+
+// Real seconds as hours of the model's clock at its current speed.
+export function clockHours(seconds) {
+  return (seconds * swing) / SWING_SECONDS;
+}
+
+// Calls `update(delta, hours)` on every frame while the object's model is
+// on view, also while the clock is paused: for what moves in real time,
+// such as people walking. The object is kept out of the merged meshes.
+export function everyFrame(object, update) {
+  object.userData.skipBatching = true;
+  object.userData.everyFrame = update;
+}
+
+export function collectAnimators(root) {
+  const animators = [];
+
+  root.traverse(({ userData }) => {
+    if (userData.everyFrame) animators.push(userData.everyFrame);
+  });
+
+  return animators;
+}

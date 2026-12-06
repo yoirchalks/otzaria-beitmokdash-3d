@@ -741,6 +741,31 @@ export const DISPUTES = {
     ],
   },
 
+  thirdWalls: {
+    title: "עובי חומות החצרות",
+    structures: [
+      "thirdOuterWall",
+      "thirdInnerWall",
+      "thirdOuterGate",
+      "thirdOuterGateEast",
+      "thirdInnerGate",
+      "thirdInnerGateEast",
+    ],
+    options: [
+      {
+        id: "reed",
+        label: "צורת בית המקדש: עובי החומה קנה, שש אמות",
+        ref: "צורת בית המקדש, ח",
+      },
+      {
+        id: "malbim",
+        label:
+          "מלבי״ם: עובי קיר החצר שלש עשרה אמה, שני ספים של שש ואמה באמצע; וכן אורך השער",
+        ref: "מלבי״ם, יחזקאל מ:יא; מלבי״ם, יחזקאל מ:כח",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

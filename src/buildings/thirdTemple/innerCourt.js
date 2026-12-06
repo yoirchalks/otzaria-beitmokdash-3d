@@ -14,12 +14,12 @@ import { opinions } from "../../opinions.js";
 import {
   GATE_HEIGHTS,
   INNER_GATES,
+  WALLS,
   createGate,
   gateWallVoids,
 } from "./gates.js";
 
 const h = T.innerHalf;
-const w = T.wall;
 const floor = LEVELS.inner;
 
 // 40:30; Rashi: recesses in the wall, twenty-five long and five deep. TYT 21:
@@ -36,47 +36,53 @@ const NICHES = ["east", "north", "south"].flatMap((side) => {
 
 // Rashi 42:4: an amah wide, at the end of the wall, from the outer court to
 // the open space beside the House.
-const PASSAGES = [1, -1].map((side) =>
-  onSide(side, [-h, 1 - h, LEVELS.outer, LEVELS.outer + 10, h + 1, h + w]),
-);
+const passages = (w) =>
+  [1, -1].map((side) =>
+    onSide(side, [-h, 1 - h, LEVELS.outer, LEVELS.outer + 10, h + 1, h + w]),
+  );
 
 function createWalls(scene, materials) {
   const court = part(scene, "thirdInnerCourt");
 
   blockOf(court, [-h, h, LEVELS.outer, floor, -h, h], materials.azarahPaving);
 
-  const walls = (y0, y1) => [
-    [h, h + w, y0, y1, -h - w, h + w],
-    [-h, h, y0, y1, h, h + w],
-    [-h, h, y0, y1, -h - w, -h],
-  ];
-
-  createMasonry(
-    part(scene, "thirdFoundations"),
-    walls(LEVELS.outer, floor),
-    PASSAGES,
-    materials.sapphire,
-  );
-
-  // The wall and its gates, by the opinions on the gates' height.
-  opinions(scene, "thirdGateHeight", (group, option) => {
-    const height = GATE_HEIGHTS[option];
-    const gates = INNER_GATES.map((gate) => ({ ...gate, height }));
-    const wall = part(group, "thirdInnerWall");
+  // The wall, its foundations and its gates, by the opinions on the gates'
+  // height and on the wall's thickness (see WALLS in gates.js).
+  opinions(scene, "thirdWalls", (shown, option) => {
+    const w = WALLS[option];
+    const walls = (y0, y1) => [
+      [h, h + w, y0, y1, -h - w, h + w],
+      [-h, h, y0, y1, h, h + w],
+      [-h, h, y0, y1, -h - w, -h],
+    ];
+    const PASSAGES = passages(w);
 
     createMasonry(
-      wall,
-      walls(floor, floor + height + T.gate.roof),
-      [...NICHES, ...PASSAGES, ...gates.flatMap(gateWallVoids)],
-      materials.marble,
+      part(shown, "thirdFoundations"),
+      walls(LEVELS.outer, floor),
+      PASSAGES,
+      materials.sapphire,
     );
 
-    for (const box of NICHES) nameRoom(wall, box, "thirdInnerNiches");
-    for (const box of PASSAGES) nameRoom(wall, box, "thirdPassage");
+    opinions(shown, "thirdGateHeight", (group, heightOption) => {
+      const height = GATE_HEIGHTS[heightOption];
+      const gates = INNER_GATES.map((gate) => ({ ...gate, height, thick: w }));
+      const wall = part(group, "thirdInnerWall");
 
-    for (const gate of gates) {
-      createGate(part(group, gate.id), materials, gate);
-    }
+      createMasonry(
+        wall,
+        walls(floor, floor + height + T.gate.roof),
+        [...NICHES, ...PASSAGES, ...gates.flatMap(gateWallVoids)],
+        materials.marble,
+      );
+
+      for (const box of NICHES) nameRoom(wall, box, "thirdInnerNiches");
+      for (const box of PASSAGES) nameRoom(wall, box, "thirdPassage");
+
+      for (const gate of gates) {
+        createGate(part(group, gate.id), materials, gate);
+      }
+    });
   });
 }
 
@@ -192,7 +198,6 @@ function createMizbeach(scene, materials) {
 
 export function createInnerCourt(scene, materials) {
   createWalls(scene, materials);
-
 
   createSlaughterPlace(scene, materials);
 

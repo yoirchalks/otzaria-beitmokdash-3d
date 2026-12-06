@@ -8,8 +8,8 @@ import { LEVELS, THIRD as T } from "./dimensions.js";
 const G = T.gate;
 const CELL_PITCH = G.cell + G.cellWall;
 const CELLS_START = G.halfWidth + G.cellGap;
-// The cells stand against the wall's outer face.
-const CELLS_OUT = T.wall + G.cell + G.cellWall;
+// The cells stand against the wall's outer face, a wall `thick` amot thick.
+const cellsOut = (thick) => thick + G.cell + G.cellWall;
 
 export const CELLS_END = CELLS_START + 3 * CELL_PITCH + G.cellWall;
 
@@ -28,7 +28,7 @@ const bothSides = (a0, a1) => [
 const GATE_NAMES = { east: "המזרחי", north: "הצפוני", south: "הדרומי" };
 
 // Each cell is named by its side of the gate, counted from the opening.
-function nameCells(parent, { side, floor, ulamOutside }, box) {
+function nameCells(parent, { side, floor, ulamOutside, thick }, box) {
   const court = ulamOutside ? "הפנימית" : "החיצונה";
   const [after, before] =
     side === "east" ? ["מצפון", "מדרום"] : ["ממזרח", "ממערב"];
@@ -38,7 +38,7 @@ function nameCells(parent, { side, floor, ulamOutside }, box) {
     bothSides(a0 - half, a1 + half).forEach((span, s) => {
       nameRoom(
         parent,
-        box(T.wall, CELLS_OUT, floor, floor + G.cellsHeight, ...span),
+        box(thick, cellsOut(thick), floor, floor + G.cellsHeight, ...span),
         parent.userData.structureId,
         `התא ה${ordinal(i)} ${s ? before : after} לשער ${GATE_NAMES[side]} של החצר ${court}`,
       );
@@ -48,16 +48,22 @@ function nameCells(parent, { side, floor, ulamOutside }, box) {
 
 // The openings a gate makes in the court's wall. 40:16; Rashi: the cells have
 // windows into the court too.
-export function gateWallVoids({ side, wall, floor, height = G.height }) {
+export function gateWallVoids({
+  side,
+  wall,
+  floor,
+  height = G.height,
+  thick = T.wall,
+}) {
   const { box } = facing(side, wall);
 
   return [
-    box(0, T.wall, floor, floor + height, -G.halfWidth, G.halfWidth),
+    box(0, thick, floor, floor + height, -G.halfWidth, G.halfWidth),
     ...cells
       .flatMap(([a0, a1]) =>
         bothSides((a0 + a1) / 2 - 0.3, (a0 + a1) / 2 + 0.3),
       )
-      .map(([a0, a1]) => box(0, T.wall, floor + 5, floor + 8, a0, a1)),
+      .map(([a0, a1]) => box(0, thick, floor + 5, floor + 8, a0, a1)),
   ];
 }
 
@@ -114,8 +120,10 @@ export function createGate(
     frame = "ekdach",
     height = G.height,
     shuttable = false,
+    thick = T.wall,
   },
 ) {
+  const CELLS_OUT = cellsOut(thick);
   const { box, point } = facing(side, wall);
   const ulamOuter = G.ulamHalf + G.ulamWall;
   const [u0, u1] = ulamOutside
@@ -132,9 +140,9 @@ export function createGate(
   const stepsPart = part(parent, `${id}Steps`);
   const pillarsPart = part(parent, "thirdGatePillars");
 
-  const footings = [box(T.wall, CELLS_OUT, base, floor, -CELLS_END, CELLS_END)];
+  const footings = [box(thick, CELLS_OUT, base, floor, -CELLS_END, CELLS_END)];
   const cellBlocks = bothSides(CELLS_START, CELLS_END).map(([a0, a1]) =>
-    box(T.wall, CELLS_OUT, floor, floor + G.cellsHeight, a0, a1),
+    box(thick, CELLS_OUT, floor, floor + G.cellsHeight, a0, a1),
   );
   const ulamBlock = box(u0, u1, floor, ceiling + G.roof, -ulamOuter, ulamOuter);
 
@@ -143,14 +151,14 @@ export function createGate(
   }
 
   const voids = [box(u0, u1, floor, ceiling, -G.ulamHalf, G.ulamHalf)];
-  const doorway = [T.wall + 1.5, T.wall + 4.5, floor, floor + 7];
+  const doorway = [thick + 1.5, thick + 4.5, floor, floor + 7];
 
   cells.forEach(([a0, a1]) => {
     const middle = (a0 + a1) / 2;
 
     for (const [c0, c1] of bothSides(a0, a1)) {
       voids.push(
-        box(T.wall, T.wall + G.cell, floor, floor + G.cellsHeight - 2, c0, c1),
+        box(thick, thick + G.cell, floor, floor + G.cellsHeight - 2, c0, c1),
       );
     }
 
@@ -162,7 +170,7 @@ export function createGate(
 
     // Narrow inside and wide outside.
     for (const [half, o0, o1] of [
-      [0.3, T.wall + G.cell, CELLS_OUT - 2.5],
+      [0.3, thick + G.cell, CELLS_OUT - 2.5],
       [1, CELLS_OUT - 2.5, CELLS_OUT],
     ]) {
       for (const [w0, w1] of bothSides(middle - half, middle + half)) {
@@ -192,7 +200,7 @@ export function createGate(
     }
   }
 
-  nameCells(cellsPart, { side, floor, ulamOutside }, box);
+  nameCells(cellsPart, { side, floor, ulamOutside, thick }, box);
   createMasonry(
     part(parent, "thirdFoundations"),
     footings,
@@ -204,8 +212,8 @@ export function createGate(
 
   // The way through, paved like the court.
   for (const [o0, o1, half] of [
-    [0, T.wall, G.halfWidth],
-    [T.wall, CELLS_OUT, CELLS_START],
+    [0, thick, G.halfWidth],
+    [thick, CELLS_OUT, CELLS_START],
     ...(ulamOutside ? [[u0, front, G.ulamHalf]] : []),
   ]) {
     blockOf(
@@ -216,7 +224,7 @@ export function createGate(
   }
 
   // A frame around the opening, on the side away from the ulam.
-  const face = ulamOutside ? [-0.4, 0] : [T.wall, T.wall + 0.4];
+  const face = ulamOutside ? [-0.4, 0] : [thick, thick + 0.4];
   const jamb = G.halfWidth + 5 / 3;
 
   for (const [a0, a1] of bothSides(G.halfWidth, jamb)) {
@@ -283,6 +291,12 @@ export function createGate(
 // ten wide and twenty high (Middot 2:3). Reconstruction: under Radak the
 // gates are twenty high, and the balcony and walls follow them.
 export const GATE_HEIGHTS = { rashi: G.height, radak: 20 };
+
+// The courts' walls: a reed, six amot, as Rashi (40:5) and the TYT (8);
+// Malbim 40:6, 40:11, 40:28: thirteen, two sills of six and an amah between,
+// so the gates are thirteen long. Reconstruction: the inner faces stay, and
+// the walls grow outward.
+export const WALLS = { reed: T.wall, malbim: 13 };
 
 export const OUTER_GATES = [
   // Pesikta deRav Kahana 18:5: the eastern gate is of one pearl.

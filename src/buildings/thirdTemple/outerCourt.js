@@ -8,6 +8,7 @@ import { opinions } from "../../opinions.js";
 import {
   GATE_HEIGHTS,
   OUTER_GATES,
+  WALLS,
   createGate,
   gateWallVoids,
 } from "./gates.js";
@@ -238,7 +239,6 @@ function createKitchens(scene, materials) {
 
 export function createOuterCourt(scene, materials) {
   const court = part(scene, "thirdOuterCourt");
-  const w = T.wall;
 
   blockOf(
     court,
@@ -246,34 +246,46 @@ export function createOuterCourt(scene, materials) {
     materials.courtPaving,
   );
 
-  const outline = [C.west - w, C.east + w];
-  const depth = [-C.half - w, C.half + w];
+  // The wall's outline, by the opinions on its thickness.
+  const around = (w) => ({
+    outline: [C.west - w, C.east + w],
+    depth: [-C.half - w, C.half + w],
+  });
 
   // Yeshayahu 54:11: foundations of sapphire.
-  createMasonry(
-    part(scene, "thirdFoundations"),
-    [[...outline, -1, floor, ...depth]],
-    [[C.west, C.east, -1, floor, -C.half, C.half]],
-    materials.sapphire,
-  );
-  opinions(scene, "thirdGateHeight", (group, option) => {
-    const height = GATE_HEIGHTS[option];
-    const gates = OUTER_GATES.map((gate) => ({ ...gate, height }));
-    const { wallTop } = levels(height);
+  opinions(scene, "thirdWalls", (shown, option) => {
+    const { outline, depth } = around(WALLS[option]);
 
     createMasonry(
-      part(group, "thirdOuterWall"),
-      [[...outline, floor, wallTop, ...depth]],
-      [
-        [C.west, C.east, floor, wallTop, -C.half, C.half],
-        ...gates.flatMap(gateWallVoids),
-      ],
-      materials.stone,
+      part(shown, "thirdFoundations"),
+      [[...outline, -1, floor, ...depth]],
+      [[C.west, C.east, -1, floor, -C.half, C.half]],
+      materials.sapphire,
     );
+  });
+  opinions(scene, "thirdGateHeight", (group, option) => {
+    const height = GATE_HEIGHTS[option];
+    const { wallTop } = levels(height);
 
-    for (const gate of gates) {
-      createGate(part(group, gate.id), materials, gate);
-    }
+    opinions(group, "thirdWalls", (shown, thickness) => {
+      const thick = WALLS[thickness];
+      const { outline, depth } = around(thick);
+      const gates = OUTER_GATES.map((gate) => ({ ...gate, height, thick }));
+
+      createMasonry(
+        part(shown, "thirdOuterWall"),
+        [[...outline, floor, wallTop, ...depth]],
+        [
+          [C.west, C.east, floor, wallTop, -C.half, C.half],
+          ...gates.flatMap(gateWallVoids),
+        ],
+        materials.stone,
+      );
+
+      for (const gate of gates) {
+        createGate(part(shown, gate.id), materials, gate);
+      }
+    });
 
     // The balcony and its chambers, by the opinions on them.
     opinions(group, "thirdBalcony", (shown, form) => {

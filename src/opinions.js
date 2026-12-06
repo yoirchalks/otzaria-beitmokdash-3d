@@ -582,6 +582,23 @@ export const DISPUTES = {
     ],
   },
 
+  mesibahForm: {
+    title: "צורת המסיבה",
+    structures: ["mesibah"],
+    options: [
+      {
+        id: "tiferetYisrael",
+        label: "תפארת ישראל: כעין כבש משופע לאורך כותל התאים מבחוץ",
+        ref: "תפארת ישראל, מידות ד:ה",
+      },
+      {
+        id: "bartenura",
+        label: "ברטנורא: כמין מחילה ומערה",
+        ref: "ברטנורא, מידות ד:ה",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

@@ -2,6 +2,7 @@ import { createBlock } from "../../buildingBlocks.js";
 import { createMasonry } from "../../architecture/masonry.js";
 import { createSlope } from "../../architecture/slope.js";
 import { part } from "../../layout/placement.js";
+import { opinions } from "../../opinions.js";
 import { MESIBAH_DOOR } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
 
@@ -19,7 +20,14 @@ function createSide(group, sign, materials) {
   createMasonry(
     group,
     [
-      box(H.west, H.cellsEast, ground, H.cellsRoof + H.cellsParapet, outer, end),
+      box(
+        H.west,
+        H.cellsEast,
+        ground,
+        H.cellsRoof + H.cellsParapet,
+        outer,
+        end,
+      ),
       box(H.west, west, ground, H.cellsRoof, inner, outer),
       box(west, H.cellsEast, ground, H.cellFloors[0], inner, outer),
     ],
@@ -44,6 +52,28 @@ export function createMesibah(scene, materials) {
 
   createSide(mesibah, 1, materials);
   createSide(descent, -1, materials);
+
+  // Bartenura, Middot 4:5: "like a tunnel and a cave". Reconstruction: roofed
+  // at the height of the outer wall, open where the ramp comes up to it.
+  opinions(mesibah, "mesibahForm", (group, option) => {
+    if (option !== "bartenura") return;
+
+    const top = roof + H.cellsParapet;
+    const x0 = MESIBAH_DOOR.x0 - 3;
+    const open = x0 + ((landing - x0) * (top - 2.5 - ground)) / (roof - ground);
+    const [a, b] = [Math.min(open, H.cellsEast), Math.max(open, H.cellsEast)];
+
+    createBlock(
+      group,
+      b - a,
+      0.6,
+      outer - inner,
+      (a + b) / 2,
+      top + 0.3,
+      (inner + outer) / 2,
+      materials.stone,
+    );
+  });
 
   createSlope(
     mesibah,

@@ -100,6 +100,28 @@ AZARAH.northGates = [
   { name: "שער הניצוץ", fromEast: 30 },
 ];
 
+// Middot 2:6, Abba Yossi ben Chanan: thirteen gates, four in the south and
+// four in the north "near the west", Nikanor with its two wickets in the
+// east, and two in the west without names. The first named on either side,
+// the westernmost, are the upper gate in the south and Yechonya's in the
+// north; the others are taken as the tanna kamma's three. Reconstruction:
+// where they stand, the western two either side of the House.
+AZARAH.gatesBy = {
+  tannaKamma: {
+    north: AZARAH.northGates,
+    south: AZARAH.southGates,
+    west: [],
+  },
+  abbaYossi: {
+    north: [{ name: "שער יכניה", fromEast: 135 }, ...AZARAH.northGates],
+    south: [{ name: "שער העליון", fromEast: 135 }, ...AZARAH.southGates],
+    west: [
+      { name: "שער במערב", z: -45 },
+      { name: "שער במערב", z: 45 },
+    ],
+  },
+};
+
 // Chambers built across the north and south walls, half inside the Azarah
 // and half outside it (Yoma 25a: Lishkat HaGazit was half in the kodesh
 // and half in the chol). Middot 5:3-4 names them but gives no sizes or
@@ -248,20 +270,23 @@ AZARAH.upperRooms = [
 // Stairs from the mount up to each side gate (and to Beit HaMoked's door
 // to the hel), straight out from the wall, half-amah rise and tread. No
 // source describes them; they cross the hel and pass through the soreg.
-AZARAH.approaches = [
-  ...AZARAH.northGates.map((gate) => ({ side: "north", ...gate })),
-  ...AZARAH.southGates.map((gate) => ({ side: "south", ...gate })),
-].map((gate) => {
-  const building = AZARAH.chambers.find((c) => c.overGate === gate.name);
+AZARAH.approachesFor = ({ north, south }) =>
+  [
+    ...north.map((gate) => ({ side: "north", ...gate })),
+    ...south.map((gate) => ({ side: "south", ...gate })),
+  ].map((gate) => {
+    const building = AZARAH.chambers.find((c) => c.overGate === gate.name);
 
-  return {
-    side: gate.side,
-    fromEast: gate.fromEast,
-    width: building ? 6 : AZARAH.gateWidth,
-    // Outward distance from the wall's outer face where the stair starts.
-    start: building ? building.outside : 0,
-  };
-});
+    return {
+      side: gate.side,
+      fromEast: gate.fromEast,
+      width: building ? 6 : AZARAH.gateWidth,
+      // Outward distance from the wall's outer face where the stair starts.
+      start: building ? building.outside : 0,
+    };
+  });
+
+AZARAH.approaches = AZARAH.approachesFor(AZARAH.gatesBy.tannaKamma);
 
 AZARAH.approachRise = 0.5;
 AZARAH.approachTread = 0.5;

@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { createBlock } from "../../buildingBlocks.js";
 import { HOURS } from "../../dailySchedule.js";
 import { createDoubleDoors } from "../doors.js";
@@ -94,51 +95,87 @@ export function createAzarahWalls(scene, materials) {
   const fromX = A.west - t;
   const toX = A.east;
 
-  // The north and south walls, with the openings of the chambers of each
-  // reading of Middot 5:3-4.
-  opinions(scene, "chamberOrder", (group, order) => {
-    const chambers = A.chambersByOrder[order];
+  // The walls and their gates, by the opinions on how many gates there were
+  // and on where the chambers stood.
+  opinions(scene, "azarahGates", (walls, count) => {
+    const { north, south, west } = A.gatesBy[count];
 
-    // Gates, unless a building stands across them (Beit HaMoked), and the
-    // doors through the wall inside the chambers that straddle it.
-    const openings = (side, gates) => [
-      ...gates
-        .filter((gate) => !chambers.some((c) => c.overGate === gate.name))
-        .map((gate) => ({
-          x: A.east - gate.fromEast,
-          sill: A.floorLevelAt(gate.fromEast),
-        })),
-      ...chambers
-        .filter((c) => c.side === side && c.wallOpening)
-        .map((c) => ({
-          x: A.east - (c.from + c.to) / 2,
-          sill: A.floorLevelAt((c.from + c.to) / 2),
-          ...c.wallOpening,
-        })),
-    ];
+    // The north and south walls, with the openings of the chambers of each
+    // reading of Middot 5:3-4.
+    opinions(walls, "chamberOrder", (group, order) => {
+      const chambers = A.chambersByOrder[order];
 
+      // Gates, unless a building stands across them (Beit HaMoked), and the
+      // doors through the wall inside the chambers that straddle it.
+      const openings = (side, gates) => [
+        ...gates
+          .filter((gate) => !chambers.some((c) => c.overGate === gate.name))
+          .map((gate) => ({
+            x: A.east - gate.fromEast,
+            sill: A.floorLevelAt(gate.fromEast),
+          })),
+        ...chambers
+          .filter((c) => c.side === side && c.wallOpening)
+          .map((c) => ({
+            x: A.east - (c.from + c.to) / 2,
+            sill: A.floorLevelAt((c.from + c.to) / 2),
+            ...c.wallOpening,
+          })),
+      ];
+
+      createGatedWall(
+        group,
+        materials.stone,
+        A.depth / 2 + t / 2,
+        fromX,
+        toX,
+        openings("north", north),
+      );
+
+      createGatedWall(
+        group,
+        materials.stone,
+        -A.depth / 2 - t / 2,
+        fromX,
+        toX,
+        openings("south", south),
+      );
+    });
+
+    createGateDoors(walls, materials, "north", north);
+    createGateDoors(walls, materials, "south", south);
+
+    // The west wall, behind the Heichal, with Abba Yossi's two gates: built
+    // as a wall along X, turned.
+    const western = new THREE.Group();
+
+    western.rotation.y = Math.PI / 2;
+    western.position.x = A.west - t / 2;
+    walls.add(western);
+
+    const sill = A.floorLevelAt(A.width);
+
+    // Turned a quarter, x along the wall is -z.
     createGatedWall(
-      group,
+      western,
       materials.stone,
-      A.depth / 2 + t / 2,
-      fromX,
-      toX,
-      openings("north", A.northGates),
+      0,
+      -A.depth / 2,
+      A.depth / 2,
+      west.map((gate) => ({ x: -gate.z, sill })),
     );
 
-    createGatedWall(
-      group,
-      materials.stone,
-      -A.depth / 2 - t / 2,
-      fromX,
-      toX,
-      openings("south", A.southGates),
-    );
+    for (const gate of west) {
+      createDoubleDoors(walls, materials.gold, {
+        x: A.west - 0.2,
+        y: sill,
+        z: gate.z,
+        width: A.gateWidth,
+        height: A.gateHeight,
+        thickness: 0.4,
+        inward: [1, 0],
+        hours: HOURS.azarahGates,
+      });
+    }
   });
-
-  createGateDoors(scene, materials, "north", A.northGates);
-  createGateDoors(scene, materials, "south", A.southGates);
-
-  // West wall, behind the Heichal; no gates.
-  createBlock(scene, t, h, A.depth, A.west - t / 2, h / 2, 0, materials.stone);
 }

@@ -824,6 +824,24 @@ export const DISPUTES = {
     ],
   },
 
+  azarahGates: {
+    title: "מספר שערי העזרה",
+    structures: ["azarah", "gateApproaches", "soreg"],
+    options: [
+      {
+        id: "tannaKamma",
+        label: "תנא קמא: שבעה שערים, שלשה בצפון, שלשה בדרום ואחד במזרח",
+        ref: "מידות א:ד",
+      },
+      {
+        id: "abbaYossi",
+        label:
+          "אבא יוסי בן חנן: שלשה עשר שערים, ארבעה בדרום, ארבעה בצפון, ניקנור ושני פשפשיו במזרח ושנים במערב",
+        ref: "מידות ב:ו",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

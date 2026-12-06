@@ -10,7 +10,13 @@ import { place } from "../props/shapes.js";
 import { altarTools } from "../props/stores.js";
 import { blockOf, facing, onSide } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
-import { INNER_GATES, createGate, gateWallVoids } from "./gates.js";
+import { opinions } from "../../opinions.js";
+import {
+  GATE_HEIGHTS,
+  INNER_GATES,
+  createGate,
+  gateWallVoids,
+} from "./gates.js";
 
 const h = T.innerHalf;
 const w = T.wall;
@@ -36,8 +42,6 @@ const PASSAGES = [1, -1].map((side) =>
 
 function createWalls(scene, materials) {
   const court = part(scene, "thirdInnerCourt");
-  const wall = part(scene, "thirdInnerWall");
-  const top = floor + T.gate.height + T.gate.roof;
 
   blockOf(court, [-h, h, LEVELS.outer, floor, -h, h], materials.azarahPaving);
 
@@ -53,15 +57,27 @@ function createWalls(scene, materials) {
     PASSAGES,
     materials.sapphire,
   );
-  createMasonry(
-    wall,
-    walls(floor, top),
-    [...NICHES, ...PASSAGES, ...INNER_GATES.flatMap(gateWallVoids)],
-    materials.marble,
-  );
 
-  for (const box of NICHES) nameRoom(wall, box, "thirdInnerNiches");
-  for (const box of PASSAGES) nameRoom(wall, box, "thirdPassage");
+  // The wall and its gates, by the opinions on the gates' height.
+  opinions(scene, "thirdGateHeight", (group, option) => {
+    const height = GATE_HEIGHTS[option];
+    const gates = INNER_GATES.map((gate) => ({ ...gate, height }));
+    const wall = part(group, "thirdInnerWall");
+
+    createMasonry(
+      wall,
+      walls(floor, floor + height + T.gate.roof),
+      [...NICHES, ...PASSAGES, ...gates.flatMap(gateWallVoids)],
+      materials.marble,
+    );
+
+    for (const box of NICHES) nameRoom(wall, box, "thirdInnerNiches");
+    for (const box of PASSAGES) nameRoom(wall, box, "thirdPassage");
+
+    for (const gate of gates) {
+      createGate(part(group, gate.id), materials, gate);
+    }
+  });
 }
 
 // A small room with a doorway.
@@ -174,9 +190,6 @@ function createMizbeach(scene, materials) {
 export function createInnerCourt(scene, materials) {
   createWalls(scene, materials);
 
-  for (const gate of INNER_GATES) {
-    createGate(part(scene, gate.id), materials, gate);
-  }
 
   createSlaughterPlace(scene, materials);
 

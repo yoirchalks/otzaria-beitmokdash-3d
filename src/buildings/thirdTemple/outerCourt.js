@@ -4,15 +4,26 @@ import { createMasonry } from "../../architecture/masonry.js";
 import { nameRoom, ordinalF, part } from "../../layout/placement.js";
 import { blockOf, facing } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
-import { OUTER_GATES, createGate, gateWallVoids } from "./gates.js";
+import { opinions } from "../../opinions.js";
+import {
+  GATE_HEIGHTS,
+  OUTER_GATES,
+  createGate,
+  gateWallVoids,
+} from "./gates.js";
 
 const C = T.outerCourt;
 const B = T.balcony;
 const K = T.kitchen;
 const floor = LEVELS.outer;
-const balconyY = floor + T.gate.height;
-const chambersY = balconyY + B.slab;
-const wallTop = chambersY + B.chamberHeight + 1;
+// The balcony stands at the gates' height, and the wall rises past its
+// chambers.
+const levels = (height) => {
+  const balconyY = floor + height;
+  const chambersY = balconyY + B.slab;
+
+  return { balconyY, chambersY, wallTop: chambersY + B.chamberHeight + 1 };
+};
 
 // 40:17-18; Rashi: broken off at the gates, and at the corner courts (R.
 // Shemaya, in TYT 13). Thirty chambers in all; how many to a side is
@@ -35,7 +46,13 @@ const BALCONIES = [
   { side: "west", wall: -C.west, from: -corner, to: corner, count: 6 },
 ];
 
-function createBalcony(parent, materials, { side, wall, from, to, count }) {
+function createBalcony(
+  parent,
+  materials,
+  { side, wall, from, to, count },
+  height,
+) {
+  const { balconyY, chambersY } = levels(height);
   const { box, point } = facing(side, wall);
   const length = (to - from) / count;
   const inside = -B.chamberDepth;
@@ -90,7 +107,7 @@ function createBalcony(parent, materials, { side, wall, from, to, count }) {
       x,
       y: floor,
       z,
-      height: T.gate.height,
+      height,
       radius: 1.1,
       segments: 20,
     });
@@ -181,23 +198,31 @@ export function createOuterCourt(scene, materials) {
     [[C.west, C.east, -1, floor, -C.half, C.half]],
     materials.sapphire,
   );
-  createMasonry(
-    part(scene, "thirdOuterWall"),
-    [[...outline, floor, wallTop, ...depth]],
-    [
-      [C.west, C.east, floor, wallTop, -C.half, C.half],
-      ...OUTER_GATES.flatMap(gateWallVoids),
-    ],
-    materials.stone,
-  );
+  opinions(scene, "thirdGateHeight", (group, option) => {
+    const height = GATE_HEIGHTS[option];
+    const gates = OUTER_GATES.map((gate) => ({ ...gate, height }));
+    const { wallTop } = levels(height);
 
-  for (const gate of OUTER_GATES) {
-    createGate(part(scene, gate.id), materials, gate);
-  }
+    createMasonry(
+      part(group, "thirdOuterWall"),
+      [[...outline, floor, wallTop, ...depth]],
+      [
+        [C.west, C.east, floor, wallTop, -C.half, C.half],
+        ...gates.flatMap(gateWallVoids),
+      ],
+      materials.stone,
+    );
 
-  const balconies = part(scene, "thirdBalcony");
+    for (const gate of gates) {
+      createGate(part(group, gate.id), materials, gate);
+    }
 
-  for (const balcony of BALCONIES) createBalcony(balconies, materials, balcony);
+    const balconies = part(group, "thirdBalcony");
+
+    for (const balcony of BALCONIES) {
+      createBalcony(balconies, materials, balcony, height);
+    }
+  });
 
   createKitchens(scene, materials);
 }

@@ -47,11 +47,11 @@ function nameCells(parent, { side, floor, ulamOutside }, box) {
 
 // The openings a gate makes in the court's wall. 40:16; Rashi: the cells have
 // windows into the court too.
-export function gateWallVoids({ side, wall, floor }) {
+export function gateWallVoids({ side, wall, floor, height = G.height }) {
   const { box } = facing(side, wall);
 
   return [
-    box(0, T.wall, floor, floor + G.height, -G.halfWidth, G.halfWidth),
+    box(0, T.wall, floor, floor + height, -G.halfWidth, G.halfWidth),
     ...cells
       .flatMap(([a0, a1]) =>
         bothSides((a0 + a1) / 2 - 0.3, (a0 + a1) / 2 + 0.3),
@@ -111,6 +111,7 @@ export function createGate(
     stone = "marble",
     leaves = "gold",
     frame = "ekdach",
+    height = G.height,
   },
 ) {
   const { box, point } = facing(side, wall);
@@ -120,7 +121,7 @@ export function createGate(
     : [-G.ulamDepth, 0];
   const pillarsAt = ulamOutside ? u1 + G.pillarRadius : u0 - G.pillarRadius;
   const front = ulamOutside ? u1 + 2 * G.pillarRadius : CELLS_OUT;
-  const ceiling = floor + G.height;
+  const ceiling = floor + height;
 
   // Each part of the gate has its own entry in the info panel.
   const id = ulamOutside ? "thirdInnerGate" : "thirdOuterGate";
@@ -185,7 +186,9 @@ export function createGate(
     [1.2, G.ulamHalf + 2.5, ulamOuter],
   ]) {
     for (const [w0, w1] of bothSides(a0, a1)) {
-      voids.push(box(u - half, u + half, floor + 30, floor + 36, w0, w1));
+      voids.push(
+        box(u - half, u + half, floor + height * 0.6, floor + height * 0.72, w0, w1),
+      );
     }
   }
 
@@ -241,7 +244,7 @@ export function createGate(
 
     blockOf(
       parent,
-      box(0.5, 0.5 + G.halfWidth, floor, floor + G.height, ...leaf),
+      box(0.5, 0.5 + G.halfWidth, floor, ceiling, ...leaf),
       materials[leaves],
     );
   }
@@ -258,6 +261,12 @@ export function createGate(
     );
   }
 }
+
+// 40:15, "fifty amot": Rashi, the gate's height; Radak, its length, for
+// the verses give no gate a height, and in the Second Temple the gates were
+// ten wide and twenty high (Middot 2:3). Reconstruction: under Radak the
+// gates are twenty high, and the balcony and walls follow them.
+export const GATE_HEIGHTS = { rashi: G.height, radak: 20 };
 
 export const OUTER_GATES = [
   // Pesikta deRav Kahana 18:5: the eastern gate is of one pearl.

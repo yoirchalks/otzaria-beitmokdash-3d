@@ -425,6 +425,28 @@ export const DISPUTES = {
     ],
   },
 
+  thirdGateHeight: {
+    title: "גובה השערים",
+    structures: [
+      "thirdOuterGateEast",
+      "thirdOuterGate",
+      "thirdInnerGateEast",
+      "thirdInnerGate",
+    ],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: חמשים אמה גובה השער",
+        ref: "רש״י יחזקאל מ:טו",
+      },
+      {
+        id: "radak",
+        label: "רד״ק: חמשים אמה הן מידת האורך; והגובה עשרים, כבבית שני",
+        ref: "רד״ק יחזקאל מ:טו",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

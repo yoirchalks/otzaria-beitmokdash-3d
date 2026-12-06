@@ -237,13 +237,46 @@ export function createGate(
     materials[frame],
   );
 
-  for (const sign of [-1, 1]) {
-    createPillar(
-      pillarsPart,
-      materials.carvedStone,
-      point(pillarsAt, sign * (G.ulamHalf + G.pillarRadius)),
-      floor,
-    );
+  const tall = (group) => {
+    for (const sign of [-1, 1]) {
+      createPillar(
+        group,
+        materials.carvedStone,
+        point(pillarsAt, sign * (G.ulamHalf + G.pillarRadius)),
+        floor,
+      );
+    }
+  };
+
+  // 40:14, "pillars sixty amot": Rashi, two pillars sixty high; Malbim, of
+  // the outer court's gates, sixty pillars of an amah, an amah apart, along
+  // the wall from where the cells end, in line with them. Reconstruction:
+  // thirty to either side, round, as high as the cells.
+  if (ulamOutside) {
+    tall(pillarsPart);
+  } else {
+    opinions(pillarsPart, "gatePillars", (group, option) => {
+      if (option === "rashi") {
+        tall(group);
+
+        return;
+      }
+
+      const out = (thick + CELLS_OUT) / 2;
+      const shaft = new THREE.CylinderGeometry(0.45, 0.5, G.cellsHeight, 12);
+
+      for (const sign of [-1, 1]) {
+        for (let i = 0; i < 30; i++) {
+          const [x, z] = point(out, sign * (CELLS_END + 1.5 + 2 * i));
+          const mesh = new THREE.Mesh(shaft, materials.carvedStone);
+
+          mesh.position.set(x, floor + G.cellsHeight / 2, z);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          group.add(mesh);
+        }
+      }
+    });
   }
 
   // The leaves, open against the sides of the opening, or shut.

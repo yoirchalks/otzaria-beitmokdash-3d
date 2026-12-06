@@ -766,6 +766,24 @@ export const DISPUTES = {
     ],
   },
 
+  gatePillars: {
+    title: "האילים ששים אמה",
+    structures: ["thirdGatePillars", "thirdOuterGate", "thirdOuterGateEast"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: אילנות עגולים של אבני גזית, עוביים שתי אמות וגובהם ששים",
+        ref: "רש״י יחזקאל מ:יד",
+      },
+      {
+        id: "malbim",
+        label:
+          "מלבי״ם: ששים אילים של אמה, ובין איל לאיל אמה, ממקום כלות התאים",
+        ref: "מלבי״ם, יחזקאל מ:יד",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

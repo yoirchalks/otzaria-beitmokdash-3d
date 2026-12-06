@@ -17,9 +17,9 @@ const finish = (material) => (color) => ({
   color: new THREE.Color(color),
   material,
 });
-const matte = finish(matteMaterial);
-const metal = finish(metalMaterial);
-const smooth = finish(smoothMaterial);
+export const matte = finish(matteMaterial);
+export const metal = finish(metalMaterial);
+export const smooth = finish(smoothMaterial);
 
 export const P = {
   wood: matte(0x8a6139),

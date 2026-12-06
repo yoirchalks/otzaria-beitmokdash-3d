@@ -144,6 +144,11 @@ function upperWindowVoids() {
   );
 }
 
+// 6:20: the Devir twenty high. Rashi: its upper storey lower than the
+// Heichal's. Bava Batra 98b, R. Chanina: the twenty are counted from the
+// edge of the keruvim upward, so the Devir is thirty, as the House.
+const DEVIR_HEIGHTS = { rashi: H.devirHeight, rabbiChanina: H.heichalHeight };
+
 const door = ({ half, height }, x0, x1) => [x0, x1, 0, height, -half, half];
 
 const DOORS = {
@@ -266,10 +271,7 @@ function createHeichal(house, materials) {
 
   createMasonry(
     heichal,
-    [
-      [H.west, cellsEast, ground, 0, -bodyHalf, bodyHalf],
-      [H.cellEast, H.heichalEast, 0, cellsRoof, -lowerHalf, lowerHalf],
-    ],
+    [[H.west, cellsEast, ground, 0, -bodyHalf, bodyHalf]],
     VOIDS,
     materials.stone,
   );
@@ -278,27 +280,40 @@ function createHeichal(house, materials) {
   // whole House, thirty to the first ceiling and upper storeys above;
   // Metzudat David, perhaps the Ulam alone, the House being thirty.
   // Reconstruction: for Metzudat David, an amah of roof and the parapet
-  // above the thirty.
-  opinions(heichal, "firstHeight", (group, option) => {
+  // above the thirty. Within each, the Devir's height (see DEVIR_HEIGHTS).
+  opinions(heichal, "firstHeight", (tall, option) => {
     const top =
       option === "rashi" ? H.top : H.heichalHeight + 1 + H.parapet;
 
-    createMasonry(
-      group,
-      [[towerWest, H.heichalEast, cellsRoof, top, -towerHalf, towerHalf]],
-      [
-        ...VOIDS,
+    opinions(tall, "firstDevirHeight", (group, devirOption) => {
+      createMasonry(
+        group,
         [
-          towerWest + 1,
-          H.heichalEast,
-          top - H.parapet,
-          top,
-          1 - towerHalf,
-          towerHalf - 1,
+          [H.cellEast, H.heichalEast, 0, cellsRoof, -lowerHalf, lowerHalf],
+          [towerWest, H.heichalEast, cellsRoof, top, -towerHalf, towerHalf],
         ],
-      ],
-      materials.stone,
-    );
+        [
+          ...VOIDS,
+          [
+            H.devirWest,
+            H.devirEast,
+            0,
+            DEVIR_HEIGHTS[devirOption],
+            -H.half,
+            H.half,
+          ],
+          [
+            towerWest + 1,
+            H.heichalEast,
+            top - H.parapet,
+            top,
+            1 - towerHalf,
+            towerHalf - 1,
+          ],
+        ],
+        materials.stone,
+      );
+    });
   });
 
   createRoom(
@@ -310,15 +325,17 @@ function createHeichal(house, materials) {
     floorGold,
     materials.gold,
   );
-  createRoom(
-    devir,
-    H.devirWest,
-    H.devirEast,
-    H.devirHeight,
-    carved,
-    floorGold,
-    materials.gold,
-  );
+  opinions(devir, "firstDevirHeight", (group, option) => {
+    createRoom(
+      group,
+      H.devirWest,
+      H.devirEast,
+      DEVIR_HEIGHTS[option],
+      carved,
+      floorGold,
+      materials.gold,
+    );
+  });
 
   // 6:31-35: leaves carved and overlaid with gold, shown open: the Heichal's
   // in the thickness of the wall, the Devir's inside (Radak 8:8: they were not

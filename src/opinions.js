@@ -221,6 +221,23 @@ export const DISPUTES = {
     ],
   },
 
+  firstDevirHeight: {
+    title: "גובה הדביר",
+    structures: ["firstDevir"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: עשרים אמה קומתו, ועלית קודש הקדשים נמוכה משל היכל",
+        ref: "מלכים א ו:כ; רש״י מלכים א ו:כ",
+      },
+      {
+        id: "rabbiChanina",
+        label: "רבי חנינא: שלשים כבית; העשרים נמנו משפת כרובים ולמעלה",
+        ref: "בבא בתרא צח:",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

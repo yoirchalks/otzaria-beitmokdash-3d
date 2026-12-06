@@ -25,12 +25,14 @@ export const RINGS = {
   ibnEzra: { poles: "upper", legs: true },
 };
 
-// The Aron, once for each opinion on its rings and on its amah.
-export function createArons(scene, materials, options) {
-  opinions(scene, "aronRings", (rings, ringsOption) => {
-    opinions(rings, "aronAmah", (group, amah) => {
-      createAron(group, materials, { ...options, rings: ringsOption, amah });
+// The Aron, once for each opinion on its amah and on its rings. `beside`
+// builds what stands by it, for each amah.
+export function createArons(scene, materials, options, beside) {
+  opinions(scene, "aronAmah", (measured, amah) => {
+    opinions(measured, "aronRings", (group, rings) => {
+      createAron(group, materials, { ...options, rings, amah });
     });
+    beside?.(measured, amah);
   });
 }
 
@@ -211,12 +213,18 @@ export function createAron(
   }
 }
 
-// Devarim 31:26: the sefer Torah at the side of the Aron. Bava Batra 14b, R.
-// Yehuda: on a board standing out from it. Targum Yonatan: on its right;
-// reconstruction: taken as the south.
-function createSeferTorah(scene, materials) {
+// Devarim 31:26: the sefer Torah at the side of the Aron. Bava Batra 14a-b:
+// R. Meir, inside it, beside the tablets, so not seen; R. Yehuda, on a board
+// standing out from it. Targum Yonatan: in a chest on its right.
+// Reconstruction: the right taken as the south, and the chest standing on
+// the floor. `amah` is the Aron's (see createAron).
+function createSeferTorah(scene, materials, place, amah) {
+  if (place === "rabbiMeir") return;
+
   const T = M.seferTorah;
   const group = part(scene, "mishkanSeferTorah");
+  const aronLength = A.length * (amah === "rabbiYehuda" ? 5 / 6 : 1);
+  const chest = place === "targumYonatan";
   const parchment = new THREE.MeshStandardMaterial({
     color: 0xe6d3a8,
     roughness: 0.9,
@@ -228,8 +236,8 @@ function createSeferTorah(scene, materials) {
 
   group.position.set(
     M.entranceX - (M.parochetFromEntrance + M.length) / 2,
-    T.boardY,
-    -A.length / 2 - T.boardDepth / 2,
+    chest ? T.boardThickness : T.boardY,
+    -aronLength / 2 - T.boardDepth / 2 - (chest ? T.chestGap : 0),
   );
   add(
     group,
@@ -239,6 +247,40 @@ function createSeferTorah(scene, materials) {
     -T.boardThickness / 2,
     0,
   );
+
+  if (chest) {
+    // The chest's walls and lid around the scroll.
+    const height = 2 * T.radius + T.boardThickness;
+    const t = T.boardThickness;
+
+    for (const side of [-1, 1]) {
+      add(
+        group,
+        new THREE.BoxGeometry(T.boardLength, height, t),
+        materials.acacia,
+        0,
+        height / 2,
+        side * (T.boardDepth / 2 - t / 2),
+      );
+      add(
+        group,
+        new THREE.BoxGeometry(t, height, T.boardDepth),
+        materials.acacia,
+        side * (T.boardLength / 2 - t / 2),
+        height / 2,
+        0,
+      );
+    }
+
+    add(
+      group,
+      new THREE.BoxGeometry(T.boardLength, t, T.boardDepth),
+      materials.acacia,
+      0,
+      height + t / 2,
+      0,
+    );
+  }
   rod(
     group,
     [-T.length / 2, T.radius, 0],
@@ -269,8 +311,11 @@ export function createMishkanKeilim(scene, materials) {
   const x = M.entranceX - K.fromEntrance;
   const z = M.width / 2 - K.wallGap;
 
-  createArons(scene, materials);
-  createSeferTorah(scene, materials);
+  createArons(scene, materials, {}, (group, amah) => {
+    opinions(group, "seferTorah", (place, option) => {
+      createSeferTorah(place, materials, option, amah);
+    });
+  });
 
   // Menachot 98b and the Rambam: which way each lies (see heichal/keilim).
   opinions(scene, "keilimDirection", (group, option) => {

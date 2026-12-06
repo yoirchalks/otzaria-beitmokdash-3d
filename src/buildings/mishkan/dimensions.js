@@ -132,6 +132,8 @@ export const MISHKAN = {
     boardDepth: 2.5 * TEFACH,
     boardLength: 7 * TEFACH,
     boardThickness: TEFACH / 4,
+    // Reconstruction: how far Targum Yonatan's chest stands from the Aron.
+    chestGap: 0.3,
   },
 
   // Rashi, Shemot 26:35: the Shulchan and the Menorah 2.5 amot from the

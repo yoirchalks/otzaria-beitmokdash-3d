@@ -135,6 +135,28 @@ export const DISPUTES = {
     ],
   },
 
+  seferTorah: {
+    title: "מקום ספר התורה",
+    structures: ["mishkanAron", "mishkanSeferTorah"],
+    options: [
+      {
+        id: "rabbiYehuda",
+        label: "רבי יהודה: דף היה בולט מן הארון מבחוץ, ושם היה מונח",
+        ref: "בבא בתרא יד.; רש״י דברים לא:כו",
+      },
+      {
+        id: "rabbiMeir",
+        label: "רבי מאיר: בתוך הארון, מצד הלוחות (אינו נראה)",
+        ref: "בבא בתרא יד.; בבא בתרא יד:",
+      },
+      {
+        id: "targumYonatan",
+        label: "תרגום יונתן: בקופסה, מצד ימין של הארון",
+        ref: "תרגום יונתן, דברים לא:כו",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

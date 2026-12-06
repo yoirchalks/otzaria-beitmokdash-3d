@@ -2,6 +2,7 @@ import { createBlock } from "../../buildingBlocks.js";
 import { HOURS } from "../../dailySchedule.js";
 import { createDoubleDoors } from "../doors.js";
 import { AZARAH as A } from "./dimensions.js";
+import { opinions } from "../../opinions.js";
 
 // A wall running east-west at `z`, from `fromX` to `toX`, with openings.
 // Each is `{ x, sill, width, height }`: its centre, the floor level its
@@ -93,41 +94,47 @@ export function createAzarahWalls(scene, materials) {
   const fromX = A.west - t;
   const toX = A.east;
 
-  // Gates, unless a building stands across them (Beit HaMoked), and the
-  // doors through the wall inside the chambers that straddle it.
-  const openings = (side, gates) => [
-    ...gates
-      .filter((gate) => !A.chambers.some((c) => c.overGate === gate.name))
-      .map((gate) => ({
-        x: A.east - gate.fromEast,
-        sill: A.floorLevelAt(gate.fromEast),
-      })),
-    ...A.chambers
-      .filter((c) => c.side === side && c.wallOpening)
-      .map((c) => ({
-        x: A.east - (c.from + c.to) / 2,
-        sill: A.floorLevelAt((c.from + c.to) / 2),
-        ...c.wallOpening,
-      })),
-  ];
+  // The north and south walls, with the openings of the chambers of each
+  // reading of Middot 5:3-4.
+  opinions(scene, "chamberOrder", (group, order) => {
+    const chambers = A.chambersByOrder[order];
 
-  createGatedWall(
-    scene,
-    materials.stone,
-    A.depth / 2 + t / 2,
-    fromX,
-    toX,
-    openings("north", A.northGates),
-  );
+    // Gates, unless a building stands across them (Beit HaMoked), and the
+    // doors through the wall inside the chambers that straddle it.
+    const openings = (side, gates) => [
+      ...gates
+        .filter((gate) => !chambers.some((c) => c.overGate === gate.name))
+        .map((gate) => ({
+          x: A.east - gate.fromEast,
+          sill: A.floorLevelAt(gate.fromEast),
+        })),
+      ...chambers
+        .filter((c) => c.side === side && c.wallOpening)
+        .map((c) => ({
+          x: A.east - (c.from + c.to) / 2,
+          sill: A.floorLevelAt((c.from + c.to) / 2),
+          ...c.wallOpening,
+        })),
+    ];
 
-  createGatedWall(
-    scene,
-    materials.stone,
-    -A.depth / 2 - t / 2,
-    fromX,
-    toX,
-    openings("south", A.southGates),
-  );
+    createGatedWall(
+      group,
+      materials.stone,
+      A.depth / 2 + t / 2,
+      fromX,
+      toX,
+      openings("north", A.northGates),
+    );
+
+    createGatedWall(
+      group,
+      materials.stone,
+      -A.depth / 2 - t / 2,
+      fromX,
+      toX,
+      openings("south", A.southGates),
+    );
+  });
 
   createGateDoors(scene, materials, "north", A.northGates);
   createGateDoors(scene, materials, "south", A.southGates);

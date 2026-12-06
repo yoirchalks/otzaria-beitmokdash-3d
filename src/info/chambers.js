@@ -1,6 +1,8 @@
 // Info panel entries for the chambers of the Azarah (see catalog.js).
 const STRADDLE =
   "בנויה חציה בתוך העזרה וחציה מחוצה לה, על פני החומה; מידותיה ומקומה בין השערים";
+const ORDER =
+  "בנוסח המשנה שלפנינו כל שלש באות במקום חברותיהן; בצפון הפרוה והמדיחין צרות, בין שער הקרבן לבית המוקד";
 
 export const CHAMBERS_CATALOG = {
   lishkatHagazit: {
@@ -10,7 +12,7 @@ export const CHAMBERS_CATALOG = {
       ["שם היתה סנהדרי גדולה של ישראל יושבת ודנה את הכהונה", "מידות ה:ד"],
       ["חציה בקודש וחציה בחול, ופתחים לה לקודש ולחול", "יומא כה."],
     ],
-    reconstruction: [STRADDLE],
+    reconstruction: [STRADDLE, ORDER],
     cholkim: [
       [
         "בנוסח המשנה שלפנינו: שבדרום לשכת העץ, לשכת הגולה ולשכת הגזית",
@@ -27,7 +29,7 @@ export const CHAMBERS_CATALOG = {
         "מידות ה:ד",
       ],
     ],
-    reconstruction: [STRADDLE, "צורת הבור והגלגל"],
+    reconstruction: [STRADDLE, ORDER, "צורת הבור והגלגל"],
     cholkim: [
       [
         "בנוסח המשנה שלפנינו: שבדרום לשכת העץ, לשכת הגולה ולשכת הגזית",
@@ -48,6 +50,7 @@ export const CHAMBERS_CATALOG = {
       "״אחורי שתיהן״ מתפרש כצפונה להן, מחוץ לחומה",
       "מידותיה, ופתחה אל לשכת הגולה",
       "כליה, כלשכת כהן גדול",
+      ORDER,
     ],
     cholkim: [
       [
@@ -130,7 +133,7 @@ export const CHAMBERS_CATALOG = {
       ],
       ["לשכת המלח, שם היו נותנין מלח לקרבן", "מידות ה:ג"],
     ],
-    reconstruction: [STRADDLE],
+    reconstruction: [STRADDLE, ORDER],
     cholkim: [
       [
         "בנוסח המשנה שלפנינו: שבצפון לשכת המלח, לשכת הפרוה ולשכת המדיחים",
@@ -147,7 +150,7 @@ export const CHAMBERS_CATALOG = {
         "מידות ה:ג",
       ],
     ],
-    reconstruction: [STRADDLE, "צורת בית הטבילה שעל הגג"],
+    reconstruction: [STRADDLE, ORDER, "צורת בית הטבילה שעל הגג"],
     cholkim: [
       [
         "בנוסח המשנה שלפנינו: שבצפון לשכת המלח, לשכת הפרוה ולשכת המדיחים",
@@ -161,7 +164,7 @@ export const CHAMBERS_CATALOG = {
     sources: [
       ["ששם היו מדיחין קרבי הקדשים, ומשם מסבה עולה לגג בית הפרוה", "מידות ה:ג"],
     ],
-    reconstruction: [STRADDLE, "המסיבה לגג אינה מוצגת"],
+    reconstruction: [STRADDLE, ORDER, "המסיבה לגג אינה מוצגת"],
     cholkim: [
       [
         "בנוסח המשנה שלפנינו: שבצפון לשכת המלח, לשכת הפרוה ולשכת המדיחים",

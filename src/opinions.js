@@ -678,6 +678,32 @@ export const DISPUTES = {
     ],
   },
 
+  chamberOrder: {
+    title: "מקום הלשכות שבעזרה",
+    structures: [
+      "lishkatHagazit",
+      "lishkatHagolah",
+      "lishkatHaetzimAzarah",
+      "lishkatHamelach",
+      "lishkatHaparvah",
+      "lishkatHamadichin",
+    ],
+    options: [
+      {
+        id: "rambam",
+        label:
+          "רמב״ם: בצפון לשכת הגזית, הגולה והעץ; ובדרום לשכת המלח, הפרוה והמדיחין",
+        ref: "רמב״ם, בית הבחירה ה:יז",
+      },
+      {
+        id: "mishna",
+        label:
+          "נוסח המשנה שלפנינו: בצפון לשכת המלח, הפרוה והמדיחים; ובדרום לשכת העץ, הגולה והגזית",
+        ref: "מידות ה:ג; מידות ה:ד",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

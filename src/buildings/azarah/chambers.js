@@ -6,6 +6,7 @@ import { nameRoom, part } from "../../layout/placement.js";
 import { createDoubleDoors } from "../doors.js";
 import { place } from "../props/shapes.js";
 import { CHAMBER_PROPS } from "./chamberProps.js";
+import { opinions } from "../../opinions.js";
 import { AZARAH as A } from "./dimensions.js";
 
 // Chambers across the north and south walls, in the Azarah's local frame
@@ -121,7 +122,11 @@ function mokedStair(scene, materials, c, x0, floor) {
   const mouth = new THREE.Mesh(new THREE.PlaneGeometry(2, 4), darkness);
 
   mouth.rotation.y = Math.PI / 2;
-  mouth.position.set(west + 0.02, floor - depth + 2, zAt(c.side, (u0 + u1) / 2));
+  mouth.position.set(
+    west + 0.02,
+    floor - depth + 2,
+    zAt(c.side, (u0 + u1) / 2),
+  );
   scene.add(mouth);
 
   const z = [zAt(c.side, u0), zAt(c.side, u1)].sort((a, b) => a - b);
@@ -151,7 +156,16 @@ function createRoom(scene, materials, c) {
 
     createMasonry(scene, [[...base, ...baseZ]], [pit], materials.concrete);
   } else {
-    blockAcross(scene, c.side, x0, x1, baseFrom, u1, ...base.slice(2), materials.concrete);
+    blockAcross(
+      scene,
+      c.side,
+      x0,
+      x1,
+      baseFrom,
+      u1,
+      ...base.slice(2),
+      materials.concrete,
+    );
   }
 
   nameAcross(scene, c.side, x0, x1, u0, u1, floor, floor + height + 1, c.id);
@@ -429,7 +443,11 @@ function createUpperRoom(scene, materials, r) {
 }
 
 export function createAzarahChambers(scene, materials) {
-  for (const c of A.chambers) createRoom(part(scene, c.id), materials, c);
+  opinions(scene, "chamberOrder", (group, order) => {
+    for (const c of A.chambersByOrder[order]) {
+      createRoom(part(group, c.id), materials, c);
+    }
+  });
   for (const r of A.upperRooms)
     createUpperRoom(part(scene, r.id), materials, r);
 }

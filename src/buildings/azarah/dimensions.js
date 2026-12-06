@@ -200,6 +200,27 @@ AZARAH.chambers = [
   },
 ];
 
+// Middot 5:3-4: the Rambam (Beit HaBechirah 5:17) has Gazit, HaGolah and
+// HaEtz in the north and HaMelach, HaParvah and HaMadichin in the south; the
+// printed Mishnah has them the other way about. Reconstruction: under the
+// printed reading each three take the others' places, and in the north
+// HaParvah and HaMadichin are narrowed to stand between the Korban gate and
+// Beit HaMoked.
+const across = (c) => ({ ...c, side: c.side === "north" ? "south" : "north" });
+const PLACES = { lishkatHaparvah: [70, 78], lishkatHamadichin: [78, 87] };
+
+AZARAH.chambersByOrder = {
+  rambam: AZARAH.chambers,
+  mishna: AZARAH.chambers.map((c) => {
+    if (c.id === "beitHamoked") return c;
+
+    const moved = across(c);
+    const place = PLACES[c.id];
+
+    return place ? { ...moved, from: place[0], to: place[1] } : moved;
+  }),
+};
+
 // Upper rooms on the wall over a gate (Middot 1:5: Beit HaNitzotz; Yoma
 // 1:5: the upper room of Beit Avtinas). Which gate Beit Avtinas stood over
 // and the sizes are reconstruction.

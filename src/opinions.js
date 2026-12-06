@@ -331,6 +331,24 @@ export const DISPUTES = {
     ],
   },
 
+  mizbeachAmah: {
+    title: "האמה שבה נמדד המזבח",
+    structures: ["mizbeach", "kevesh", "maarachah", "tapuach"],
+    options: [
+      {
+        id: "rabbiMeir",
+        label:
+          "רבי מאיר: כל האמות בינוניות, חוץ מן הקרן, הסובב והיסוד שבאמה בת חמשה",
+        ref: "כלים יז:י; רמב״ם, בית הבחירה ב:ה-ח",
+      },
+      {
+        id: "rabbiYehuda",
+        label: "רבי יהודה: אמת הבנין ששה טפחים, והמזבח בנין",
+        ref: "כלים יז:י; ברטנורא, כלים יז:י",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

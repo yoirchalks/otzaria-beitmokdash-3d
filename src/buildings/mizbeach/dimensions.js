@@ -67,3 +67,27 @@ export const yesodLedges = (half, inset) => [
 ];
 
 M.yesodLedges = yesodLedges(M.half, M.inset);
+
+// Kelim 17:10: R. Meir, every amah a middling one of six tefachim except
+// the yesod, sovev and horns, which are of five (as above, with the
+// Rambam). R. Yehuda: the amah of a building is six tefachim and of keilim
+// five; the Bartenura: the Mizbeach is a building, so all of it in amot of
+// six. Reconstruction: the red line in the middle of its height.
+export const MIZBEACH_BY_AMAH = {
+  rabbiMeir: M,
+  rabbiYehuda: (() => {
+    const m = {
+      ...M,
+      yesodHeight: 1,
+      sovevRise: 5,
+      topRise: 3,
+      hornHeight: 1,
+    };
+
+    m.sovevHeight = m.yesodHeight + m.sovevRise;
+    m.topHeight = m.sovevHeight + m.topRise;
+    m.redLineHeight = m.topHeight / 2;
+
+    return m;
+  })(),
+};

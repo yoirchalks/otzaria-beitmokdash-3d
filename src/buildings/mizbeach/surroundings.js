@@ -215,5 +215,4 @@ export function createMizbeachSurroundings(scene) {
   createTabaot(scene);
   createNanasim(scene);
   createKeveshTables(scene);
-  createMaarachah(scene);
 }

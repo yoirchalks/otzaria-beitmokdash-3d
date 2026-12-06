@@ -67,3 +67,59 @@ export function createDoubleDoors(
     });
   }
 }
+
+// Middot 4:1, R. Yehuda: doors standing within the doorway, "like an
+// istramita", each leaf of two panels on hinges, folding back on itself as
+// it opens. Two leaves meeting in the middle of an opening at `x`, `z`
+// (the opening runs along Z), hinged at its sides; `inward` is +1 or -1,
+// the way along X they open. Each panel is half a leaf.
+export function createFoldingDoors(
+  parent,
+  material,
+  { x, y, z, width, height, thickness, inward, hours },
+) {
+  const panel = width / 4;
+
+  for (const side of [-1, 1]) {
+    const hinge = new THREE.Group();
+    // Along the leaf: shut, toward the middle; open, the way it opens.
+    const shut = (side * Math.PI) / 2;
+    const open = shut + (inward > 0 ? -1 : 1) * (side * Math.PI) / 2;
+    // Away from the jamb, once open, in the hinge's own Z.
+    const away = open === 0 ? -side : side;
+    const fold = new THREE.Group();
+
+    hinge.position.set(x, y, z + (side * width) / 2);
+    parent.add(hinge);
+    createBlock(
+      hinge,
+      panel,
+      height,
+      thickness,
+      panel / 2,
+      height / 2,
+      0,
+      material,
+    );
+
+    fold.position.set(panel, 0, away * thickness);
+    hinge.add(fold);
+    createBlock(
+      fold,
+      panel,
+      height,
+      thickness,
+      panel / 2,
+      height / 2,
+      0,
+      material,
+    );
+
+    followDay(hinge, (time) => {
+      const t = openness(time, hours);
+
+      hinge.rotation.y = shut + (open - shut) * t;
+      fold.rotation.y = -away * Math.PI * t;
+    });
+  }
+}

@@ -1,3 +1,4 @@
+import { opinions } from "../../opinions.js";
 import { createColumn } from "../../architecture/column.js";
 import { createMasonry } from "../../architecture/masonry.js";
 import { createSlope } from "../../architecture/slope.js";
@@ -335,34 +336,57 @@ function createHeichal(scene, materials, carved) {
   const heichalDoors = part(scene, "thirdHeichalDoors");
   const kodeshDoors = part(scene, "thirdKodeshDoors");
 
-  for (const side of SIDES) {
-    const top = floor + H.heichalDoor.height;
-    const width = H.heichalDoor.half;
+  // Middot 4:1, R. Yehuda: all four within the doorway, hinged half an amah
+  // in from either face, each folded into two panels of two and a half
+  // amot against its jambs.
+  opinions(heichalDoors, "heichalDoors", (group, option) => {
+    for (const side of SIDES) {
+      const top = floor + H.heichalDoor.height;
+      const width = H.heichalDoor.half;
 
-    blockOf(
-      heichalDoors,
-      onSide(side, [
-        H.ulamWest - width,
-        H.ulamWest,
-        floor,
-        top,
-        width - leaf,
-        width,
-      ]),
-      carved,
-    );
-    blockOf(
-      heichalDoors,
-      onSide(side, [
-        H.heichalEast - t - leaf,
-        H.heichalEast - t,
-        floor,
-        top,
-        width,
-        2 * width - t,
-      ]),
-      carved,
-    );
+      if (option === "rabbiYehuda") {
+        for (const [x0, x1] of [
+          [H.ulamWest - 3, H.ulamWest - 0.5],
+          [H.heichalEast + 0.5, H.heichalEast + 3],
+        ]) {
+          blockOf(
+            group,
+            onSide(side, [x0, x1, floor, top, width - 2 * leaf, width]),
+            carved,
+          );
+        }
+
+        continue;
+      }
+
+      blockOf(
+        group,
+        onSide(side, [
+          H.ulamWest - width,
+          H.ulamWest,
+          floor,
+          top,
+          width - leaf,
+          width,
+        ]),
+        carved,
+      );
+      blockOf(
+        group,
+        onSide(side, [
+          H.heichalEast - t - leaf,
+          H.heichalEast - t,
+          floor,
+          top,
+          width,
+          2 * width - t,
+        ]),
+        carved,
+      );
+    }
+  });
+
+  for (const side of SIDES) {
     blockOf(
       kodeshDoors,
       onSide(side, [

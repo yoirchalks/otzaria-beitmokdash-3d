@@ -1,7 +1,7 @@
 import { createBlock } from "../../buildingBlocks.js";
 import { createMasonry } from "../../architecture/masonry.js";
 import { HOURS } from "../../dailySchedule.js";
-import { createDoubleDoors } from "../doors.js";
+import { createDoubleDoors, createFoldingDoors } from "../doors.js";
 import { ALIYAH_VOIDS } from "./aliyah.js";
 import { CELL_VOIDS, HEICHAL_WICKET as W } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
@@ -70,14 +70,6 @@ export function createHeichalBody(scene, materials) {
           halfInside - lining,
           halfInside,
         ],
-        [
-          H.heichalEast - lining,
-          H.heichalEast,
-          doorHeight,
-          inside,
-          -halfInside,
-          halfInside,
-        ],
       ],
       [
         [W.x0, W.x1, 0, W.height, halfInside - lining, halfInside],
@@ -85,6 +77,36 @@ export function createHeichalBody(scene, materials) {
       ],
       gold,
     );
+
+    // The east wall: for the Tanna Kamma, bare behind the inner leaves,
+    // which fold back against it; for R. Yehuda, whose leaves stand in the
+    // doorway, lined to the floor.
+    opinions(group, "heichalDoors", (east, doorsOption) => {
+      createMasonry(
+        east,
+        [
+          [
+            H.heichalEast - lining,
+            H.heichalEast,
+            doorsOption === "rabbiYehuda" ? 0 : doorHeight,
+            inside,
+            -halfInside,
+            halfInside,
+          ],
+        ],
+        [
+          [
+            H.heichalEast - lining,
+            H.heichalEast,
+            0,
+            doorHeight,
+            -halfDoor,
+            halfDoor,
+          ],
+        ],
+        gold,
+      );
+    });
   });
 
   createBlock(
@@ -135,11 +157,35 @@ export function createHeichalBody(scene, materials) {
     hours: HOURS.heichalGate,
   };
 
-  createDoubleDoors(scene, gold, { ...doors, x: H.ulamWest - thickness / 2 });
-  createDoubleDoors(scene, gold, {
-    ...doors,
-    x: H.heichalEast - thickness / 2 - lining,
-    inset: 0,
-    swing: Math.PI,
+  opinions(scene, "heichalDoors", (group, option) => {
+    if (option === "rabbiYehuda") {
+      // R. Yehuda: hinged half an amah in from either face of the wall,
+      // each leaf folding into two and a half amot of its thickness.
+      const folding = { ...doors, z: 0, width: H.heichalDoorWidth };
+
+      createFoldingDoors(group, gold, {
+        ...folding,
+        x: H.ulamWest - 0.5,
+        inward: -1,
+      });
+      createFoldingDoors(group, gold, {
+        ...folding,
+        x: H.heichalEast + 0.5,
+        inward: 1,
+      });
+
+      return;
+    }
+
+    createDoubleDoors(group, gold, {
+      ...doors,
+      x: H.ulamWest - thickness / 2,
+    });
+    createDoubleDoors(group, gold, {
+      ...doors,
+      x: H.heichalEast - thickness / 2 - lining,
+      inset: 0,
+      swing: Math.PI,
+    });
   });
 }

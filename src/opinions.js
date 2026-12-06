@@ -255,6 +255,25 @@ export const DISPUTES = {
     ],
   },
 
+  heichalDoors: {
+    title: "דלתות ההיכל",
+    structures: ["heichal", "thirdHeichalDoors"],
+    options: [
+      {
+        id: "tannaKamma",
+        label:
+          "תנא קמא: החיצונות נפתחות לתוך הפתח, והפנימיות לתוך הבית לכסות אחר הדלתות",
+        ref: "מידות ד:א",
+      },
+      {
+        id: "rabbiYehuda",
+        label:
+          "רבי יהודה: בתוך הפתח היו עומדות, כמין אצטרמיטה, ונקפלות לאחוריהן",
+        ref: "מידות ד:א; ברטנורא, מידות ד:א",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

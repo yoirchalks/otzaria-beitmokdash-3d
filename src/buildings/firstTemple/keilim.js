@@ -4,6 +4,7 @@ import {
   createMizbeachHazahav,
   createShulchan,
   DIRECTIONS,
+  SHULCHAN_OPINIONS,
 } from "../heichal/keilim/index.js";
 import { opinions } from "../../opinions.js";
 import { createAron } from "../mishkan/keilim.js";
@@ -19,10 +20,16 @@ export function createKeilim(house, materials) {
   opinions(keilim, "keilimDirection", (group, option) => {
     const [direction, orientation] = DIRECTIONS[option];
 
-    createShulchan(group, materials, {
-      id: "firstShulchanMoshe",
-      at: { x: K.moshe, z: K.middle },
-      direction,
+    opinions(group, "shulchanMeasure", (table, measureOption) => {
+      const [measure, levonah] = SHULCHAN_OPINIONS[measureOption];
+
+      createShulchan(table, materials, {
+        id: "firstShulchanMoshe",
+        at: { x: K.moshe, z: K.middle },
+        direction,
+        measure,
+        levonah,
+      });
     });
     createMenorah(group, materials, {
       id: "firstMenorahMoshe",

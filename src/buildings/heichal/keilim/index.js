@@ -48,9 +48,24 @@ export function createShulchan(
     bread: withBread = true,
     // Its length east-west, or north-south.
     direction = "eastWest",
+    // Menachot 11:5: "rabbiMeir" or "rabbiYehuda" (see SHULCHAN_MEASURES).
+    measure = "rabbiMeir",
+    // Where the frankincense stands: on the stacks, or between them as
+    // Abba Shaul says.
+    levonah = "onStacks",
   } = {},
 ) {
-  const s = { ...K.shulchan, height };
+  const s = {
+    ...K.shulchan,
+    height,
+    ...(measure === "rabbiYehuda" && SHULCHAN_MEASURES.rabbiYehuda),
+  };
+
+  // Rabbi Yehuda's amah of five tefachim makes the table smaller, unless
+  // a model gives its own height.
+  if (measure === "rabbiYehuda" && height !== K.shulchan.height) {
+    s.height = height;
+  }
   const group = placed(scene, id, at);
 
   if (direction !== "eastWest") group.rotation.y = Math.PI / 2;
@@ -202,14 +217,23 @@ export function createShulchan(
     // Vayikra 24:7: frankincense on each stack, in a gold bowl (bazach)
     // with one long handle, standing on the floor of the top loaf. The
     // handle reaches out over the open side, toward the end of the table.
-    // Shape is reconstruction.
-    const bowlY = loafY[s.loavesPerStack - 1] + t;
+    // Menachot 11:5, Abba Shaul: the two bowls stood in the gap between
+    // the stacks, on the table, their handles toward its sides
+    // (reconstruction). Shape is reconstruction.
+    const between = levonah === "between";
+    const bowlY = between ? s.height : loafY[s.loavesPerStack - 1] + t;
     const bowlHeight = TEFACH * 0.6;
     const bowlRadius = TEFACH;
     const handleLength = 4 * TEFACH;
     const bazach = new THREE.Group();
 
-    bazach.position.set(dx * centre, bowlY, 0);
+    if (between) {
+      bazach.position.set(0, bowlY, (dx * s.width) / 4);
+      bazach.rotation.y = (dx * Math.PI) / 2;
+    } else {
+      bazach.position.set(dx * centre, bowlY, 0);
+    }
+
     group.add(bazach);
     mesh(
       bazach,
@@ -487,6 +511,29 @@ function createEvenShetiyah(scene) {
   mesh(group, geometry, rock, 0, e.height / 2, 0);
 }
 
+// Menachot 11:5: Rabbi Meir's table is twelve tefachim by six, the loaves
+// folded up two tefachim at each end with two tefachim of air between the
+// stacks (KEILIM.shulchan). Rabbi Yehuda measures the table in amot of five
+// tefachim (Menachot 97a), ten by five and seven and a half high; the
+// loaves fold up two and a half and fill its length with no gap.
+const SHULCHAN_MEASURES = {
+  rabbiYehuda: {
+    length: 10 * TEFACH,
+    width: 5 * TEFACH,
+    height: 7.5 * TEFACH,
+    loafTurnUp: 2.5 * TEFACH,
+    stackGap: 0,
+  },
+};
+
+// The opinions on the measure of the Shulchan (Menachot 11:5): [measure,
+// where the frankincense stands].
+export const SHULCHAN_OPINIONS = {
+  rabbiMeir: ["rabbiMeir", "onStacks"],
+  abbaShaul: ["rabbiMeir", "between"],
+  rabbiYehuda: ["rabbiYehuda", "onStacks"],
+};
+
 // Menachot 98b: Rabbi lays them east-west, R. Elazar b. R. Shimon
 // north-south. The Rambam (Beit HaBechirah 3:12) lays the Shulchan along the
 // house and the Menorah's lamps across it. [Shulchan, Menorah] for each.
@@ -500,7 +547,11 @@ export function createHeichalKeilim(scene, materials) {
   opinions(scene, "keilimDirection", (group, option) => {
     const [shulchan, menorah] = DIRECTIONS[option];
 
-    createShulchan(group, materials, { direction: shulchan });
+    opinions(group, "shulchanMeasure", (table, measureOption) => {
+      const [measure, levonah] = SHULCHAN_OPINIONS[measureOption];
+
+      createShulchan(table, materials, { direction: shulchan, measure, levonah });
+    });
     createMenorah(group, materials, { orientation: menorah });
   });
 

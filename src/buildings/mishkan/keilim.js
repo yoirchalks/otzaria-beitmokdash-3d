@@ -5,6 +5,7 @@ import {
   createMizbeachHazahav,
   createShulchan,
   DIRECTIONS,
+  SHULCHAN_OPINIONS,
 } from "../heichal/keilim/index.js";
 import { MISHKAN as M } from "./dimensions.js";
 import { KEILIM as HEICHAL_KEILIM } from "../heichal/keilim/dimensions.js";
@@ -219,11 +220,17 @@ export function createMishkanKeilim(scene, materials) {
     const { length, width } = HEICHAL_KEILIM.shulchan;
     const across = direction === "eastWest" ? width : length;
 
-    createShulchan(group, materials, {
-      id: "mishkanShulchan",
-      // Half its breadth further in, so its edge is 2.5 amot from the wall.
-      at: { x, z: z - across / 2 },
-      direction,
+    opinions(group, "shulchanMeasure", (table, measureOption) => {
+      const [measure, levonah] = SHULCHAN_OPINIONS[measureOption];
+
+      createShulchan(table, materials, {
+        id: "mishkanShulchan",
+        // Half its breadth further in, so its edge is 2.5 amot from the wall.
+        at: { x, z: z - across / 2 },
+        direction,
+        measure,
+        levonah,
+      });
     });
     createMenorah(group, materials, {
       id: "mishkanMenorah",

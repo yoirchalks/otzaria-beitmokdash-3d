@@ -35,6 +35,30 @@ export const DISPUTES = {
     ],
   },
 
+  shulchanMeasure: {
+    title: "מידת השולחן וסידור הלחם",
+    structures: ["shulchan", "mishkanShulchan", "firstShulchanMoshe"],
+    options: [
+      {
+        id: "rabbiMeir",
+        label:
+          "רבי מאיר: השולחן שנים עשר על ששה, כופל טפחיים מכאן ומכאן, וטפחיים ריוח באמצע",
+        ref: "מנחות יא:ה",
+      },
+      {
+        id: "abbaShaul",
+        label: "אבא שאול: שם, בריוח שבין המערכות, היו נותנין שני בזיכי לבונה",
+        ref: "מנחות יא:ה",
+      },
+      {
+        id: "rabbiYehuda",
+        label:
+          "רבי יהודה: השולחן עשרה על חמשה, כופל טפחיים ומחצה מכאן ומכאן, וארכו ממלא כל רחבו של שולחן",
+        ref: "מנחות יא:ה; מנחות צז.",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

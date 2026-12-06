@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createBlock } from "../../buildingBlocks.js";
 import { part } from "../../layout/placement.js";
+import { opinions } from "../../opinions.js";
 import { HEICHAL as H } from "./dimensions.js";
 
 // The edge of the roof, as strips [x0, x1, z0, z1] that follow the
@@ -29,43 +30,22 @@ function parapetStrips() {
   return strips;
 }
 
-// Middot 4:6: a parapet of 3 amot, and on it the kaleh orev, an amah of
-// iron that kept birds from settling on the Heichal. Rambam, Beit
-// HaBechirah 4:3: on top of the parapet, all around. Its form follows Rashi
-// (Arakhin 6a): iron plates set with spikes an amah high. The Rambam has a
-// sword-like blade instead.
-export function createParapet(scene, materials) {
-  const kalehOrev = part(scene, "kalehOrev");
-  const top = H.roofHeight + H.parapetHeight;
+// Rashi (Arakhin 6a, Menachot 107a): iron plates of an amah by an amah,
+// set with spikes an amah high, laid on the top of the parapet.
+function spikedPlates(kalehOrev, materials, top) {
   const plate = 0.06;
   const step = H.spikeSpacing;
   const spikes = [];
 
   for (const [x0, x1, z0, z1] of parapetStrips()) {
-    const width = x1 - x0;
-    const depth = z1 - z0;
-    const x = (x0 + x1) / 2;
-    const z = (z0 + z1) / 2;
-
-    createBlock(
-      scene,
-      width,
-      H.parapetHeight,
-      depth,
-      x,
-      H.roofHeight + H.parapetHeight / 2,
-      z,
-      materials.stone,
-    );
-
     createBlock(
       kalehOrev,
-      width,
+      x1 - x0,
       plate,
-      depth,
-      x,
+      z1 - z0,
+      (x0 + x1) / 2,
       top + plate / 2,
-      z,
+      (z0 + z1) / 2,
       materials.iron,
     );
 
@@ -95,4 +75,63 @@ export function createParapet(scene, materials) {
   mesh.raycast = () => {};
 
   kalehOrev.add(mesh);
+}
+
+// The Rambam (Beit HaBechirah 4:3, and on Middot 4:6) and the Bartenura:
+// a plate of iron an amah high, sharp as a sword, standing on the parapet
+// all around. Reconstruction: its thickness, and that it runs along the
+// middle of the parapet's top.
+function blade(kalehOrev, materials, top) {
+  const thickness = 0.05;
+
+  for (const [x0, x1, z0, z1] of parapetStrips()) {
+    const alongX = x1 - x0 >= z1 - z0;
+
+    createBlock(
+      kalehOrev,
+      alongX ? x1 - x0 : thickness,
+      H.kalehOrevHeight,
+      alongX ? thickness : z1 - z0,
+      (x0 + x1) / 2,
+      top + H.kalehOrevHeight / 2,
+      (z0 + z1) / 2,
+      materials.iron,
+    );
+  }
+}
+
+// Middot 4:6: a parapet of 3 amot, and on it the kaleh orev, an amah of
+// iron that kept birds from settling on the Heichal, making up the 100.
+// Rabbi Yehuda: the kaleh orev was not counted in the measure, and the
+// parapet alone was 4; the kaleh orev is shown above it (reconstruction).
+// Each opinion, and each form of the kaleh orev, is built so that either
+// can be shown (see opinions.js).
+export function createParapet(scene, materials) {
+  opinions(scene, "parapet", (group, option) => {
+    const height =
+      option === "rabbiYehuda"
+        ? H.parapetHeight + H.kalehOrevHeight
+        : H.parapetHeight;
+    const top = H.roofHeight + height;
+
+    for (const [x0, x1, z0, z1] of parapetStrips()) {
+      createBlock(
+        group,
+        x1 - x0,
+        height,
+        z1 - z0,
+        (x0 + x1) / 2,
+        H.roofHeight + height / 2,
+        (z0 + z1) / 2,
+        materials.stone,
+      );
+    }
+
+    const kalehOrev = part(group, "kalehOrev");
+
+    opinions(kalehOrev, "kalehOrevForm", (form, option) => {
+      if (option === "rambam") blade(form, materials, top);
+      else spikedPlates(form, materials, top);
+    });
+  });
 }

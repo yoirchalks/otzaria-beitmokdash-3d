@@ -377,6 +377,54 @@ export const DISPUTES = {
     ],
   },
 
+  mishkanBoards: {
+    title: "עובי הקרשים ומידת היריעות",
+    structures: [
+      "mishkanBoards",
+      "mishkanBars",
+      "mishkanCurtains",
+      "mishkanTent",
+    ],
+    options: [
+      {
+        id: "rabbiNechemia",
+        label:
+          "רבי נחמיה: כשם שמלמטן עוביין אמה, כך מלמעלן; מתגלה אמה של קרשים",
+        ref: "שבת צח:",
+      },
+      {
+        id: "rabbiYehuda",
+        label:
+          "רבי יהודה: מלמטן עוביין אמה, ומלמעלן כלין והולכין עד כאצבע; מתגלה אמה של אדנים, ויריעות העזים מכסות אותה",
+        ref: "שבת צח:",
+      },
+    ],
+  },
+
+  mishkanCovers: {
+    title: "המכסים שעל האוהל",
+    structures: ["mishkanCovers"],
+    options: [
+      {
+        id: "two",
+        label:
+          "רבי יהודה בגמרא: שני מכסאות, אחד של עורות אילים מאדמים ואחד של עורות תחשים",
+        ref: "שבת כח.",
+      },
+      {
+        id: "one",
+        label: "רבי נחמיה בגמרא: מכסה אחד היה, ודומה כמין תלא אילן, ססגונא",
+        ref: "שבת כח.",
+      },
+      {
+        id: "halves",
+        label:
+          "רש״י בשם רבי יהודה: מכסה אחד, חציו עורות אילים וחציו עורות תחשים",
+        ref: "רש״י שמות כו:יד",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

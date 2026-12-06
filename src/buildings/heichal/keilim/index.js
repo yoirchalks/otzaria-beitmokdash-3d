@@ -4,7 +4,7 @@ import { followDay, HOURS } from "../../../dailySchedule.js";
 import { createLampFlames } from "../../mizbeach/fire.js";
 import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { opinions } from "../../../opinions.js";
-import { KEILIM as K, TEFACH } from "./dimensions.js";
+import { ETZBA, KEILIM as K, TEFACH } from "./dimensions.js";
 
 function mesh(parent, geometry, material, x, y, z) {
   const m = new THREE.Mesh(geometry, material);

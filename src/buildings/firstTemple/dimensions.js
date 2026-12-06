@@ -85,7 +85,6 @@ export const PAROCHET = {
   bulgeRadius: 0.42,
 };
 
-const A = MISHKAN.aron;
 const aronX = (HOUSE.devirEast + HOUSE.devirWest) / 2;
 
 export const ARON = {

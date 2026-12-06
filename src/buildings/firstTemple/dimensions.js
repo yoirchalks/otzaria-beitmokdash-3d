@@ -1,4 +1,3 @@
-import { MISHKAN } from "../mishkan/dimensions.js";
 import { MIZBEACH, yesodLedges } from "../mizbeach/dimensions.js";
 
 // The Temple Shlomo built: I Kings 6-8 and II Chronicles 3-6, as Rashi

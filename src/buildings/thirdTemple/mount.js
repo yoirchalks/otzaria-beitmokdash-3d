@@ -10,7 +10,10 @@ import {
   groundAt,
   hillsAt,
   riverWidth,
+  withGround,
 } from "./landscape.js";
+import { opinions } from "../../opinions.js";
+import { EAST_STEPS } from "./gates.js";
 
 const M = T.mount;
 const half = M.size / 2;
@@ -131,12 +134,26 @@ function createWaters(parent, { water: material }) {
     river,
     [outside, south],
     [M.slopeEast, south],
-    [groundAt(outside) + lift, lift],
+    [groundAt(outside) + lift, groundAt(M.slopeEast) + lift],
     1,
     1.5,
   );
-  stretch(river, [M.slopeEast, south], [half, south], [lift, lift * 4], 1.5, 40);
-  stretch(river, [half, south], [EDGE, south], [lift * 4, 1], 40, 40);
+  stretch(
+    river,
+    [M.slopeEast, south],
+    [half, south],
+    [groundAt(M.slopeEast) + lift, groundAt(half) + lift * 4],
+    1.5,
+    40,
+  );
+  stretch(
+    river,
+    [half, south],
+    [EDGE, south],
+    [groundAt(half) + lift * 4, hillsAt(EDGE, south) + 1],
+    40,
+    40,
+  );
 
   // Down the mountain, a little over the ground.
   for (let i = 1; i < RINGS.length; i++) {
@@ -153,10 +170,18 @@ function createWaters(parent, { water: material }) {
   }
 }
 
+// Under Malbim's seven steps in the east (see EAST_STEPS), the top of the
+// mount is no lower anywhere than at the gates. Reconstruction.
 export function createMount(scene, materials) {
   const mount = part(scene, "thirdMount");
 
-  createLandscape(mount, materials);
-  createWall(part(mount, "thirdMountWall"), materials);
-  createWaters(scene, materials);
+  opinions(mount, "thirdEastSteps", (group, option) => {
+    const level = LEVELS.outer - EAST_STEPS[option] * T.step;
+
+    withGround(Math.max(level, 0), () => {
+      createLandscape(group, materials);
+      createWall(part(group, "thirdMountWall"), materials);
+      createWaters(group, materials);
+    });
+  });
 }

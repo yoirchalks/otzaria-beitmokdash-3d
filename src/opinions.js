@@ -784,6 +784,23 @@ export const DISPUTES = {
     ],
   },
 
+  thirdEastSteps: {
+    title: "המעלות לשער המזרחי",
+    structures: ["thirdOuterGateSteps", "thirdOuterGateEast", "thirdMount"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: שתים עשרה מעלות לשער המזרחי, כבבית שני",
+        ref: "רש״י יחזקאל מ:ו",
+      },
+      {
+        id: "malbim",
+        label: "מלבי״ם: אף לשער המזרחי שבע מעלות, כבצפון ובדרום",
+        ref: "מלבי״ם, יחזקאל מ:ו",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

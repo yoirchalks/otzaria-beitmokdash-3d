@@ -307,17 +307,30 @@ export function createGate(
   }
 
   const stepsHalf = ulamOutside ? ulamOuter : CELLS_START;
+  const lay = (group, count) => {
+    for (let i = 1; i < count; i++) {
+      const out = front + (i - 1) * T.step;
 
-  for (let i = 1; i < steps; i++) {
-    const out = front + (i - 1) * T.step;
+      blockOf(
+        group,
+        box(out, out + T.step, base, floor - i * T.step, -stepsHalf, stepsHalf),
+        materials.carvedStone,
+      );
+    }
+  };
 
-    blockOf(
-      stepsPart,
-      box(out, out + T.step, base, floor - i * T.step, -stepsHalf, stepsHalf),
-      materials.carvedStone,
+  if (side === "east" && !ulamOutside) {
+    opinions(stepsPart, "thirdEastSteps", (group, option) =>
+      lay(group, EAST_STEPS[option]),
     );
+  } else {
+    lay(stepsPart, steps);
   }
 }
+
+// Rashi 40:6: twelve steps to the outer court's eastern gate, from Middot
+// 2:3; Malbim 40:6: seven, as in the north and the south (40:22, 40:26).
+export const EAST_STEPS = { rashi: 12, malbim: 7 };
 
 // 40:15, "fifty amot": Rashi, the gate's height; Radak, its length, for
 // the verses give no gate a height, and in the Second Temple the gates were

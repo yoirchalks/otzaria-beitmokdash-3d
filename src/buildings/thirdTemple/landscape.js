@@ -11,11 +11,26 @@ const wallOuter = M.size / 2 + M.wall;
 // falls away.
 export const EDGE = wallOuter + M.migrash;
 
+// The lowest the top of the mount goes, while a variant of it is built (see
+// withGround).
+let least = 0;
+
+// Build with the top of the mount no lower than `level`.
+export function withGround(level, build) {
+  least = level;
+
+  try {
+    build();
+  } finally {
+    least = 0;
+  }
+}
+
 // Height of the top of the mount, which rises to the west.
 export function groundAt(x) {
   const t = (M.slopeEast - x) / (M.slopeEast - M.slopeWest);
 
-  return Math.min(Math.max(t, 0), 1) * M.rise;
+  return Math.max(Math.min(Math.max(t, 0), 1) * M.rise, least);
 }
 
 // Height outside the open space. Distances are measured along the line from
@@ -37,8 +52,7 @@ export function hillsAt(x, z) {
   );
 }
 
-const unique = (values) =>
-  [...new Set(values)].sort((a, b) => a - b);
+const unique = (values) => [...new Set(values)].sort((a, b) => a - b);
 
 // Rashi 42:20: thirty-six squares of five hundred amot, warp and woof. Bands
 // of paving mark them; each is the size of the Second Temple's mount.
@@ -85,8 +99,16 @@ function createTop(parent, materials) {
         new THREE.Float32BufferAttribute(values.flat(), size),
       );
 
-    set("position", corners.map(([x, z]) => [x, groundAt(x), z]), 3);
-    set("uv", corners.map(([x, z]) => [x / tileWidth, z / tileHeight]), 2);
+    set(
+      "position",
+      corners.map(([x, z]) => [x, groundAt(x), z]),
+      3,
+    );
+    set(
+      "uv",
+      corners.map(([x, z]) => [x / tileWidth, z / tileHeight]),
+      2,
+    );
     geometry.setIndex(
       Array.from({ length: corners.length / 4 }, (_, i) =>
         [0, 1, 2, 0, 2, 3].map((k) => i * 4 + k),
@@ -104,7 +126,14 @@ function createTop(parent, materials) {
 // Distances outward at which the slopes are sampled.
 export const RINGS = [
   ...Array.from({ length: 33 }, (_, i) => i * 60),
-  2100, 2350, 2650, 3000, 3500, 4200, 5500, 8000,
+  2100,
+  2350,
+  2650,
+  3000,
+  3500,
+  4200,
+  5500,
+  8000,
 ];
 
 // Rashi 40:2: "a very high mountain", as it will be.

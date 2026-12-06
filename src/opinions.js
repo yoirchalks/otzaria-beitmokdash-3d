@@ -187,6 +187,23 @@ export const DISPUTES = {
     ],
   },
 
+  yamKnobs: {
+    title: "הפקעים שתחת שפת הים",
+    structures: ["firstYam"],
+    options: [
+      {
+        id: "knobs",
+        label: "רש״י, כתרגום יונתן: וצורת ביעין",
+        ref: "רש״י מלכים א ז:כד",
+      },
+      {
+        id: "oxHeads",
+        label: "מצודת דוד: ודמות בקרים, הפקעים עשויים כראשי בקרים",
+        ref: "דברי הימים ב ד:ג; מצודת דוד, דברי הימים ב ד:ג",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

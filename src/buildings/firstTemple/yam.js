@@ -112,14 +112,43 @@ function buildYam(scene, materials, z) {
   water.castShadow = false;
 
   // 7:24; Rashi: two rows of knobs on the square part, ten amot to a side.
-  const knob = new THREE.SphereGeometry(0.17, 10, 8);
+  // II Chronicles 4:3, "the likeness of oxen"; Metzudat David: the knobs
+  // were made like oxen's heads. Reconstruction: their size and form.
+  opinions(yam, "yamKnobs", (group, option) => {
+    const make = option === "oxHeads" ? oxHead : sphereKnob;
 
-  for (const y of [round - 0.35, round - 0.8]) {
-    for (let d = -4.75; d < 5; d += 0.5) {
-      for (const side of [-1, 1]) {
-        add(yam, knob, copper, d, y, side * Y.half);
-        add(yam, knob, copper, side * Y.half, y, d);
+    for (const y of [round - 0.35, round - 0.8]) {
+      for (let d = -4.75; d < 5; d += 0.5) {
+        for (const side of [-1, 1]) {
+          make(group, copper, d, y, side * Y.half, side > 0 ? 0 : Math.PI);
+          make(group, copper, side * Y.half, y, d, (side * Math.PI) / 2);
+        }
       }
     }
+  });
+}
+
+const knob = new THREE.SphereGeometry(0.17, 10, 8);
+
+function sphereKnob(parent, copper, x, y, z) {
+  add(parent, knob, copper, x, y, z);
+}
+
+const muzzle = new THREE.BoxGeometry(0.22, 0.26, 0.2);
+const horn = new THREE.ConeGeometry(0.035, 0.16, 6);
+
+// A small ox's head standing out from the wall, `turn` toward its face.
+function oxHead(parent, copper, x, y, z, turn) {
+  const head = new THREE.Group();
+
+  head.position.set(x, y, z);
+  head.rotation.y = turn;
+  parent.add(head);
+  add(head, muzzle, copper, 0, 0, 0.1);
+
+  for (const side of [-1, 1]) {
+    const mesh = add(head, horn, copper, side * 0.12, 0.17, 0.06);
+
+    mesh.rotation.z = -side * 0.6;
   }
 }

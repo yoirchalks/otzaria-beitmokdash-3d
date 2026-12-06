@@ -9,7 +9,7 @@ import { instrumentStore, instrumentTable } from "../props/instruments.js";
 import { place } from "../props/shapes.js";
 import { altarTools } from "../props/stores.js";
 import { blockOf, facing, onSide } from "./boxes.js";
-import { LEVELS, THIRD as T } from "./dimensions.js";
+import { LEVELS, THIRD as T, THIRD_ALTARS } from "./dimensions.js";
 import { opinions } from "../../opinions.js";
 import {
   GATE_HEIGHTS,
@@ -179,12 +179,15 @@ function createDukhan(scene, materials) {
 }
 
 function createMizbeach(scene, materials) {
-  const mizbeach = part(scene, "thirdMizbeach");
+  opinions(scene, "thirdAltar", (group, option) => {
+    const mizbeach = part(group, "thirdMizbeach");
+    const M = THIRD_ALTARS[option];
 
-  mizbeach.position.y = floor;
-  createAltar(mizbeach, materials, T.mizbeach);
-  createRamp(part(mizbeach, "thirdKevesh"), materials, T.mizbeach);
-  createMaarachah(mizbeach, T.mizbeach.topHeight);
+    mizbeach.position.y = floor;
+    createAltar(mizbeach, materials, M);
+    createRamp(part(mizbeach, "thirdKevesh"), materials, M);
+    createMaarachah(mizbeach, M.topHeight);
+  });
 }
 
 export function createInnerCourt(scene, materials) {

@@ -87,6 +87,16 @@ export function createAltar(scene, materials, M = MIZBEACH) {
     }
   }
 
+  // Malbim, Yechezkel 43:13: in the Third Temple a ridge a zeret wide stands
+  // out in its place. Reconstruction: its thickness.
+  if (M.zeret) {
+    const ridge = sovevSize + 2 * M.zeret;
+
+    createBlock(scene, ridge, 0.25, ridge, 0, M.redLineHeight, 0, material);
+
+    return;
+  }
+
   // Red line around the middle.
   const redLine = new THREE.Mesh(
     new THREE.BoxGeometry(sovevSize + 0.04, M.redLineWidth, sovevSize + 0.04),

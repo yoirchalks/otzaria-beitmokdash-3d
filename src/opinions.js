@@ -447,6 +447,29 @@ export const DISPUTES = {
     ],
   },
 
+  thirdAltar: {
+    title: "אמות המזבח",
+    structures: ["thirdMizbeach", "thirdKevesh"],
+    options: [
+      {
+        id: "tyt",
+        label: "צורת בית המקדש: כל המידות באמה של ששה טפחים",
+        ref: "צורת בית המקדש, לז",
+      },
+      {
+        id: "rashi",
+        label: "רש״י: היסוד והסובב והקרנות באמה בת חמשה",
+        ref: "רש״י יחזקאל מג:יג",
+      },
+      {
+        id: "malbim",
+        label:
+          "מלבי״ם: כניסת היסוד והסובב באמה בת חמשה, ובמקום חוט הסיקרא גבול בולט זרת",
+        ref: "מלבי״ם, יחזקאל מג:יג",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

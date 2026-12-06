@@ -1,4 +1,4 @@
-import { MIZBEACH } from "../mizbeach/dimensions.js";
+import { MIZBEACH, yesodLedges } from "../mizbeach/dimensions.js";
 
 // The Temple Yechezkel saw (chapters 40-47), as Rashi explains it and the
 // Tosafot Yom Tov works it out in Tzurat Beit HaMikdash ("TYT" below, by
@@ -150,4 +150,36 @@ export const HOUSE = {
   storeyHeight: 11,
   cellCeiling: 10,
   cellsRoof: 34,
+};
+
+// 43:13, "in amot, an amah and a handbreadth": the TYT, every amah of six;
+// Rashi, the yesod, the sovev and the horns in amot of five (Menachot 97b);
+// Malbim, the recesses of the yesod and the sovev in amot of five, as the
+// Rambam, and "its border a zeret" a ridge at the middle in place of the red
+// line. Reconstruction: under Rashi the red line an amah below the sovev.
+const FIVE = 5 / 6;
+const altarOf = (changes) => {
+  const m = { ...THIRD.mizbeach, ...changes };
+
+  m.sovevHeight = m.yesodHeight + m.sovevRise;
+  m.topHeight = m.sovevHeight + m.topRise;
+  m.yesodLedges = yesodLedges(m.half, m.inset);
+
+  return m;
+};
+
+export const THIRD_ALTARS = {
+  tyt: THIRD.mizbeach,
+  rashi: (() => {
+    const m = altarOf({
+      yesodHeight: 2 * FIVE,
+      sovevRise: 4 * FIVE,
+      hornHeight: FIVE,
+    });
+
+    m.redLineHeight = m.sovevHeight - 1;
+
+    return m;
+  })(),
+  malbim: altarOf({ inset: FIVE, zeret: 0.5 }),
 };

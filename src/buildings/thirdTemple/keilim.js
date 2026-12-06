@@ -25,12 +25,14 @@ export function createKeilim(scene, materials) {
     const [direction, orientation] = DIRECTIONS[option];
 
     // 41:22; Rashi: the Shulchan, of wood, three amot high and two long.
-    createShulchan(group, materials, {
-      id: "thirdShulchan",
-      at: { x, z },
-      height: 3,
-      material: materials.wood,
-      direction,
+    // Malbim: that is the golden altar, and the Shulchan is as Moshe's.
+    opinions(group, "thirdTable", (shown, table) => {
+      createShulchan(shown, materials, {
+        id: "thirdShulchan",
+        at: { x, z },
+        ...(table === "rashi" && { height: 3, material: materials.wood }),
+        direction,
+      });
     });
     createMenorahs(group, materials, {
       id: "thirdMenorah",
@@ -38,9 +40,14 @@ export function createKeilim(scene, materials) {
       orientation,
     });
   });
-  createMizbeachHazahav(keilim, materials, {
-    id: "thirdMizbeachHazahav",
-    at: { x: x + 3, z: 0 },
+  // Malbim 41:22: three amot high and two long, of wood to be overlaid with
+  // gold. Reconstruction: two wide, as it is long.
+  opinions(keilim, "thirdTable", (group, table) => {
+    createMizbeachHazahav(group, materials, {
+      id: "thirdMizbeachHazahav",
+      at: { x: x + 3, z: 0 },
+      ...(table === "malbim" && { size: { side: 2, height: 3 } }),
+    });
   });
 
   // TYT 60.

@@ -532,9 +532,9 @@ export function createMenorah(
 export function createMizbeachHazahav(
   scene,
   materials,
-  { id = "mizbeachHazahav", at = K.at.mizbeachHazahav } = {},
+  { id = "mizbeachHazahav", at = K.at.mizbeachHazahav, size = {} } = {},
 ) {
-  const a = K.mizbeachHazahav;
+  const a = { ...K.mizbeachHazahav, ...size };
   const group = placed(scene, id, at);
   const gold = materials.gold;
 

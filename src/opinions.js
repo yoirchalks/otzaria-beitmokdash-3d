@@ -488,6 +488,24 @@ export const DISPUTES = {
     ],
   },
 
+  thirdTable: {
+    title: "המזבח עץ שלוש אמות גבוה",
+    structures: ["thirdShulchan", "thirdMizbeachHazahav"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: זה השולחן, וקרוי מזבח שמכפר כמזבח",
+        ref: "רש״י יחזקאל מא:כב",
+      },
+      {
+        id: "malbim",
+        label:
+          "מלבי״ם: זה מזבח הקטורת, והעץ עתיד להצטפות זהב; והשולחן כשל משה",
+        ref: "מלבי״ם, יחזקאל מא:כב; רד״ק, יחזקאל מא:כב",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

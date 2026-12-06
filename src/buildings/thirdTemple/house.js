@@ -3,12 +3,7 @@ import { opinions } from "../../opinions.js";
 import { createColumn } from "../../architecture/column.js";
 import { createMasonry } from "../../architecture/masonry.js";
 import { createSlope } from "../../architecture/slope.js";
-import {
-  STOREYS,
-  nameRoom,
-  ordinalF,
-  part,
-} from "../../layout/placement.js";
+import { STOREYS, nameRoom, ordinalF, part } from "../../layout/placement.js";
 import { blockOf, onSide } from "./boxes.js";
 import { createCarvedGold } from "./carvings.js";
 import { HOUSE as H, LEVELS, THIRD as T } from "./dimensions.js";
@@ -196,15 +191,35 @@ function createUlam(scene, materials) {
   // 41:26: palms on the shoulders, under the windows.
   const shoulders = part(scene, "thirdUlamShoulders");
 
+  // Rashi: on either side of the doorway; Malbim: on either side of each
+  // window; Metzudat David: capitals like palms on the doorposts.
+  // Reconstruction: their size, and how far from the windows.
+  opinions(shoulders, "ulamPalms", (group, option) => {
+    for (const side of SIDES) {
+      const palm = (z, y, height) =>
+        createPalmRelief(group, materials.carvedStone, {
+          x: H.east,
+          y,
+          z,
+          height,
+        });
+
+      if (option === "malbim") {
+        palm(side * 12.5, floor, 44);
+        palm(side * 18.5, floor, 44);
+      } else if (option === "metzudat") {
+        const top = floor + H.ulamDoor.height;
+
+        palm(side * (H.ulamDoor.half + 1), top - 8, 8);
+      } else {
+        palm(side * 15.5, floor, 30);
+      }
+    }
+  });
+
   for (const side of SIDES) {
     const [x0, , ...rest] = shoulderWindow;
 
-    createPalmRelief(shoulders, materials.carvedStone, {
-      x: H.east,
-      y: floor,
-      z: side * 15.5,
-      height: 30,
-    });
     createPane(
       shoulders,
       materials,
@@ -280,7 +295,14 @@ function createHeichal(scene, materials, carved) {
     for (const side of SIDES) {
       nameRoom(
         heichal,
-        onSide(side, [x - 1.5, x + 1.5, roof + 1.5, roof + 5.5, 9.9, towerHalf]),
+        onSide(side, [
+          x - 1.5,
+          x + 1.5,
+          roof + 1.5,
+          roof + 5.5,
+          9.9,
+          towerHalf,
+        ]),
         "thirdHeichalWindows",
       );
       createPane(
@@ -319,12 +341,7 @@ function createHeichal(scene, materials, carved) {
     );
   };
 
-  room(
-    heichal,
-    part(scene, "thirdCarvings"),
-    H.heichalWest,
-    H.heichalEast,
-  );
+  room(heichal, part(scene, "thirdCarvings"), H.heichalWest, H.heichalEast);
 
   const kodesh = part(scene, "thirdKodesh");
 

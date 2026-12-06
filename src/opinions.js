@@ -524,6 +524,28 @@ export const DISPUTES = {
     ],
   },
 
+  ulamPalms: {
+    title: "התמרים שבכתפות האולם",
+    structures: ["thirdUlamShoulders"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: לשתי עברי הפתח",
+        ref: "רש״י יחזקאל מא:כו",
+      },
+      {
+        id: "malbim",
+        label: "מלבי״ם: משני צידי כל חלון היו תמרים לנוי",
+        ref: "מלבי״ם, יחזקאל מא:כו",
+      },
+      {
+        id: "metzudat",
+        label: "מצודת דוד: כותרות בצורת אילני תמר על המזוזות",
+        ref: "מצודת דוד, יחזקאל מא:כו",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

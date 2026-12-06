@@ -31,7 +31,7 @@ function kohenHediot() {
 
   michnasayim(figure);
   ktonet(figure);
-  avnet(figure);
+  avnet(figure, { hediot: true });
   migbaat(figure);
 
   return figure;

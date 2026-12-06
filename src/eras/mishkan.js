@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createMishkan } from "../buildings/mishkan/index.js";
 import { MISHKAN as M } from "../buildings/mishkan/dimensions.js";
 import { placeStructure } from "../layout/index.js";
+import { createMishkanPeople } from "../buildings/people/mishkan.js";
 
 const halfCourt = M.court.length / 2;
 const gateX = halfCourt + M.court.gateDistance;
@@ -68,6 +69,8 @@ function build(group, materials) {
     materials,
     { x: 0, y: 0, z: 0 },
   );
+
+  createMishkanPeople(group);
 
   return coverings;
 }

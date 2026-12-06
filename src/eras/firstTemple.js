@@ -10,6 +10,7 @@ import {
 } from "../buildings/firstTemple/dimensions.js";
 import { createFirstTemple } from "../buildings/firstTemple/index.js";
 import { placeStructure } from "../layout/index.js";
+import { createFirstTemplePeople } from "../buildings/people/firstTemple.js";
 
 const floor = LEVELS.house;
 const { inner, outer } = COURTS;
@@ -78,6 +79,8 @@ function build(group, materials) {
     y: 0,
     z: 0,
   });
+
+  createFirstTemplePeople(group);
 }
 
 export const firstTemple = {

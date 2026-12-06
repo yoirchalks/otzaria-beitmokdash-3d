@@ -23,6 +23,7 @@ export const C = {
   cloak: matte(0x75644f),
   rope: matte(0x5a4630),
   wood: matte(0x7a5634),
+  silver: metal(0xd5d8dc),
   // Undyed and dyed wool and linen for the people's own clothes.
   cloths: [
     matte(0xb9a27a),
@@ -223,6 +224,13 @@ export function hold(figure, kind) {
       rotation: [Math.PI / 2, 0, 0],
       scale: [0.12, 0.45, 0.12],
     });
+  } else if (kind === "trumpet") {
+    // Bamidbar 10:2: of silver. Held forward from the mouth; its size is
+    // reconstruction.
+    arm.rotation.x = -1.9;
+    arm.rotation.z = -RIGHT * 0.35;
+    add(own, rod, C.silver, [0, 0.15, 0], { scale: [0.035, 1.3, 0.035] });
+    add(own, cone, C.silver, [0, -0.6, 0], { scale: [0.14, 0.25, 0.14] });
   } else {
     add(own, rod, C.wood, [0, 0.4, 0.05], { scale: [0.045, 3.6, 0.045] });
   }

@@ -1,4 +1,4 @@
-import { createFigure, finishFigure } from "./figure.js";
+import { C, ROBE, createFigure, finishFigure, piece, robe, sleeves } from "./figure.js";
 import {
   avnet,
   choshen,
@@ -20,8 +20,8 @@ export const NORTH = 0;
 export const SOUTH = Math.PI;
 export const EAST = Math.PI / 2;
 
-export function kohenHediot() {
-  const figure = createFigure("kohenHediot");
+export function kohenHediot(id = "kohenHediot") {
+  const figure = createFigure(id);
 
   michnasayim(figure);
   ktonet(figure);
@@ -32,8 +32,8 @@ export function kohenHediot() {
 }
 
 // Rashi, Shemot 28:4: the avnet over the ktonet, the ephod over the me'il.
-export function kohenGadol() {
-  const figure = createFigure("kohenGadol");
+export function kohenGadol(id = "kohenGadol") {
+  const figure = createFigure(id);
 
   michnasayim(figure);
   ktonet(figure);
@@ -65,18 +65,29 @@ export function put(parent, figure, [x, y, z], turn = 0) {
 }
 
 // A Yisrael, and a woman, in their own clothes.
-export function yisrael(colours) {
-  const figure = createFigure("yisrael");
+export function yisrael(colours, id = "yisrael") {
+  const figure = createFigure(id);
 
   ownClothes(figure, colours);
 
   return figure;
 }
 
-export function woman(colours) {
-  const figure = createFigure("isha", { beard: false });
+export function woman(colours, id = "isha") {
+  const figure = createFigure(id, { beard: false });
 
   womanClothes(figure, colours);
+
+  return figure;
+}
+
+// Avodah Zarah 34a: in the seven days of the miluim Moshe served in a white
+// robe, one without a hem.
+export function moshe() {
+  const figure = createFigure("moshe");
+
+  robe(piece(figure.body, "moshe"), ROBE, C.linen);
+  sleeves(figure, "moshe", C.linen);
 
   return figure;
 }

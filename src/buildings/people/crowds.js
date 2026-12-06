@@ -38,7 +38,7 @@ const YN = ELEVATIONS.ezratNashim;
 const WEST = -EAST;
 
 // The clothes of each, in turn, so that a crowd is not all alike.
-function colours(i) {
+export function colours(i) {
   const { cloths } = C;
 
   return {
@@ -50,7 +50,7 @@ function colours(i) {
 }
 
 // Walking one route, spread evenly round it.
-function spread(group, make, route, count, plan) {
+export function spread(group, make, route, count, plan) {
   const length = lengthOf(route);
 
   for (let i = 0; i < count; i++) {
@@ -61,7 +61,7 @@ function spread(group, make, route, count, plan) {
   }
 }
 
-const daytime = (from, to) => (hours) => (during(hours, from, to) ? "round" : 0);
+export const daytime = (from, to) => (hours) => (during(hours, from, to) ? "round" : 0);
 
 // Zevachim 6:3: all who go up to the Mizbeach go up by the right, go
 // round, and come down by the left. The ramp follows the Mizbeach's

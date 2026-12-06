@@ -4,8 +4,11 @@ import {
   createMenorah,
   createMizbeachHazahav,
   createShulchan,
+  DIRECTIONS,
 } from "../heichal/keilim/index.js";
 import { MISHKAN as M } from "./dimensions.js";
+import { KEILIM as HEICHAL_KEILIM } from "../heichal/keilim/dimensions.js";
+import { opinions } from "../../opinions.js";
 import { add, rod } from "./shapes.js";
 
 const A = M.aron;
@@ -210,12 +213,24 @@ export function createMishkanKeilim(scene, materials) {
   createAron(scene, materials);
   createSeferTorah(scene, materials);
 
-  createShulchan(scene, materials, {
-    id: "mishkanShulchan",
-    // Half its width further in, so its edge is 2.5 amot from the wall.
-    at: { x, z: z - 0.5 },
+  // Menachot 98b and the Rambam: which way each lies (see heichal/keilim).
+  opinions(scene, "keilimDirection", (group, option) => {
+    const [direction, orientation] = DIRECTIONS[option];
+    const { length, width } = HEICHAL_KEILIM.shulchan;
+    const across = direction === "eastWest" ? width : length;
+
+    createShulchan(group, materials, {
+      id: "mishkanShulchan",
+      // Half its breadth further in, so its edge is 2.5 amot from the wall.
+      at: { x, z: z - across / 2 },
+      direction,
+    });
+    createMenorah(group, materials, {
+      id: "mishkanMenorah",
+      at: { x, z: -z },
+      orientation,
+    });
   });
-  createMenorah(scene, materials, { id: "mishkanMenorah", at: { x, z: -z } });
   createMizbeachHazahav(scene, materials, {
     id: "mishkanMizbeachHazahav",
     at: { x: M.entranceX - K.mizbeachFromEntrance, z: 0 },

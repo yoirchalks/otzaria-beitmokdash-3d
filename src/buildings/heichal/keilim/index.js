@@ -490,7 +490,7 @@ function createEvenShetiyah(scene) {
 // Menachot 98b: Rabbi lays them east-west, R. Elazar b. R. Shimon
 // north-south. The Rambam (Beit HaBechirah 3:12) lays the Shulchan along the
 // house and the Menorah's lamps across it. [Shulchan, Menorah] for each.
-const DIRECTIONS = {
+export const DIRECTIONS = {
   rebbi: ["eastWest", "eastWest"],
   rabbiElazar: ["northSouth", "northSouth"],
   rambam: ["eastWest", "northSouth"],

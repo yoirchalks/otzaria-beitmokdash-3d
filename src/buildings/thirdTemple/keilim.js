@@ -3,7 +3,9 @@ import {
   createMenorah,
   createMizbeachHazahav,
   createShulchan,
+  DIRECTIONS,
 } from "../heichal/keilim/index.js";
+import { opinions } from "../../opinions.js";
 import { createAron } from "../mishkan/keilim.js";
 import { HOUSE as H, LEVELS } from "./dimensions.js";
 
@@ -18,14 +20,24 @@ export function createKeilim(scene, materials) {
   keilim.position.y = LEVELS.house + 0.05;
   scene.add(keilim);
 
-  // 41:22; Rashi: the Shulchan, of wood, three amot high and two long.
-  createShulchan(keilim, materials, {
-    id: "thirdShulchan",
-    at: { x, z },
-    height: 3,
-    material: materials.wood,
+  // Menachot 98b and the Rambam: which way each lies (see heichal/keilim).
+  opinions(keilim, "keilimDirection", (group, option) => {
+    const [direction, orientation] = DIRECTIONS[option];
+
+    // 41:22; Rashi: the Shulchan, of wood, three amot high and two long.
+    createShulchan(group, materials, {
+      id: "thirdShulchan",
+      at: { x, z },
+      height: 3,
+      material: materials.wood,
+      direction,
+    });
+    createMenorah(group, materials, {
+      id: "thirdMenorah",
+      at: { x, z: -z },
+      orientation,
+    });
   });
-  createMenorah(keilim, materials, { id: "thirdMenorah", at: { x, z: -z } });
   createMizbeachHazahav(keilim, materials, {
     id: "thirdMizbeachHazahav",
     at: { x: x + 3, z: 0 },

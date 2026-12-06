@@ -8,7 +8,18 @@ import * as THREE from "three";
 export const DISPUTES = {
   keilimDirection: {
     title: "כיוון השולחן והמנורה",
-    structures: ["shulchan", "menorah"],
+    structures: [
+      "shulchan",
+      "menorah",
+      "mishkanShulchan",
+      "mishkanMenorah",
+      "firstShulchanMoshe",
+      "firstMenorahMoshe",
+      "firstShulchanot",
+      "firstMenorot",
+      "thirdShulchan",
+      "thirdMenorah",
+    ],
     options: [
       { id: "rebbi", label: "רבי: מזרח ומערב", ref: "מנחות צח:" },
       {
@@ -20,6 +31,28 @@ export const DISPUTES = {
         id: "rambam",
         label: "רמב״ם: השולחן לאורך הבית, ונרות המנורה לרוחבו",
         ref: "רמב״ם, בית הבחירה ג:יב",
+      },
+    ],
+  },
+
+  firstAllSet: {
+    title: "השולחנות והמנורות שעשה שלמה",
+    structures: [
+      "firstShulchanMoshe",
+      "firstMenorahMoshe",
+      "firstShulchanot",
+      "firstMenorot",
+    ],
+    options: [
+      {
+        id: "mosheOnly",
+        label: "תנא קמא: אין מסדרין ומדליקין אלא בשל משה",
+        ref: "מנחות צט.",
+      },
+      {
+        id: "all",
+        label: "רבי אלעזר בן שמוע: על כולם היו מסדרין, ובכולן היו מדליקין",
+        ref: "מנחות צט.",
       },
     ],
   },

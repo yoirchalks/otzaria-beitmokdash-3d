@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { createColumn } from "../../architecture/column.js";
 import { createMasonry } from "../../architecture/masonry.js";
-import { nameRoom, ordinalF, part } from "../../layout/placement.js";
+import { STOREYS, nameRoom, ordinalF, part } from "../../layout/placement.js";
 import { blockOf, facing } from "./boxes.js";
 import { LEVELS, THIRD as T } from "./dimensions.js";
 import { opinions } from "../../opinions.js";
@@ -114,6 +114,64 @@ function createBalcony(
   }
 }
 
+// Malbim 40:17-18: a stone pavement raised above the court, along its wall
+// in the east, north and south, six amot wide, from the gates' shoulders;
+// on it ten chambers to a side, five either side of the gate, four amot
+// deep and three storeys high (Malbim 42:6). Reconstruction: shown on this
+// plan, between the gates and the kitchens; the pavement's and storeys'
+// height, and the chambers' doors.
+const LOW = { depth: 6, rise: 1, chamberDepth: 4, storey: 5, count: 5 };
+
+function createLowBalcony(parent, materials, { side, wall, from, to }) {
+  const { box } = facing(side, wall);
+  const length = (to - from) / LOW.count;
+  const y0 = floor + LOW.rise;
+  const inside = -LOW.chamberDepth;
+  const top = y0 + 3 * LOW.storey;
+  const voids = [];
+  const [after, before] =
+    side === "east" ? ["מצפון", "מדרום"] : ["ממזרח", "ממערב"];
+
+  for (let i = 0; i < LOW.count; i++) {
+    const a0 = from + i * length;
+    const middle = a0 + length / 2;
+    // Counted from the gate outward.
+    const n = from > 0 ? i : LOW.count - 1 - i;
+
+    STOREYS.forEach((storey, s) => {
+      const y = y0 + s * LOW.storey;
+
+      nameRoom(
+        parent,
+        box(inside, 0, y, y + LOW.storey, a0, a0 + length),
+        "thirdBalconyChambers",
+        `הלשכה ה${ordinalF(n)} ${from > 0 ? after : before} לשער, ${SIDE_NAMES[side]}, ${storey}`,
+      );
+      voids.push(
+        box(
+          inside + 0.8,
+          -0.8,
+          y,
+          y + LOW.storey - 0.8,
+          a0 + 0.8,
+          a0 + length - 0.8,
+        ),
+        box(inside, inside + 0.8, y, y + 3.5, middle - 1, middle + 1),
+      );
+    });
+  }
+
+  createMasonry(
+    parent,
+    [
+      box(-LOW.depth, 0, floor, y0, from, to),
+      box(inside, 0, y0, top, from, to),
+    ],
+    voids,
+    materials.marble,
+  );
+}
+
 // 46:21-24; Rashi: unroofed, with a course of stone jutting from the walls,
 // holes in it for the pots and a hollow under it for the fire.
 function createKitchens(scene, materials) {
@@ -217,11 +275,18 @@ export function createOuterCourt(scene, materials) {
       createGate(part(group, gate.id), materials, gate);
     }
 
-    const balconies = part(group, "thirdBalcony");
+    // The balcony and its chambers, by the opinions on them.
+    opinions(group, "thirdBalcony", (shown, form) => {
+      const balconies = part(shown, "thirdBalcony");
 
-    for (const balcony of BALCONIES) {
-      createBalcony(balconies, materials, balcony, height);
-    }
+      for (const balcony of BALCONIES) {
+        if (form === "rashi") {
+          createBalcony(balconies, materials, balcony, height);
+        } else if (balcony.side !== "west") {
+          createLowBalcony(balconies, materials, balcony);
+        }
+      }
+    });
   });
 
   createKitchens(scene, materials);

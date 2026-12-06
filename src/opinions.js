@@ -599,6 +599,24 @@ export const DISPUTES = {
     ],
   },
 
+  wicketWay: {
+    title: "הדרך מן הפשפש",
+    structures: ["taim", "heichal"],
+    options: [
+      {
+        id: "tannaKamma",
+        label: "תנא קמא: נכנס לתא, ומן התא להיכל",
+        ref: "מידות ד:ב",
+      },
+      {
+        id: "rabbiYehuda",
+        label:
+          "רבי יהודה: בתוך עוביו של כותל היה מהלך, עד שנמצא עומד בין שני השערים",
+        ref: "מידות ד:ב",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

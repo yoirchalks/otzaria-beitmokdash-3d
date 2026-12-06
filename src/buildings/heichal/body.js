@@ -3,7 +3,7 @@ import { createMasonry } from "../../architecture/masonry.js";
 import { HOURS } from "../../dailySchedule.js";
 import { createDoubleDoors, createFoldingDoors } from "../doors.js";
 import { ALIYAH_VOIDS } from "./aliyah.js";
-import { CELL_VOIDS, HEICHAL_WICKET as W } from "./cellLayout.js";
+import { CELL_VOIDS, HEICHAL_WICKET as W, WICKET } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
 import { createWindows, windowVoids } from "./windows.js";
 import { opinions } from "../../opinions.js";
@@ -29,22 +29,42 @@ export function createHeichalBody(scene, materials) {
 
   // The walls, pierced by the windows of each opinion.
   opinions(scene, "heichalWindows", (group, option) => {
-    createMasonry(
-      group,
-      [
-        [H.towerWest, H.cellsEast, -H.baseHeight, h, -tower, tower],
-        // The wall between the Ulam and the Heichal, and the cells beside it.
-        [H.cellsEast, H.ulamWest, 0, h, -halfBody, halfBody],
-      ],
-      [
-        [H.kodeshWest, H.heichalEast, 0, inside, -halfInside, halfInside],
-        [H.heichalEast, H.ulamWest, 0, doorHeight, -halfDoor, halfDoor],
-        ...CELL_VOIDS,
-        ...ALIYAH_VOIDS,
-        ...windowVoids(option),
-      ],
-      materials.stone,
-    );
+    // Middot 4:2: from the northern wicket the tanna kamma has him go into
+    // the cell and from it to the Heichal; R. Yehuda, along a way within
+    // the wall's thickness, until he stands between the two doors.
+    // Reconstruction: its width and height, in the middle of the wall.
+    opinions(group, "wicketWay", (walls, way) => {
+      const middle = (H.heichalEast + H.ulamWest) / 2;
+
+      createMasonry(
+        walls,
+        [
+          [H.towerWest, H.cellsEast, -H.baseHeight, h, -tower, tower],
+          // The wall between the Ulam and the Heichal, and the cells beside it.
+          [H.cellsEast, H.ulamWest, 0, h, -halfBody, halfBody],
+        ],
+        [
+          [H.kodeshWest, H.heichalEast, 0, inside, -halfInside, halfInside],
+          [H.heichalEast, H.ulamWest, 0, doorHeight, -halfDoor, halfDoor],
+          ...CELL_VOIDS,
+          ...ALIYAH_VOIDS,
+          ...windowVoids(option),
+          ...(way === "rabbiYehuda"
+            ? [
+                [
+                  middle - 0.6,
+                  middle + 0.6,
+                  0,
+                  4,
+                  halfDoor - 0.5,
+                  WICKET.v0 + 0.5,
+                ],
+              ]
+            : []),
+        ],
+        materials.stone,
+      );
+    });
 
     if (option === "rashi") createWindows(group, materials);
 

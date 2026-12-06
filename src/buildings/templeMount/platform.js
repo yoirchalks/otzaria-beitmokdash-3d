@@ -1,6 +1,7 @@
 import { createBlock } from "../../buildingBlocks.js";
 import { TEMPLE_DIMENSIONS } from "../../constants.js";
 import { CHULDAH } from "./chuldah/dimensions.js";
+import { TADI_EXIT } from "../azarah/tunnel.js";
 
 // Split a rectangle into boxes around rectangular holes, band by band
 // along Z. Rectangles are [minX, maxX, minZ, maxZ].
@@ -30,14 +31,15 @@ function rectanglesAround(bounds, holes) {
   return pieces;
 }
 
-// The paving of the mount, open above the Chuldah passages' stairs.
+// The paving of the mount, open above the Chuldah passages' stairs and the
+// way up from the tunnel by Tadi (closed again where it is not shown).
 export function createTempleMountPlatform(scene, materials) {
   const { templeMountSize, templeMountFloorThickness } = TEMPLE_DIMENSIONS;
   const half = templeMountSize / 2;
 
   const pieces = rectanglesAround(
     [-half, half, -half, half],
-    CHULDAH.pavingHoles,
+    [...CHULDAH.pavingHoles, TADI_EXIT],
   );
 
   for (const [x0, x1, z0, z1] of pieces) {

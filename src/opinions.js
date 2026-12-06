@@ -704,6 +704,25 @@ export const DISPUTES = {
     ],
   },
 
+  mokedTunnel: {
+    title: "המסיבה שמבית המוקד",
+    structures: ["mokedTunnel", "beitHamoked", "tadi"],
+    options: [
+      {
+        id: "tannaKamma",
+        label:
+          "תנא קמא: במסבה ההולכת תחת הבירה, עד שהוא מגיע לבית הטבילה",
+        ref: "מידות א:ט",
+      },
+      {
+        id: "rabbiEliezerBenYaakov",
+        label:
+          "רבי אליעזר בן יעקב: במסבה ההולכת תחת החיל, יוצא והולך לו בטדי",
+        ref: "מידות א:ט",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

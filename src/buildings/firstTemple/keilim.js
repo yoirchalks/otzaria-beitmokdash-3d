@@ -7,7 +7,7 @@ import {
   SHULCHAN_OPINIONS,
 } from "../heichal/keilim/index.js";
 import { opinions } from "../../opinions.js";
-import { createAron } from "../mishkan/keilim.js";
+import { createArons } from "../mishkan/keilim.js";
 import { ARON, KEILIM as K } from "./dimensions.js";
 
 export function createKeilim(house, materials) {
@@ -69,7 +69,7 @@ export function createKeilim(house, materials) {
     id: "firstMizbeachHazahav",
     at: { x: K.mizbeach, z: 0 },
   });
-  createAron(keilim, materials, {
+  createArons(keilim, materials, {
     id: "firstAron",
     x: ARON.x,
     poles: ARON.poles,

@@ -95,6 +95,46 @@ export const DISPUTES = {
     ],
   },
 
+  aronRings: {
+    title: "טבעות הארון",
+    structures: ["mishkanAron", "firstAron", "thirdAron"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: בזוויות העליונות סמוך לכפורת",
+        ref: "רש״י שמות כה:יב",
+      },
+      {
+        id: "ramban",
+        label: "רמב״ן: בזוויות התחתונות, והארון נישא למעלה",
+        ref: "רמב״ן, שמות כה:יב",
+      },
+      {
+        id: "ibnEzra",
+        label: "אבן עזרא: פעמותיו רגליו; הבדים בטבעות העליונות, והתחתונות ליופי",
+        ref: "אבן עזרא, שמות כה:יב",
+      },
+    ],
+  },
+
+  aronAmah: {
+    title: "האמה שבה נמדד הארון",
+    structures: ["mishkanAron", "firstAron", "thirdAron"],
+    options: [
+      {
+        id: "rabbiMeir",
+        label: "רבי מאיר: כל האמות בינוניות, בנות ששה טפחים",
+        ref: "כלים יז:י; סוכה ד:",
+      },
+      {
+        id: "rabbiYehuda",
+        label:
+          "רבי יהודה: אמת כלים חמשה טפחים; ארון וכפורת שמונה טפחים ומחצה",
+        ref: "כלים יז:י; סוכה ד:",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

@@ -6,7 +6,7 @@ import {
   DIRECTIONS,
 } from "../heichal/keilim/index.js";
 import { opinions } from "../../opinions.js";
-import { createAron } from "../mishkan/keilim.js";
+import { createArons } from "../mishkan/keilim.js";
 import { HOUSE as H, LEVELS } from "./dimensions.js";
 
 // TYT 55-57: five amot from the walls, in the inner half of the Heichal, with
@@ -44,7 +44,7 @@ export function createKeilim(scene, materials) {
   });
 
   // TYT 60.
-  createAron(keilim, materials, {
+  createArons(keilim, materials, {
     id: "thirdAron",
     x: (H.kodeshEast + H.kodeshWest) / 2,
   });

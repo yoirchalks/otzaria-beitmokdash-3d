@@ -118,6 +118,8 @@ export const MISHKAN = {
     keruvHeight: 10 * TEFACH,
     // Reconstruction: length of the poles.
     poleLength: 7,
+    // Reconstruction: the height of Ibn Ezra's legs.
+    legHeight: 0.25,
     poleRadius: 0.08,
   },
 

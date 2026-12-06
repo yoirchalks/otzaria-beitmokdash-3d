@@ -13,6 +13,26 @@ import { opinions } from "../../opinions.js";
 import { add, rod } from "./shapes.js";
 
 const A = M.aron;
+const ARON = A;
+
+// Shemot 25:12, "on its four pa'amot": Rashi, at the upper corners by the
+// kapporet; the Ramban, at the lower corners, so that it is carried high;
+// Ibn Ezra, pa'amot are legs, the poles in the upper rings and four more
+// below for beauty.
+export const RINGS = {
+  rashi: { poles: "upper" },
+  ramban: { poles: "lower" },
+  ibnEzra: { poles: "upper", legs: true },
+};
+
+// The Aron, once for each opinion on its rings and on its amah.
+export function createArons(scene, materials, options) {
+  opinions(scene, "aronRings", (rings, ringsOption) => {
+    opinions(rings, "aronAmah", (group, amah) => {
+      createAron(group, materials, { ...options, rings: ringsOption, amah });
+    });
+  });
+}
 
 // One keruv, facing +X, standing on the kapporet. Reconstruction: a plain
 // form without features.
@@ -77,13 +97,46 @@ export function createAron(
     // Bava Batra 99a: ten amot of space on every side of it, so in the middle.
     x = M.entranceX - (M.parochetFromEntrance + M.length) / 2,
     poles = [-A.poleLength / 2, A.poleLength / 2],
+    // Where the rings are: "rashi", "ramban" or "ibnEzra" (see RINGS).
+    rings = "rashi",
+    // The amah it is measured in: "rabbiMeir" (six tefachim) or
+    // "rabbiYehuda" (five).
+    amah = "rabbiMeir",
   } = {},
 ) {
   const group = part(scene, id);
   const gold = materials.gold;
+  // Sukkah 5a-b: in R. Yehuda's amah of five the Aron is seven and a half
+  // tefachim high, with the kapporet eight and a half; the kapporet is a
+  // tefach in either.
+  const k = amah === "rabbiYehuda" ? 5 / 6 : 1;
+  const A = {
+    ...ARON,
+    length: ARON.length * k,
+    width: ARON.width * k,
+    height: ARON.height * k,
+  };
+  const ring = RINGS[rings];
+  const raised = ring.legs ? A.legHeight : 0;
   const lid = A.height + A.kapporet;
 
-  group.position.set(x, 0, 0);
+  group.position.set(x, raised, 0);
+
+  // Ibn Ezra: it stood on four legs. Reconstruction: their size.
+  if (ring.legs) {
+    for (const dx of [-1, 1]) {
+      for (const dz of [-1, 1]) {
+        add(
+          group,
+          new THREE.BoxGeometry(0.12, raised, 0.12),
+          gold,
+          dx * (A.width / 2 - 0.06),
+          -raised / 2,
+          dz * (A.length / 2 - 0.06),
+        );
+      }
+    }
+  }
 
   // Menachot 98a: its length across the width of the house.
   add(
@@ -118,22 +171,27 @@ export function createAron(
       side * (A.length / 2 + rim / 2),
     );
 
-    // Rashi, Shemot 25:12: rings at the upper corners, the poles along the
-    // breadth with the Aron's length between them.
-    const poleY = A.height - 0.25;
+    // Rashi, Shemot 25:12: rings at the corners, the poles along the
+    // breadth with the Aron's length between them; at the upper corners,
+    // or as the Ramban says at the lower.
+    const poleY = ring.poles === "upper" ? A.height - 0.25 : 0.25;
     const poleZ = side * (A.length / 2 + A.poleRadius + 0.04);
+    // Ibn Ezra: four more rings below, for beauty.
+    const ringYs = ring.legs ? [poleY, 0.25] : [poleY];
 
-    for (const x of [-1, 1]) {
-      const ring = add(
-        group,
-        new THREE.TorusGeometry(A.poleRadius + 0.03, 0.03, 8, 20),
-        gold,
-        x * (A.width / 2 - 0.12),
-        poleY,
-        poleZ,
-      );
+    for (const y of ringYs) {
+      for (const x of [-1, 1]) {
+        const torus = add(
+          group,
+          new THREE.TorusGeometry(A.poleRadius + 0.03, 0.03, 8, 20),
+          gold,
+          x * (A.width / 2 - 0.12),
+          y,
+          poleZ,
+        );
 
-      ring.rotation.y = Math.PI / 2;
+        torus.rotation.y = Math.PI / 2;
+      }
     }
 
     rod(
@@ -211,7 +269,7 @@ export function createMishkanKeilim(scene, materials) {
   const x = M.entranceX - K.fromEntrance;
   const z = M.width / 2 - K.wallGap;
 
-  createAron(scene, materials);
+  createArons(scene, materials);
   createSeferTorah(scene, materials);
 
   // Menachot 98b and the Rambam: which way each lies (see heichal/keilim).

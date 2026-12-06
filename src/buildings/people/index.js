@@ -6,73 +6,15 @@ import { PRECINCT_BOUNDS as P } from "../../layout/precinctBounds.js";
 import { AZARAH as A } from "../azarah/dimensions.js";
 import { HEICHAL as H } from "../heichal/dimensions.js";
 import { postPositions } from "../templeMount/precinct/guardPosts.js";
-import { createFigure, finishFigure, hold, C } from "./figure.js";
-import {
-  avnet,
-  choshen,
-  ephod,
-  ktonet,
-  leviClothes,
-  meil,
-  michnasayim,
-  migbaat,
-  mitznefet,
-  tzitz,
-} from "./garments.js";
+import { C, hold } from "./figure.js";
+import { kohenHediot, kohenGadol, levi, put, NORTH, SOUTH, EAST } from "./dress.js";
+import { byDay, createCrowds } from "./crowds.js";
 import { during, walk } from "./walking.js";
 
 // The people of the Second Temple: the Kohen Gadol, kohanim and Levi'im,
 // in their garments, at the work the sources give them. Where each stands
 // and walks, and when, is reconstruction within the order the sources
 // give (see info/people.js).
-
-function kohenHediot() {
-  const figure = createFigure("kohenHediot");
-
-  michnasayim(figure);
-  ktonet(figure);
-  avnet(figure, { hediot: true });
-  migbaat(figure);
-
-  return figure;
-}
-
-// Rashi, Shemot 28:4: the avnet over the ktonet, the ephod over the me'il.
-function kohenGadol() {
-  const figure = createFigure("kohenGadol");
-
-  michnasayim(figure);
-  ktonet(figure);
-  avnet(figure);
-  meil(figure);
-  ephod(figure);
-  choshen(figure);
-  mitznefet(figure);
-  tzitz(figure);
-
-  return figure;
-}
-
-function levi(id = "levi", colours) {
-  const figure = createFigure(id);
-
-  leviClothes(figure, colours);
-
-  return figure;
-}
-
-function put(parent, figure, [x, y, z], turn = 0) {
-  finishFigure(figure);
-  figure.root.position.set(x, y, z);
-  figure.root.rotation.y = turn;
-  parent.add(figure.root);
-
-  return figure;
-}
-
-const NORTH = 0;
-const SOUTH = Math.PI;
-const EAST = Math.PI / 2;
 
 // A wait that covers a gate's swing at any clock speed.
 const swingHours = (least) => Math.max(least, clockHours(SWING_SECONDS + 1));
@@ -292,6 +234,10 @@ export function createPeople(scene) {
   // the Mizbeach's ramp.
   const kiyor = POSITIONS.kiyor;
 
-  put(group, kohenHediot(), [kiyor.x, YK, kiyor.z - 4.5], NORTH);
-  put(group, kohenHediot(), [POSITIONS.mizbeach.x - 11, YK, cz - 52], EAST);
+  byDay(group, (day) => {
+    put(day, kohenHediot(), [kiyor.x, YK, kiyor.z - 4.5], NORTH);
+    put(day, kohenHediot(), [POSITIONS.mizbeach.x - 11, YK, cz - 52], EAST);
+  });
+
+  createCrowds(group);
 }

@@ -27,7 +27,12 @@ export function during(hours, from, to) {
 // stops: { [index]: angle }. With `hidden`, he is not shown while at the
 // first point (inside a building).
 export function walk(figure, { route, plan, face = {}, hidden = false }) {
-  const points = route.map((p) => new THREE.Vector3(...p));
+  // A point's height may be a function, read on every frame: where it
+  // follows an opinion the model can switch (the Mizbeach's height).
+  const heights = route.map(([, y]) => y);
+  const points = route.map(
+    ([x, y, z]) => new THREE.Vector3(x, typeof y === "function" ? y() : y, z),
+  );
   const along = [0];
 
   for (let i = 1; i < points.length; i++) {
@@ -55,7 +60,12 @@ export function walk(figure, { route, plan, face = {}, hidden = false }) {
     const b = points[i];
     const t = (s - along[i - 1]) / (along[i] - along[i - 1] || 1);
 
-    root.position.lerpVectors(a, b, THREE.MathUtils.clamp(t, 0, 1));
+    const u = THREE.MathUtils.clamp(t, 0, 1);
+    const height = (j) =>
+      typeof heights[j] === "function" ? heights[j]() : points[j].y;
+
+    root.position.lerpVectors(a, b, u);
+    root.position.y = THREE.MathUtils.lerp(height(i - 1), height(i), u);
 
     return [b.x - a.x, b.z - a.z];
   }
@@ -111,4 +121,47 @@ export function walk(figure, { route, plan, face = {}, hidden = false }) {
   }
 
   everyFrame(root, step);
+}
+
+const height = (y) => (typeof y === "function" ? y() : y);
+
+// The same closed route, starting `distance` along it: for several people
+// walking one round apart.
+export function startAlong(route, distance) {
+  const points = route.slice(0, -1);
+  let left = distance;
+
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const b = route[i + 1];
+    const step = Math.hypot(b[0] - a[0], b[2] - a[2]);
+
+    if (left <= step) {
+      const t = step ? left / step : 0;
+      const start = [
+        a[0] + (b[0] - a[0]) * t,
+        typeof a[1] === "function" || typeof b[1] === "function"
+          ? () => THREE.MathUtils.lerp(height(a[1]), height(b[1]), t)
+          : a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+      ];
+
+      return [start, ...route.slice(i + 1, -1), ...route.slice(0, i + 1), start];
+    }
+
+    left -= step;
+  }
+
+  return route;
+}
+
+// The length of a route along the ground.
+export function lengthOf(route) {
+  let total = 0;
+
+  for (let i = 1; i < route.length; i++) {
+    total += Math.hypot(route[i][0] - route[i - 1][0], route[i][2] - route[i - 1][2]);
+  }
+
+  return total;
 }

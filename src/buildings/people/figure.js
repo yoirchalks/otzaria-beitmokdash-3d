@@ -23,6 +23,17 @@ export const C = {
   cloak: matte(0x75644f),
   rope: matte(0x5a4630),
   wood: matte(0x7a5634),
+  // Undyed and dyed wool and linen for the people's own clothes.
+  cloths: [
+    matte(0xb9a27a),
+    matte(0x8c7a5b),
+    matte(0xd8cdb4),
+    matte(0x6e5a44),
+    matte(0x9a8b6f),
+    matte(0x7d6b8a),
+    matte(0x8f5f4a),
+    matte(0x5f6f5a),
+  ],
   stone: (hex) => smooth(hex),
   flame: {
     color: new THREE.Color(0xffb347),
@@ -110,7 +121,7 @@ export function piece(part, id) {
 // The body: torso and head, arms on the shoulders and feet, each a group
 // that moves when the person walks. `id` is what a click on the person's
 // skin opens.
-export function createFigure(id) {
+export function createFigure(id, { beard = true } = {}) {
   const root = new THREE.Group();
   root.userData.structureId = id;
 
@@ -158,9 +169,11 @@ export function createFigure(id) {
   add(self, ball, C.hair, [0, BODY.head + 0.03, -0.03], {
     scale: [0.225, 0.25, 0.24],
   });
-  add(self, ball, C.hair, [0, BODY.head - 0.17, 0.1], {
-    scale: [0.17, 0.2, 0.14],
-  });
+  if (beard) {
+    add(self, ball, C.hair, [0, BODY.head - 0.17, 0.1], {
+      scale: [0.17, 0.2, 0.14],
+    });
+  }
 
   const figure = {
     id,

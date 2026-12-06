@@ -317,9 +317,10 @@ function tubePart(start, length) {
   return partial.get(key);
 }
 
-// A Levi's own clothes: a tunic and a cloak over it (Middot 1:2: "his
-// garment"). Their cut and colours are reconstruction.
-export function leviClothes(figure, { tunic = C.wool, cloak = C.cloak } = {}) {
+// A Levi's or a Yisrael's own clothes: a tunic, and a cloak over it with
+// tzitzit at its corners, white and tekhelet (Bamidbar 15:38). Middot 1:2
+// speaks of a Levi's "garment"; the cut and colours are reconstruction.
+export function ownClothes(figure, { tunic = C.wool, cloak = C.cloak } = {}) {
   const own = piece(figure.body, figure.id);
 
   robe(own, outline(ROBE, 0, 0.55), tunic);
@@ -329,4 +330,37 @@ export function leviClothes(figure, { tunic = C.wool, cloak = C.cloak } = {}) {
     phiStart: Math.PI / 2 - 0.4,
     phiLength: Math.PI + 0.8,
   });
+
+  for (const x of [-0.44, 0.44]) {
+    for (const z of [-0.12, 0.12]) {
+      add(own, rod, C.linen, [x, 1.15, z], { scale: [0.012, 0.3, 0.012] });
+      add(own, rod, C.tekhelet, [x + 0.02, 1.15, z], { scale: [0.012, 0.3, 0.012] });
+    }
+  }
+}
+
+export const leviClothes = ownClothes;
+
+// A woman's own clothes: a long robe, and a mantle over the head and
+// shoulders. Reconstruction.
+export function womanClothes(figure, { robe: dress = C.wool, mantle = C.cloak } = {}) {
+  const own = piece(figure.body, figure.id);
+
+  robe(own, ROBE, dress);
+  sleeves(figure, figure.id, dress);
+  robe(
+    own,
+    [
+      [0.47, 1.6],
+      [0.5, 2.4],
+      [0.54, 2.85],
+      [0.34, 3.05],
+      [0.27, 3.3],
+      [0.24, 3.5],
+      [0.12, 3.6],
+      [0.02, 3.62],
+    ],
+    mantle,
+    { phiStart: Math.PI / 2 - 1.1, phiLength: Math.PI + 2.2 },
+  );
 }

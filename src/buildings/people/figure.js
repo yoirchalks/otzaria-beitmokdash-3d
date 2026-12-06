@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { matte, metal, smooth } from "../props/materials.js";
-import { add, box, lathe } from "../props/shapes.js";
+import { add, box } from "../props/shapes.js";
 
 // A person, in amot, standing on y = 0 and facing +Z. The form, the
 // proportions and the colours are reconstruction.
@@ -66,26 +66,20 @@ export function outline(profile, by, from = -Infinity) {
     .map(([r, y]) => [r + by, y]);
 }
 
-// A body of revolution, flattened front to back like a body.
-export function robe(parent, profile, finish, { phiStart, phiLength } = {}) {
-  const geometry = lathe(profile, 20);
-
-  if (phiLength !== undefined) {
-    geometry.dispose();
-
-    return add(
-      parent,
-      new THREE.LatheGeometry(
-        profile.map(([r, y]) => new THREE.Vector2(r, y)),
-        12,
-        phiStart,
-        phiLength,
-      ),
-      finish,
-      [0, 0, 0],
-      { scale: [1, 1, BODY.depth] },
-    );
-  }
+// A body of revolution, flattened front to back like a body. `phiStart`
+// and `phiLength` (from +Z, turning toward +X) cut it to a panel.
+export function robe(
+  parent,
+  profile,
+  finish,
+  { phiStart = 0, phiLength = Math.PI * 2 } = {},
+) {
+  const geometry = new THREE.LatheGeometry(
+    profile.map(([r, y]) => new THREE.Vector2(r, y)),
+    20,
+    phiStart,
+    phiLength,
+  );
 
   return add(parent, geometry, finish, [0, 0, 0], {
     scale: [1, 1, BODY.depth],
@@ -158,7 +152,7 @@ export function createFigure(id) {
 
   add(self, rod, C.skin, [0, 3.05, 0], { scale: [0.1, 0.2, 0.1] });
   add(self, ball, C.skin, [0, BODY.head, 0], { scale: [0.215, 0.25, 0.235] });
-  add(self, box && ball, C.skin, [0, BODY.head - 0.02, 0.22], {
+  add(self, ball, C.skin, [0, BODY.head - 0.02, 0.22], {
     scale: [0.04, 0.06, 0.05],
   });
   // Hair and beard.

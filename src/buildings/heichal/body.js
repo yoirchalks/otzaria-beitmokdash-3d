@@ -5,7 +5,8 @@ import { createDoubleDoors } from "../doors.js";
 import { ALIYAH_VOIDS } from "./aliyah.js";
 import { CELL_VOIDS, HEICHAL_WICKET as W } from "./cellLayout.js";
 import { HEICHAL as H } from "./dimensions.js";
-import { createWindows, WINDOW_VOIDS } from "./windows.js";
+import { createWindows, windowVoids } from "./windows.js";
+import { opinions } from "../../opinions.js";
 
 // The Heichal and Kodesh HaKodashim within their walls, rising above the
 // cells around them, with the aliyah above. The east wall has the Heichal
@@ -20,54 +21,71 @@ export function createHeichalBody(scene, materials) {
   const halfBody = H.bodyWidth / 2;
   const sideX = (H.heichalEast + H.kodeshWest) / 2;
 
-  createMasonry(
-    scene,
-    [
-      [H.towerWest, H.cellsEast, -H.baseHeight, h, -tower, tower],
-      // The wall between the Ulam and the Heichal, and the cells beside it.
-      [H.cellsEast, H.ulamWest, 0, h, -halfBody, halfBody],
-    ],
-    [
-      [H.kodeshWest, H.heichalEast, 0, inside, -halfInside, halfInside],
-      [H.heichalEast, H.ulamWest, 0, doorHeight, -halfDoor, halfDoor],
-      ...CELL_VOIDS,
-      ...ALIYAH_VOIDS,
-      ...WINDOW_VOIDS,
-    ],
-    materials.stone,
-  );
-
-  createWindows(scene, materials);
-
   // Middot 4:1: the whole house was overlaid with gold, except behind
   // the doors. Thin gold lining on the inside faces.
   const gold = materials.gold;
   const lining = 0.05;
   const length = H.heichalEast - H.kodeshWest;
 
-  // The north, south and east walls, open at the door from the cell and at
-  // the windows. The inner leaves fold back against the east wall beside the
-  // doorway, so there it starts above them.
-  createMasonry(
-    scene,
-    [
-      [H.kodeshWest, H.heichalEast, 0, inside, -halfInside, lining - halfInside],
-      [H.kodeshWest, H.heichalEast, 0, inside, halfInside - lining, halfInside],
+  // The walls, pierced by the windows of each opinion.
+  opinions(scene, "heichalWindows", (group, option) => {
+    createMasonry(
+      group,
       [
-        H.heichalEast - lining,
-        H.heichalEast,
-        doorHeight,
-        inside,
-        -halfInside,
-        halfInside,
+        [H.towerWest, H.cellsEast, -H.baseHeight, h, -tower, tower],
+        // The wall between the Ulam and the Heichal, and the cells beside it.
+        [H.cellsEast, H.ulamWest, 0, h, -halfBody, halfBody],
       ],
-    ],
-    [
-      [W.x0, W.x1, 0, W.height, halfInside - lining, halfInside],
-      ...WINDOW_VOIDS,
-    ],
-    gold,
-  );
+      [
+        [H.kodeshWest, H.heichalEast, 0, inside, -halfInside, halfInside],
+        [H.heichalEast, H.ulamWest, 0, doorHeight, -halfDoor, halfDoor],
+        ...CELL_VOIDS,
+        ...ALIYAH_VOIDS,
+        ...windowVoids(option),
+      ],
+      materials.stone,
+    );
+
+    if (option === "rashi") createWindows(group, materials);
+
+    // The north, south and east walls, open at the door from the cell and
+    // at the windows. The inner leaves fold back against the east wall
+    // beside the doorway, so there it starts above them.
+    createMasonry(
+      group,
+      [
+        [
+          H.kodeshWest,
+          H.heichalEast,
+          0,
+          inside,
+          -halfInside,
+          lining - halfInside,
+        ],
+        [
+          H.kodeshWest,
+          H.heichalEast,
+          0,
+          inside,
+          halfInside - lining,
+          halfInside,
+        ],
+        [
+          H.heichalEast - lining,
+          H.heichalEast,
+          doorHeight,
+          inside,
+          -halfInside,
+          halfInside,
+        ],
+      ],
+      [
+        [W.x0, W.x1, 0, W.height, halfInside - lining, halfInside],
+        ...windowVoids(option),
+      ],
+      gold,
+    );
+  });
 
   createBlock(
     scene,

@@ -238,6 +238,23 @@ export const DISPUTES = {
     ],
   },
 
+  heichalWindows: {
+    title: "חלוני ההיכל, שקופים אטומים",
+    structures: ["heichal", "firstHeichal"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: צרים מבפנים ורחבים מבחוץ, להראות שאינו צריך לאורה",
+        ref: "רש״י מלכים א ו:ד; מנחות פו:",
+      },
+      {
+        id: "targumYonatan",
+        label: "תרגום יונתן: פתיחין מלגיו וסתימין מלברא",
+        ref: "רד״ק, מלכים א ו:ד",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

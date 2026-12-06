@@ -118,10 +118,19 @@ function cellVoids() {
 }
 
 // 6:4; Rashi: narrow inside and wide outside.
-function windowVoids() {
+// I Kings 6:4: Rashi, narrow inside and wide outside; Targum Yonatan (Radak),
+// open inside and shut outside. Reconstruction: for Targum Yonatan, an amah
+// of wall left outside.
+function windowVoids(option) {
   return [8, 14, 20, 26, 32].flatMap((d) =>
     SIDES.flatMap((side) => {
       const x = H.heichalEast - d;
+
+      if (option === "targumYonatan") {
+        const inner = [x - 1.5, x + 1.5, 21, 27, H.half - 0.1, towerHalf - 1];
+
+        return [onSide(side, inner)];
+      }
 
       return [
         onSide(side, [x - 0.5, x + 0.5, 22, 26, H.half - 0.1, 11.5]),
@@ -163,7 +172,6 @@ const VOIDS = [
   [H.heichalWest, H.heichalEast, 0, H.heichalHeight, -H.half, H.half],
   [H.devirWest, H.devirEast, 0, H.devirHeight, -H.half, H.half],
   ...cellVoids(),
-  ...windowVoids(),
   ...upperWindowVoids(),
   // The parapet.
   [
@@ -236,7 +244,16 @@ function createGems(parent, x0, x1) {
 
 // 6:15-22, 6:29-30: cedar over the stone, carved and overlaid with gold, the
 // floor too.
-function createRoom(parent, x0, x1, height, carved, floorGold, gold) {
+function createRoom(
+  parent,
+  x0,
+  x1,
+  height,
+  carved,
+  floorGold,
+  gold,
+  windows = [],
+) {
   const t = 0.05;
 
   createMasonry(
@@ -251,7 +268,7 @@ function createRoom(parent, x0, x1, height, carved, floorGold, gold) {
       [x0 + t, x1 - t, 0, height, t - H.half, H.half - t],
       [H.devirEast - 1, H.heichalWest + 1, ...DOORS.devir.slice(2)],
       [H.heichalEast - 1, H.ulamWest, ...DOORS.heichal.slice(2)],
-      ...windowVoids(),
+      ...windows,
     ],
     carved,
   );
@@ -285,46 +302,52 @@ function createHeichal(house, materials) {
     const top =
       option === "rashi" ? H.top : H.heichalHeight + 1 + H.parapet;
 
-    opinions(tall, "firstDevirHeight", (group, devirOption) => {
-      createMasonry(
-        group,
-        [
-          [H.cellEast, H.heichalEast, 0, cellsRoof, -lowerHalf, lowerHalf],
-          [towerWest, H.heichalEast, cellsRoof, top, -towerHalf, towerHalf],
-        ],
-        [
-          ...VOIDS,
+    opinions(tall, "firstDevirHeight", (devirGroup, devirOption) => {
+      opinions(devirGroup, "heichalWindows", (group, windowOption) => {
+        createMasonry(
+          group,
           [
-            H.devirWest,
-            H.devirEast,
-            0,
-            DEVIR_HEIGHTS[devirOption],
-            -H.half,
-            H.half,
+            [H.cellEast, H.heichalEast, 0, cellsRoof, -lowerHalf, lowerHalf],
+            [towerWest, H.heichalEast, cellsRoof, top, -towerHalf, towerHalf],
           ],
           [
-            towerWest + 1,
-            H.heichalEast,
-            top - H.parapet,
-            top,
-            1 - towerHalf,
-            towerHalf - 1,
+            ...VOIDS,
+            ...windowVoids(windowOption),
+            [
+              H.devirWest,
+              H.devirEast,
+              0,
+              DEVIR_HEIGHTS[devirOption],
+              -H.half,
+              H.half,
+            ],
+            [
+              towerWest + 1,
+              H.heichalEast,
+              top - H.parapet,
+              top,
+              1 - towerHalf,
+              towerHalf - 1,
+            ],
           ],
-        ],
-        materials.stone,
-      );
+          materials.stone,
+        );
+      });
     });
   });
 
-  createRoom(
-    heichal,
-    H.heichalWest,
-    H.heichalEast,
-    H.heichalHeight,
-    carved,
-    floorGold,
-    materials.gold,
-  );
+  opinions(heichal, "heichalWindows", (group, option) => {
+    createRoom(
+      group,
+      H.heichalWest,
+      H.heichalEast,
+      H.heichalHeight,
+      carved,
+      floorGold,
+      materials.gold,
+      windowVoids(option),
+    );
+  });
   opinions(devir, "firstDevirHeight", (group, option) => {
     createRoom(
       group,

@@ -40,11 +40,26 @@ function opening({ at }, { width, height }, d0, d1) {
   return p.flatMap((v, i) => [Math.min(v, q[i]), Math.max(v, q[i])]);
 }
 
-// Starts just inside the house, to pass through the gold lining too.
-export const WINDOW_VOIDS = windows.flatMap((window) => [
-  opening(window, WINDOW.inner, -0.1, WINDOW.neck),
-  opening(window, WINDOW.outer, WINDOW.neck, window.depth),
-]);
+// Reconstruction: how much of the wall is left shut outside them, for
+// Targum Yonatan.
+const SHUT = 1;
+
+// The openings cut in the walls, by each opinion (see opinions.js). Each
+// starts just inside the house, to pass through the gold lining too.
+// Rashi: narrow inside, wide outside. Targum Yonatan (Radak, I Kings 6:4):
+// open inside and shut outside.
+export function windowVoids(option) {
+  if (option === "targumYonatan") {
+    return windows.map((window) =>
+      opening(window, WINDOW.outer, -0.1, window.depth - SHUT),
+    );
+  }
+
+  return windows.flatMap((window) => [
+    opening(window, WINDOW.inner, -0.1, WINDOW.neck),
+    opening(window, WINDOW.outer, WINDOW.neck, window.depth),
+  ]);
+}
 
 const corners = ({ width, height }) =>
   [

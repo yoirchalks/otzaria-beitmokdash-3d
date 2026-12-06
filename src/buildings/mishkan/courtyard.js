@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { opinions } from "../../opinions.js";
 import { createBlock } from "../../buildingBlocks.js";
 import { part } from "../../layout/placement.js";
 import { createFace } from "../heichal/weaving.js";
@@ -52,16 +53,29 @@ function createPillar(group, materials, x, z, C) {
 function pillarRow(length, C) {
   const s = C.pillarSpacing;
 
-  return Array.from({ length: length / s }, (_, i) => (i + 0.5) * s - length / 2);
+  return Array.from(
+    { length: length / s },
+    (_, i) => (i + 0.5) * s - length / 2,
+  );
 }
 
 // Fifty-six pillars: twenty on the north and south, ten on the west and three
 // on either side of the gate (Shemot 27:10-15). The gate's four make sixty.
-function pillarPositions(C) {
+// Rashi, Shemot 27:14: a pillar stands in the south-eastern corner, and the
+// three of the shoulder five, ten and fifteen amot from it. Reconstruction:
+// so all along, each side's row reaching its corner going round the court.
+function pillarPositions(C, corners) {
   const halfLength = C.length / 2;
   const halfWidth = C.width / 2;
-  const long = pillarRow(C.length, C);
-  const short = pillarRow(C.width, C);
+  const shift = corners ? C.pillarSpacing / 2 : 0;
+  const long = pillarRow(C.length, C).map((x) => x + shift);
+  const short = pillarRow(C.width, C).map((z) => z - shift);
+  const shoulder = corners
+    ? [1, 2, 3].flatMap((i) => [
+        halfWidth - i * C.pillarSpacing,
+        i * C.pillarSpacing - halfWidth,
+      ])
+    : short.filter((z) => Math.abs(z) > C.gateWidth / 2);
 
   return [
     ...long.flatMap((x) => [
@@ -69,9 +83,7 @@ function pillarPositions(C) {
       [x, halfWidth],
     ]),
     ...short.map((z) => [-halfLength, z]),
-    ...short
-      .filter((z) => Math.abs(z) > C.gateWidth / 2)
-      .map((z) => [halfLength, z]),
+    ...shoulder.map((z) => [halfLength, z]),
   ];
 }
 
@@ -87,9 +99,11 @@ export function createCourtyard(scene, materials, C = M.court) {
   const y = C.height / 2;
   const shoulder = (C.width - C.gateWidth) / 2;
 
-  for (const [x, z] of pillarPositions(C)) {
-    createPillar(group, materials, x, z, C);
-  }
+  opinions(group, "courtPillars", (pillars, option) => {
+    for (const [x, z] of pillarPositions(C, option === "rashi")) {
+      createPillar(pillars, materials, x, z, C);
+    }
+  });
 
   for (const side of [-1, 1]) {
     createBlock(

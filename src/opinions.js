@@ -801,6 +801,29 @@ export const DISPUTES = {
     ],
   },
 
+  thirdCellsForm: {
+    title: "צורת הצלעות",
+    structures: ["thirdCells", "thirdHeichal"],
+    options: [
+      {
+        id: "rashi",
+        label: "רש״י: חמש בצפון, חמש בדרום ואחת במערב, ושלש קומות זו על גב זו",
+        ref: "רש״י יחזקאל מא:ו",
+      },
+      {
+        id: "rambam",
+        label:
+          "כפירוש הרמב״ם במידות: חמשה חללים זה לצד זה, מהם בתוך עובי הכתלים",
+        ref: "צורת בית המקדש, סד",
+      },
+      {
+        id: "malbim",
+        label: "מלבי״ם: כל צלע כפולה, אחת לפנים מחברתה",
+        ref: "מלבי״ם, יחזקאל מא:ה",
+      },
+    ],
+  },
+
   firstAllSet: {
     title: "השולחנות והמנורות שעשה שלמה",
     structures: [

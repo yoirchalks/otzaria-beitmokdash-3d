@@ -72,6 +72,84 @@ function cellVoids() {
   return voids;
 }
 
+// The TYT (64), after the Rambam on Middot 4:3 and the Bartenura: on the
+// north and the south five spaces side by side in each storey, running the
+// length of the House: within the Heichal's wall, the cell, within the
+// cell's wall, the mesibah, and within the outer wall. Reconstruction: the
+// spaces within the walls two amot wide, and a doorway through them all in
+// the middle of each storey.
+const SPACE_START = cellStarts[0];
+const SPACE_END = cellStarts[4] + 11;
+const SPACE_MIDDLE = (SPACE_START + SPACE_END) / 2;
+const IN_WALLS = [
+  [H.half + 2, H.half + 4],
+  [cellOuter + 2, cellOuter + 4],
+  [mesibahOuter + 1.5, mesibahOuter + 3.5],
+];
+
+const RAMBAM_ROOMS = H.cellWidths.flatMap((width, storey) => {
+  const y = floor + storey * H.storeyHeight;
+  const high = [y, y + H.cellCeiling];
+  const where = `בקומה ${STOREYS[storey]}`;
+  const spaces = [
+    IN_WALLS[0],
+    [cellOuter - Math.min(width, 4), cellOuter],
+    IN_WALLS[1],
+    IN_WALLS[2],
+  ];
+  const names = [
+    "שבתוך כותל ההיכל",
+    "התא",
+    "שבתוך כותל התא",
+    "שבתוך הכותל החיצון",
+  ];
+
+  return [
+    CELL_ROOMS.find(([, name]) => name === `הצלע שבמערב, ${where}`),
+    ...SIDES.flatMap((side) =>
+      spaces.map(([z0, z1], i) => [
+        onSide(side, [SPACE_START, SPACE_END, ...high, z0, z1]),
+        `החלל ${names[i]} ${side > 0 ? "בצפון" : "בדרום"}, ${where}`,
+      ]),
+    ),
+  ];
+});
+
+function rambamVoids() {
+  const voids = RAMBAM_ROOMS.map(([box]) => box);
+
+  H.cellWidths.forEach((width, storey) => {
+    const y = floor + storey * H.storeyHeight;
+    const door = [y, y + 6];
+
+    for (const side of SIDES) {
+      voids.push(
+        onSide(side, [
+          SPACE_MIDDLE - 1,
+          SPACE_MIDDLE + 1,
+          ...door,
+          IN_WALLS[0][0],
+          IN_WALLS[2][1],
+        ]),
+        onSide(side, [-143.5, -141.5, ...door, H.half, 17]),
+      );
+
+      // Out to the munach.
+      if (storey === 0) {
+        voids.push(onSide(side, [SPACE_END, SPACE_END + 5, ...door, 16.5, 19]));
+      }
+    }
+  });
+
+  return voids;
+}
+
+const CELLS_BY_FORM = {
+  rashi: { rooms: CELL_ROOMS, voids: cellVoids },
+  rambam: { rooms: RAMBAM_ROOMS, voids: rambamVoids },
+  malbim: { rooms: CELL_ROOMS, voids: cellVoids },
+};
+
 // Narrow inside and wide outside, above the roofs of the cells (41:16, 41:26).
 const WINDOWS = [-76, -84, -92, -100, -108, -119, -129];
 
@@ -132,12 +210,12 @@ const DOORS = {
   ),
 };
 
-const VOIDS = [
+const voidsFor = (form) => [
   ...Object.values(DOORS),
   [H.ulamWest, H.ulamEast, floor, floor + 70, -H.half, H.half],
   [H.heichalWest, H.heichalEast, floor, ceiling, -H.half, H.half],
   [H.kodeshWest, H.kodeshEast, floor, ceiling, -H.half, H.half],
-  ...cellVoids(),
+  ...CELLS_BY_FORM[form].voids(),
   ...windowVoids(),
   ...chalifotVoids(),
   ...SIDES.map((side) => onSide(side, shoulderWindow)),
@@ -166,7 +244,7 @@ function createUlam(scene, materials) {
   createMasonry(
     ulam,
     [[H.frontWest, H.east, floor, H.top, -H.frontHalf, H.frontHalf]],
-    VOIDS,
+    voidsFor("rashi"),
     materials.marble,
   );
 
@@ -286,15 +364,18 @@ function createHeichal(scene, materials, carved) {
   const heichal = part(scene, "thirdHeichal");
   const { gold } = materials;
 
-  createMasonry(
-    heichal,
-    [
-      [H.cellEast, H.frontWest, floor, roof, -heichalWall, heichalWall],
-      [towerWest, H.frontWest, roof, H.top, -towerHalf, towerHalf],
-    ],
-    VOIDS,
-    materials.marble,
-  );
+  // The walls, cut by the cells of each opinion (see createCells).
+  opinions(heichal, "thirdCellsForm", (group, form) => {
+    createMasonry(
+      group,
+      [
+        [H.cellEast, H.frontWest, floor, roof, -heichalWall, heichalWall],
+        [towerWest, H.frontWest, roof, H.top, -towerHalf, towerHalf],
+      ],
+      voidsFor(form),
+      materials.marble,
+    );
+  });
   blockOf(
     part(scene, "thirdFoundations"),
     [H.west, H.frontWest, ground, floor, -H.bodyHalf, H.bodyHalf],
@@ -471,28 +552,78 @@ function createCells(scene, materials) {
   const west = H.west + 1;
   const top = roof + 2;
 
-  createMasonry(
-    cells,
-    [
-      [west, H.cellEast, floor, top, -heichalWall, heichalWall],
-      ...SIDES.map((side) =>
-        onSide(side, [west, H.munachWest, floor, top, heichalWall, bodyOuter]),
-      ),
-    ],
-    [
-      ...cellVoids(),
-      // The roofs, within their parapet.
-      [west + 1, H.munachWest, roof, top, 1 - bodyOuter, bodyOuter - 1],
-      // The mesibah in the north, open above; in the south, the water's descent.
-      [west + 4, H.munachWest, floor, roof, mesibahInner, mesibahOuter],
-      [west + 4, H.munachWest, floor, roof - 2, -mesibahOuter, -mesibahInner],
-    ],
-    materials.marble,
-  );
+  // 41:5-6. Rashi: cells along the walls, five to the north and the south
+  // and one in the west, in three storeys. The TYT, after the Rambam: five
+  // spaces side by side (see RAMBAM_ROOMS). Malbim: every cell double, "a
+  // cell beside a cell", as if divided along its length, one by the House
+  // and one toward the outside. Reconstruction: Malbim's halves parted by a
+  // thin wall with a doorway.
+  opinions(cells, "thirdCellsForm", (group, form) => {
+    const { rooms, voids } = CELLS_BY_FORM[form];
 
-  for (const [box, name] of CELL_ROOMS) {
-    nameRoom(cells, box, "thirdCells", name);
-  }
+    createMasonry(
+      group,
+      [
+        [west, H.cellEast, floor, top, -heichalWall, heichalWall],
+        ...SIDES.map((side) =>
+          onSide(side, [
+            west,
+            H.munachWest,
+            floor,
+            top,
+            heichalWall,
+            bodyOuter,
+          ]),
+        ),
+      ],
+      [
+        ...voids(),
+        // The roofs, within their parapet.
+        [west + 1, H.munachWest, roof, top, 1 - bodyOuter, bodyOuter - 1],
+        // The mesibah in the north, open above; in the south, the water's
+        // descent.
+        [west + 4, H.munachWest, floor, roof, mesibahInner, mesibahOuter],
+        [west + 4, H.munachWest, floor, roof - 2, -mesibahOuter, -mesibahInner],
+      ],
+      materials.marble,
+    );
+
+    for (const [box, name] of rooms) {
+      nameRoom(group, box, "thirdCells", name);
+    }
+
+    if (form !== "malbim") return;
+
+    const wall = 0.4;
+
+    H.cellWidths.forEach((width, storey) => {
+      const y = floor + storey * H.storeyHeight;
+      const high = [y, y + H.cellCeiling];
+      const zm = cellOuter - width / 2;
+      const xm = H.cellWest + width / 2;
+
+      for (const side of SIDES) {
+        for (const x of cellStarts) {
+          for (const [a, b] of [
+            [x, x + 4.5],
+            [x + 6.5, x + 11],
+          ]) {
+            blockOf(
+              group,
+              onSide(side, [a, b, ...high, zm - wall / 2, zm + wall / 2]),
+              materials.marble,
+            );
+          }
+        }
+
+        blockOf(
+          group,
+          onSide(side, [xm - wall / 2, xm + wall / 2, ...high, 1, H.half]),
+          materials.marble,
+        );
+      }
+    });
+  });
 
   // 41:7. Middot 4:5 and Radak: a way that winds up to the roofs of the
   // cells, shown as a smooth ramp; Rashi: a column of stone with steps going

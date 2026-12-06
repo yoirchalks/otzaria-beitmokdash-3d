@@ -186,7 +186,7 @@ function createMizbeach(scene, materials) {
     mizbeach.position.y = floor;
     createAltar(mizbeach, materials, M);
     createRamp(part(mizbeach, "thirdKevesh"), materials, M);
-    createMaarachah(mizbeach, M.topHeight);
+    createMaarachah(mizbeach, M);
   });
 }
 

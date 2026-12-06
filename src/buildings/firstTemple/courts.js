@@ -117,7 +117,7 @@ function createMizbeach(scene, materials) {
   mizbeach.position.set(ALTAR.x, LEVELS.inner, ALTAR.z);
   createAltar(mizbeach, materials, ALTAR);
   createRamp(part(mizbeach, "firstKevesh"), materials, ALTAR);
-  createMaarachah(mizbeach, ALTAR.topHeight);
+  createMaarachah(mizbeach, ALTAR);
 }
 
 export function createCourts(scene, materials) {

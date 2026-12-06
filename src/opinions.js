@@ -331,6 +331,33 @@ export const DISPUTES = {
     ],
   },
 
+  maarachot: {
+    title: "מספר המערכות שעל המזבח בכל יום",
+    structures: [
+      "maarachah",
+      "maarachahKetoret",
+      "maarachahKiyum",
+      "maarachahEivarim",
+    ],
+    options: [
+      {
+        id: "rabbiYossi",
+        label: "רבי יוסי: שלש, גדולה, של קטורת ושל קיום האש",
+        ref: "יומא ד:ו; יומא מה.; רמב״ם, תמידים ומוספין ב:ד",
+      },
+      {
+        id: "rabbiMeir",
+        label: "רבי מאיר: ארבע, ואחת לאיברים ופדרים שלא נתעכלו מבערב",
+        ref: "יומא ד:ו; יומא מה.",
+      },
+      {
+        id: "rabbiYehuda",
+        label: "רבי יהודה: שתים, גדולה ושל קטורת",
+        ref: "יומא ד:ו; יומא מה.",
+      },
+    ],
+  },
+
   mizbeachAmah: {
     title: "האמה שבה נמדד המזבח",
     structures: ["mizbeach", "kevesh", "maarachah", "tapuach"],
@@ -499,8 +526,7 @@ export const DISPUTES = {
       },
       {
         id: "malbim",
-        label:
-          "מלבי״ם: זה מזבח הקטורת, והעץ עתיד להצטפות זהב; והשולחן כשל משה",
+        label: "מלבי״ם: זה מזבח הקטורת, והעץ עתיד להצטפות זהב; והשולחן כשל משה",
         ref: "מלבי״ם, יחזקאל מא:כב; רד״ק, יחזקאל מא:כב",
       },
     ],

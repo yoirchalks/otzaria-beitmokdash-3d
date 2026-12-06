@@ -15,7 +15,7 @@ export function createMizbeach(scene, materials) {
 
     createAltar(group, materials, dimensions);
     createRamp(part(group, "kevesh"), materials, dimensions);
-    createMaarachah(group, dimensions.topHeight);
+    createMaarachah(group, dimensions);
   });
   createMizbeachSurroundings(scene);
 }

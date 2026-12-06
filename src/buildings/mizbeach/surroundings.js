@@ -1,8 +1,8 @@
 import { opinions } from "../../opinions.js";
 import * as THREE from "three";
 import { part } from "../../layout/placement.js";
-import { MIZBEACH as M } from "./dimensions.js";
-import { createFire } from "./fire.js";
+import { MIZBEACH as M, MIZBEACH_BY_AMAH } from "./dimensions.js";
+import { createFire, createHearthFire } from "./fire.js";
 
 // Around and on the Mizbeach, in its local frame (floor at the Ezrat
 // Kohanim level, +Z north).
@@ -175,40 +175,104 @@ function createKeveshTables(scene) {
   table(part(scene, "shulchanKesef"), x, z - 4, silver);
 }
 
-// On the top of the Mizbeach. Tamid 2:2: the ash heap (tapuach) in the
-// middle. The large ma'arakhah of wood toward the east. Sizes are
+// On the top of the Mizbeach, for an altar of the given dimensions. Tamid
+// 2:2: the ash heap (tapuach) in the middle. Tamid 2:4: the large
+// ma'arakhah toward the east, the inner ends of its logs touching the
+// tapuach. Tamid 2:5: the second, for the ketoret, of fig wood, opposite
+// the south-west horn and drawn four amot north of it. Yoma 4:6: three
+// each day (R. Yose, and the Rambam, Temidin 2:4), the third only to keep
+// the fire; R. Meir, four, the fourth for the limbs not consumed the
+// evening before; R. Yehuda, two. Sizes, and the places of the third and
+// the fourth (Rambam 2:9: "anywhere on the altar he wishes"), are
 // reconstruction.
-export function createMaarachah(scene, top = M.topHeight) {
-  const tapuach = part(scene, "tapuach");
+export function createMaarachah(scene, M = MIZBEACH_BY_AMAH.rabbiMeir) {
+  const top = M.topHeight;
+  // The place of the ma'arakhah: inside the horns and the kohanim's walk.
+  const half = M.size / 2 - 2 * M.inset - M.hornSize - 1;
+  const tapuachRadius = 2.5;
 
-  add(tapuach, new THREE.ConeGeometry(2.5, 1.6, 20), ash, 0, top + 0.8, 0);
+  add(
+    part(scene, "tapuach"),
+    new THREE.ConeGeometry(tapuachRadius, 1.6, 20),
+    ash,
+    0,
+    top + 0.8,
+    0,
+  );
 
-  const group = part(scene, "maarachah");
-  const log = new THREE.CylinderGeometry(0.18, 0.18, 4, 8);
-  const cx = 6;
+  const big = part(scene, "maarachah");
+  const cx = tapuachRadius + 2;
 
-  for (let layer = 0; layer < 6; layer++) {
-    for (let i = 0; i < 6; i++) {
-      const offset = (i - 2.5) * 0.6;
-      const y = top + 0.2 + layer * 0.34;
+  logPile(big, cx, 0, top, { layers: 6, perLayer: 6, length: 4 });
+  createFire(big, { x: cx, y: top + 1.3, spread: 1.5, height: 4.5 });
+
+  const ketoret = part(scene, "maarachahKetoret");
+  const kx = -half + 1;
+  const kz = -half + 4;
+
+  logPile(ketoret, kx, kz, top, { layers: 3, perLayer: 4, length: 1.8 });
+  createHearthFire(ketoret, {
+    x: kx,
+    y: top + 0.7,
+    z: kz,
+    spread: 0.7,
+    height: 1.4,
+  });
+
+  opinions(scene, "maarachot", (group, option) => {
+    if (option === "rabbiYehuda") return;
+
+    const kiyum = part(group, "maarachahKiyum");
+    const sx = -half + 2;
+    const sz = half - 3;
+
+    logPile(kiyum, sx, sz, top, { layers: 3, perLayer: 4, length: 2 });
+    createHearthFire(kiyum, {
+      x: sx,
+      y: top + 0.7,
+      z: sz,
+      spread: 0.8,
+      height: 1.6,
+    });
+
+    if (option !== "rabbiMeir") return;
+
+    const eivarim = part(group, "maarachahEivarim");
+    const ez = half - 3;
+
+    logPile(eivarim, cx, ez, top, { layers: 3, perLayer: 5, length: 2.6 });
+    createHearthFire(eivarim, {
+      x: cx,
+      y: top + 0.7,
+      z: ez,
+      spread: 1,
+      height: 2,
+    });
+  });
+}
+
+// Logs laid in crossing layers, centred on (x, z) on a surface at `top`.
+function logPile(group, x, z, top, { layers, perLayer, length }) {
+  const log = new THREE.CylinderGeometry(0.18, 0.18, length, 8);
+  const spacing = Math.min(0.6, length / perLayer);
+
+  for (let layer = 0; layer < layers; layer++) {
+    const across = layer % 2 === 1;
+
+    for (let i = 0; i < perLayer; i++) {
+      const offset = (i - (perLayer - 1) / 2) * spacing;
       const m = add(
         group,
         log,
         cedar,
-        cx + (layer % 2 ? offset : 0),
-        y,
-        layer % 2 ? 0 : offset,
+        x + (across ? offset : 0),
+        top + 0.2 + layer * 0.34,
+        z + (across ? 0 : offset),
       );
 
-      m.rotation.set(
-        layer % 2 ? Math.PI / 2 : 0,
-        0,
-        layer % 2 ? 0 : Math.PI / 2,
-      );
+      m.rotation.set(across ? Math.PI / 2 : 0, 0, across ? 0 : Math.PI / 2);
     }
   }
-
-  createFire(group, { x: cx, y: top + 1.3, spread: 1.5, height: 4.5 });
 }
 
 export function createMizbeachSurroundings(scene) {

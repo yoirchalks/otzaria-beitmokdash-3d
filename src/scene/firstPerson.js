@@ -272,6 +272,26 @@ export function createFirstPerson({ scene, camera, renderer }) {
   renderer.domElement.addEventListener("pointerup", onPointerUp);
   renderer.domElement.addEventListener("pointercancel", onPointerUp);
 
+  // Where the overview camera is looking: the spot under the centre of the
+  // view, stepped back from a wall face toward the viewer, and the camera's
+  // compass heading. Null when the centre of the view is sky or water.
+  function aimed() {
+    const direction = camera.getWorldDirection(new THREE.Vector3());
+    const hit = firstHit(camera.position, direction, 5000);
+
+    if (!hit) return null;
+
+    const heading = Math.atan2(direction.x, direction.z);
+    const back = Math.hypot(direction.x, direction.z) || 1;
+    const x = hit.point.x - (direction.x / back) * RADIUS * 2;
+    const z = hit.point.z - (direction.z / back) * RADIUS * 2;
+    const y = floorAt(x, z, hit.point.y);
+
+    if (!Number.isFinite(y)) return null;
+
+    return { position: new THREE.Vector3(x, y, z), heading };
+  }
+
   // Start walking at `position` (feet), facing `heading` (radians, 0 =
   // +Z).
   function start(position, heading = 0) {
@@ -305,6 +325,7 @@ export function createFirstPerson({ scene, camera, renderer }) {
   }
 
   return {
+    aimed,
     start,
     stop,
     lock,

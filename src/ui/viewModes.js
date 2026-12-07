@@ -6,7 +6,8 @@ export function createViewModes(
   container,
   { scene, camera, renderer, controls, keyboard },
 ) {
-  // Where walking starts, set for each model.
+  // Where walking starts when the overview is looking at the sky, set for
+  // each model.
   let start = { spawn: new THREE.Vector3(), heading: 0 };
   const walker = createFirstPerson({ scene, camera, renderer });
 
@@ -120,7 +121,9 @@ export function createViewModes(
       camera.fov = 70;
       camera.updateProjectionMatrix();
 
-      walker.start(start.spawn, start.heading);
+      // Walk from where the overview was looking, else the model's start.
+      const from = walker.aimed() ?? start;
+      walker.start(from.position ?? from.spawn, from.heading);
     } else {
       walker.stop();
 

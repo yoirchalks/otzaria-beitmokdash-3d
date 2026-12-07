@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
 import { createRaycaster } from "./raycasting.js";
+import { roomAt } from "../ui/rooms.js";
 
 // Walking on foot: mouse to look (pointer lock), WASD or arrows to walk,
 // Shift to run. No flying: the walker stays on whatever floor is under
@@ -29,6 +30,7 @@ const KEYS = {
 };
 
 const DOWN = new THREE.Vector3(0, -1, 0);
+const UP = new THREE.Vector3(0, 1, 0);
 
 // Drag-to-look sensitivity (radians per pixel), used where pointer lock is
 // unavailable, e.g. inside the Otzaria app's web view.
@@ -272,9 +274,66 @@ export function createFirstPerson({ scene, camera, renderer }) {
   renderer.domElement.addEventListener("pointerup", onPointerUp);
   renderer.domElement.addEventListener("pointercancel", onPointerUp);
 
-  // Where the overview camera is looking: the spot under the centre of the
-  // view, stepped back from a wall face toward the viewer, and the camera's
-  // compass heading. Null when the centre of the view is sky or water.
+  // First solid surface under (x, z), looking down from `fromY`.
+  function surfaceUnder(x, z, fromY) {
+    return firstHit(new THREE.Vector3(x, fromY, z), DOWN, 500);
+  }
+
+  // Room to stand upright on a surface?
+  function headroom(point) {
+    const hit = firstHit(
+      new THREE.Vector3(point.x, point.y + 0.05, point.z),
+      UP,
+      EYE_HEIGHT,
+    );
+
+    return !hit;
+  }
+
+  // Nearest structure id on the object or its ancestors.
+  function structureOf(object) {
+    for (let o = object; o; o = o.parent) {
+      if (o.userData.structureId) return o.userData.structureId;
+    }
+
+    return null;
+  }
+
+  // From a surface seen from above, go down through its roof to the floor
+  // under it: the first surface below with room to stand that is inside a
+  // named room or part of the same building. The ground of another
+  // structure (the mount under a raised court, a passage under the
+  // paving) is not a floor of this one, so the walker stays on top.
+  function belowRoof(top) {
+    const owner = structureOf(top.object);
+    let surface = top;
+
+    for (let i = 0; i < 6; i++) {
+      const { x, y, z } = surface.point;
+      const below = surfaceUnder(x, z, y - 0.05);
+
+      if (!below) break;
+
+      const same = structureOf(below.object) === owner;
+      const inRoom = roomAt(
+        scene,
+        below.point.clone().setY(below.point.y + 1),
+      );
+
+      if (!same && !inRoom) break;
+      if (headroom(below.point) && !below.object.userData.noWalk) return below;
+
+      // A layer of the same roof or ceiling: keep going down.
+      surface = below;
+    }
+
+    return top;
+  }
+
+  // Where the overview camera is looking: the floor under the centre of the
+  // view, stepped back from a wall face toward the viewer and down through
+  // any roof, and the camera's compass heading. Null when the centre of
+  // the view is sky or water.
   function aimed() {
     const direction = camera.getWorldDirection(new THREE.Vector3());
     const hit = firstHit(camera.position, direction, 5000);
@@ -285,11 +344,11 @@ export function createFirstPerson({ scene, camera, renderer }) {
     const back = Math.hypot(direction.x, direction.z) || 1;
     const x = hit.point.x - (direction.x / back) * RADIUS * 2;
     const z = hit.point.z - (direction.z / back) * RADIUS * 2;
-    const y = floorAt(x, z, hit.point.y);
+    const top = surfaceUnder(x, z, hit.point.y + MAX_STEP + 0.05);
 
-    if (!Number.isFinite(y)) return null;
+    if (!top || top.object.userData.noWalk) return null;
 
-    return { position: new THREE.Vector3(x, y, z), heading };
+    return { position: belowRoof(top).point.clone(), heading };
   }
 
   // Start walking at `position` (feet), facing `heading` (radians, 0 =

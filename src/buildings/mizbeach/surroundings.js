@@ -117,12 +117,13 @@ function layTabaot(group, rows, perRow) {
 // set with iron hooks in three rows, on which the animals were hung and
 // flayed; and marble tables between the pillars (Shekalim 6:4: eight, on
 // which the innards were washed). Layout and sizes are reconstruction.
+// The pillars (from the Mizbeach's centre, in its frame), also for the
+// events that hang animals on them.
+export const NANASIM = { count: 8, step: 3.5, z: NANASIM_FROM + 6, height: 4 };
+
 function createNanasim(scene) {
   const group = part(scene, "nanasim");
-  const count = 8;
-  const step = 3.5;
-  const z = NANASIM_FROM + 6;
-  const height = 4;
+  const { count, step, z, height } = NANASIM;
   const hook = new THREE.TorusGeometry(0.12, 0.025, 4, 8, Math.PI);
 
   for (let i = 0; i < count; i++) {

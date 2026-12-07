@@ -178,6 +178,13 @@ export function southGate(name) {
   return XE - gate.fromEast;
 }
 
+// The gates in the Azarah's north wall (Middot 1:4).
+export function northGate(name) {
+  const gate = A.northGates.find((g) => g.name === name);
+
+  return XE - gate.fromEast;
+}
+
 // The Nikanor gate, its fifteen steps and the Ezrat Nashim.
 const NX = POSITIONS.nikanor.x;
 

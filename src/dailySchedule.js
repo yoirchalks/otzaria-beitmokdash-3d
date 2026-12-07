@@ -26,7 +26,10 @@ export function setGateHours(changes = {}) {
   for (const [gate, , hours] of saved) Object.assign(HOURS[gate], hours);
 
   return () => {
-    for (const [gate, usual] of saved) Object.assign(HOURS[gate], usual);
+    for (const [gate, usual] of saved) {
+      delete HOURS[gate].shut;
+      Object.assign(HOURS[gate], usual);
+    }
   };
 }
 
@@ -41,12 +44,16 @@ export function setClockSpeed(speed) {
   swing = (SWING_SECONDS * speed) / 3600;
 }
 
-// 0 when shut, 1 when open.
-export function openness(hours, { opens, closes }) {
-  return (
-    MathUtils.smoothstep(hours, opens, opens + swing) -
-    MathUtils.smoothstep(hours, closes, closes + swing)
-  );
+// 0 when shut, 1 when open. `shut` are spans [from, to] of the day when
+// they are shut again (as an event sets them).
+export function openness(hours, { opens, closes, shut = [] }) {
+  const between = (from, to) =>
+    MathUtils.smoothstep(hours, from, from + swing) - MathUtils.smoothstep(hours, to, to + swing);
+  let open = between(opens, closes);
+
+  for (const [from, to] of shut) open *= 1 - between(from, to);
+
+  return open;
 }
 
 // Calls `update(hours)` as the day goes on, while the object's model is on

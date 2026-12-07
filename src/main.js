@@ -6,6 +6,7 @@ import { createViewpoints } from "./ui/viewpoints.js";
 import { createCoverings } from "./ui/coverings.js";
 import { createInfoPanel } from "./ui/infoPanel.js";
 import { createEraTabs } from "./ui/eraTabs.js";
+import { createWelcome } from "./ui/welcome.js";
 
 const viewport = document.getElementById("viewport");
 const materials = createMaterials();
@@ -23,5 +24,6 @@ const eras = createEras(sceneSetup, materials, {
 });
 
 createEraTabs(viewport, sceneSetup, viewModes, eras);
+createWelcome(document.body, viewModes.panel);
 
 startRenderLoop(sceneSetup);

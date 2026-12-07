@@ -5,6 +5,8 @@ import { openUrl } from "../otzaria.js";
 // it the email button is left out and GitHub and copying remain.
 const EMAIL = import.meta.env.VITE_FEEDBACK_EMAIL ?? "";
 const ISSUES = "https://github.com/yoirchalks/otzaria-beitmokdash-3d/issues/new";
+// Gmail's web compose page: an https address Otzaria's app.openUrl accepts.
+const GMAIL = "https://mail.google.com/mail/?view=cm&fs=1";
 
 const KINDS = [
   { id: "message", label: "הודעה" },
@@ -150,9 +152,20 @@ export function createFeedback(container, panel) {
       }
       // Inside Otzaria the link only opens through the host, and its
       // app.openUrl takes http/https alone, so a mailto link cannot open:
-      // the email button copies the message for the user's own mail app.
+      // the email button opens Gmail's web compose instead, and copies the
+      // message too for those who use another mail app.
       event.preventDefault();
-      if (link === mail) return copyText(`במייל אל ${EMAIL}`);
+      if (link === mail) {
+        const { subject, full } = compose();
+        const gmail = `${GMAIL}&to=${encodeURIComponent(EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(full)}`;
+        const opened = await openUrl(gmail);
+        const copied = await copyText(`במייל אל ${EMAIL}`);
+
+        if (opened && copied) {
+          status.textContent = `נפתח Gmail. ההודעה גם הועתקה – אם אתם משתמשים בתוכנת דואר אחרת, הדביקו ושלחו אותה אל ${EMAIL}.`;
+        }
+        return;
+      }
 
       const opened = await openUrl(link.href);
       status.textContent = opened ? "" : `הקישור לא נפתח. ${fallback}`;
@@ -164,9 +177,11 @@ export function createFeedback(container, panel) {
     try {
       await navigator.clipboard.writeText(`${subject}\n\n${full}`);
       status.textContent = `הועתק. הדביקו ושלחו אותו ${to}.`;
+      return true;
     } catch {
       text.select();
       status.textContent = `ההעתקה נכשלה; סמנו את הטקסט ושלחו אותו ${to}.`;
+      return false;
     }
   }
 

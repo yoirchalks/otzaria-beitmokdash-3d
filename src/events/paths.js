@@ -493,5 +493,5 @@ export function keepAllToGround(actors, world) {
   const ground = createGround(world);
   const deadline = performance.now() + BUDGET_MS;
 
-  for (const actor of actors) keepToGround(actor, ground, deadline);
+  for (const actor of actors) if (!actor.free) keepToGround(actor, ground, deadline);
 }

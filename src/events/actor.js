@@ -140,6 +140,14 @@ export class Actor {
     return this;
   }
 
+  // Kept where the script sets him, not on the model's floors (see
+  // paths.js): as on a stand the event builds.
+  asWritten() {
+    this.free = true;
+
+    return this;
+  }
+
   // Turn to `face` where he stands.
   turn(face) {
     this.last.face = face;

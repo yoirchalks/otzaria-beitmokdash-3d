@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { acceleratedRaycast, MeshBVH } from "three-mesh-bvh";
 import { createRaycaster } from "../scene/raycasting.js";
 
 // Keeps the people of an event out of the walls. An event's script says
@@ -20,6 +21,8 @@ const HEAD = 2.8;
 const REACH = 0.3;
 // How far apart the floor is tried along a walk.
 const SAMPLE = 0.7;
+// The shortest stride tried on a stair.
+const MIN_STRIDE = 0.2;
 // The grid searched for a way round (twice as coarse for a walk longer
 // than LONG), how far beside the walk it goes and how much of it.
 const CELL = 1;
@@ -32,8 +35,6 @@ const SLACK = 1.6;
 const SNAP = 8;
 // How near his place one may be brought when it cannot be reached.
 const NEAR = 8;
-// Stop looking for ways round once an event has taken this long to plan.
-const BUDGET_MS = 2500;
 
 const DOWN = new THREE.Vector3(0, -1, 0);
 // Squares of the ground the model's meshes are filed by, and how far
@@ -95,6 +96,13 @@ export function createGround(world) {
     if (box.isEmpty()) return;
 
     const entry = { mesh: object, box: box.clone(), stamp: 0 };
+    const { geometry } = object;
+
+    // A search tree for every mesh, small ones too: the walks cast many
+    // rays at the same few.
+    if ((geometry.index ?? geometry.attributes.position).count > 36) {
+      geometry.boundsTree ??= new MeshBVH(geometry, { indirect: true });
+    }
 
     for (let i = Math.floor(box.min.x / BUCKET); i <= Math.floor(box.max.x / BUCKET); i++) {
       for (let j = Math.floor(box.min.z / BUCKET); j <= Math.floor(box.max.z / BUCKET); j++) {
@@ -131,7 +139,10 @@ export function createGround(world) {
       }
     }
 
-    for (const mesh of near) mesh.raycast(raycaster, hits);
+    for (const mesh of near) {
+      if (mesh.geometry.boundsTree) acceleratedRaycast.call(mesh, raycaster, hits);
+      else mesh.raycast(raycaster, hits);
+    }
 
     let best = null;
 
@@ -162,7 +173,11 @@ export function createGround(world) {
   // The floor under (x, z) for one standing at about `y`: what a ray down
   // from just above the highest step meets. Water and the like are no floor.
   function floor(x, z, y) {
-    const key = `${x.toFixed(2)},${z.toFixed(2)},${Math.round(y * 4)}`;
+    // By twentieths of an amah across and quarters up, as one number.
+    const key =
+      ((Math.round(x * 20) + 20000) * 40000 + Math.round(z * 20) + 20000) * 2000 +
+      Math.round(y * 4) +
+      1000;
 
     if (floors.has(key)) return floors.get(key);
 
@@ -186,13 +201,24 @@ export function createGround(world) {
   // if it is too high, too deep or something stands in the way.
   function stride(a, x, z) {
     const y = floor(x, z, a[1]);
-
-    if (!(y <= a[1] + STEP && y >= a[1] - DROP)) return null;
-
     const reach = Math.hypot(x - a[0], z - a[2]);
+
+    // Too high or deep for one step: perhaps two, on a stair's treads.
+    if (!(y <= a[1] + STEP && y >= a[1] - DROP)) {
+      if (reach < MIN_STRIDE * 2 || !Number.isFinite(y)) return null;
+
+      const half = stride(a, (a[0] + x) / 2, (a[2] + z) / 2);
+
+      return half && stride(half, x, z);
+    }
+
     const extra = Math.min(REACH, reach);
 
-    if (hit([a[0], a[1] + SHIN, a[2]], [x, a[1] + SHIN, z], extra)) return null;
+    // Above the higher floor, so that on a stair the next riser is not a
+    // wall.
+    const shin = Math.max(a[1], y) + SHIN;
+
+    if (hit([a[0], shin, a[2]], [x, shin, z], extra)) return null;
     if (hit([a[0], a[1] + HEAD, a[2]], [x, y + HEAD, z], extra)) return null;
 
     return [x, y, z];
@@ -229,13 +255,22 @@ export function createGround(world) {
 
   // Can one stand at `b` and come to it from any side?
   function reachable(b) {
+    // Not within something solid (from inside, its faces are not seen):
+    // nothing to stand on just over his feet.
+    if (floor(b[0], b[2], b[1] + 2.4) > b[1] + 0.3) return false;
+
     for (let k = 0; k < 8; k++) {
       const angle = (k * Math.PI) / 4;
       const x = b[0] + Math.sin(angle) * 1.5;
       const z = b[2] + Math.cos(angle) * 1.5;
       const y = floor(x, z, b[1]);
 
-      if (Math.abs(y - b[1]) <= STEP && walk([x, y, z], b, SLACK)) return true;
+      if (Math.abs(y - b[1]) > STEP) continue;
+
+      // Coming to it on its own floor, not onto something over it.
+      const way = walk([x, y, z], b);
+
+      if (way && Math.abs(way.at(-1)[1] - b[1]) < 0.3) return true;
     }
 
     return false;
@@ -386,9 +421,8 @@ export function createGround(world) {
 
 
 // Replaces each of the actor's walks by one that keeps out of the walls and
-// on the floor, at the same times. `deadline` is a performance.now() after
-// which no more ways round are looked for.
-export function keepToGround(actor, ground, deadline) {
+// on the floor, at the same times.
+export function keepToGround(actor, ground) {
   const { keys } = actor;
   const seen = (from, to) =>
     !actor.shown.length || actor.shown.some(([a, b]) => a < to && b > from);
@@ -426,7 +460,7 @@ export function keepToGround(actor, ground, deadline) {
 
     let points = ground.walk(pa, pb, SLACK);
 
-    if (!points && performance.now() < deadline) {
+    if (!points) {
       const way = ground.around(pa, pb);
 
       if (way) {
@@ -489,9 +523,22 @@ export function keepToGround(actor, ground, deadline) {
   actor.keys = result;
 }
 
-export function keepAllToGround(actors, world) {
+// Plans the actors' walks a little at a time (see step), those seen first
+// first, so that an event starts at once: until his turn one walks as the
+// script has it.
+export function createPlanner(actors, world) {
   const ground = createGround(world);
-  const deadline = performance.now() + BUDGET_MS;
+  const firstSeen = (actor) => (actor.shown.length ? Math.min(...actor.shown.map(([from]) => from)) : 0);
+  const queue = actors.filter((actor) => !actor.free).sort((a, b) => firstSeen(a) - firstSeen(b));
 
-  for (const actor of actors) if (!actor.free) keepToGround(actor, ground, deadline);
+  return {
+    // Plans for about `ms` milliseconds; false once all are planned.
+    step(ms) {
+      const until = performance.now() + ms;
+
+      while (queue.length && performance.now() < until) keepToGround(queue.shift(), ground);
+
+      return queue.length > 0;
+    },
+  };
 }

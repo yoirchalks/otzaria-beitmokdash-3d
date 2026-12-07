@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { Actor, Timed } from "./actor.js";
 import { showChosen, solid } from "./cast.js";
-import { keepAllToGround } from "./paths.js";
+import { createPlanner } from "./paths.js";
+
+// How long each frame may spend planning the people's walks.
+const PLAN_MS = 8;
 
 // Builds an event's people and things in a group of their own, and puts
 // them where they are at any second of it.
@@ -17,7 +20,8 @@ import { keepAllToGround } from "./paths.js";
 // `gates`, if given, are the hours the gates keep while it plays (see
 // setGateHours in dailySchedule.js).
 // `world` is the model's group the event plays in, before the event is
-// added to it: its people are kept to its floors and out of its walls.
+// added to it: its people are kept to its floors and out of its walls
+// (see paths.js).
 export function createStage(event, world) {
   const group = new THREE.Group();
 
@@ -75,13 +79,16 @@ export function createStage(event, world) {
 
   event.build(ctx);
   showChosen(group);
-  if (world) keepAllToGround(actors, world);
+  // Kept to the floors and out of the walls, a little on each frame.
+  let planner = world ? createPlanner(actors, world) : null;
 
   return {
     group,
     steps,
     end: time,
     update(t, dt, jump) {
+      if (planner && !planner.step(PLAN_MS)) planner = null;
+
       for (const actor of actors) actor.update(t, dt, jump);
       for (const item of timed) item.update(t);
     },

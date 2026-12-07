@@ -384,7 +384,7 @@ function build({ T, E, actor, thing }) {
   const lamb = actor(animal("lamb"), MOKED, SOUTH)
     .show(T.lamb, E.shechitah - 4)
     .at(T.lamb)
-    .go([[MOKED[0], YK, ringAt[2] + 6], [ringAt[0], YK, ringAt[2] + 1.5], ringAt], { until: T.lamb + 13 })
+    .go([[ringAt[0] - 4, YK, MOKED[2]], [ringAt[0], YK, ringAt[2] + 1.5], ringAt], { until: T.lamb + 13 })
     .turn(WEST);
 
   lamb.at(E.shechitah);
@@ -392,7 +392,7 @@ function build({ T, E, actor, thing }) {
   const shochet = actor(kohen(), MOKED, SOUTH)
     .show(T.lamb, E.dishun)
     .at(T.lamb + 0.4)
-    .go([[MOKED[0] + 1.5, YK, ringAt[2] + 6], [ringAt[0] + 3, YK, ringAt[2] + 2], [ringAt[0] + 2.2, YK, ringAt[2]]], {
+    .go([[ringAt[0] - 2.5, YK, MOKED[2] - 1.5], [ringAt[0] + 3, YK, ringAt[2] + 2], [ringAt[0] + 2.2, YK, ringAt[2]]], {
       until: T.lamb + 14,
     })
     .turn(WEST)

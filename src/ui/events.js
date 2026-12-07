@@ -205,15 +205,17 @@ export function createEvents(
     event = events.find((item) => item.id === id);
     if (!event || !host) return;
 
-    stage = createStage(event);
-    host.add(stage.group);
-
+    // The model's own people make way first: the event's people are kept
+    // out of the model's walls (see events/paths.js), not out of its people.
     if (people?.parent) {
       saved = { people: people.parent };
       people.removeFromParent();
     } else {
       saved = {};
     }
+
+    stage = createStage(event, host);
+    host.add(stage.group);
 
     saved.hours = dayNight.getHours();
     saved.playing = dayNight.isPlaying();

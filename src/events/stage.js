@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Actor, Timed } from "./actor.js";
 import { showChosen, solid } from "./cast.js";
+import { keepAllToGround } from "./paths.js";
 
 // Builds an event's people and things in a group of their own, and puts
 // them where they are at any second of it.
@@ -13,7 +14,9 @@ import { showChosen, solid } from "./cast.js";
 // `sources` are [text, refs] as in the info panel; `view` is a camera
 // { position, target } in the model's frame. `build` gets `ctx` with the
 // steps' start and end times by id (ctx.T, ctx.E) and makes the cast.
-export function createStage(event) {
+// `world` is the model's group the event plays in, before the event is
+// added to it: its people are kept to its floors and out of its walls.
+export function createStage(event, world) {
   const group = new THREE.Group();
 
   group.name = `event:${event.id}`;
@@ -70,6 +73,7 @@ export function createStage(event) {
 
   event.build(ctx);
   showChosen(group);
+  if (world) keepAllToGround(actors, world);
 
   return {
     group,

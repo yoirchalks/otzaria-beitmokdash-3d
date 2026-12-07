@@ -97,9 +97,9 @@ export class Actor {
   }
 
   // Be at `point` at `t`, from wherever he was at the last key: at once if
-  // `t` is that key's time.
-  to(t, point, face) {
-    const key = { t: Math.max(t, this.time), p: new THREE.Vector3(...point), face };
+  // `t` is that key's time. `free`: not kept to the floor (see paths.js).
+  to(t, point, face, { free = false } = {}) {
+    const key = { t: Math.max(t, this.time), p: new THREE.Vector3(...point), face, free };
 
     if (key.t === this.time) this.keys.push({ ...key, t: key.t + 1e-4 });
     else this.keys.push(key);
@@ -110,8 +110,9 @@ export class Actor {
   }
 
   // Walk through the points, one after another, at `pace` amot a second,
-  // or arriving at `until`.
-  go(points, { pace = EVENT_PACE, until, face } = {}) {
+  // or arriving at `until`. `free`: as written, not kept to the floor and
+  // out of the walls (see paths.js), as up a ladder.
+  go(points, { pace = EVENT_PACE, until, face, free = false } = {}) {
     let from = this.last.p;
     let length = 0;
     const legs = points.map((point) => {
@@ -131,6 +132,7 @@ export class Actor {
         t: this.time + leg / speed,
         p,
         face: i === legs.length - 1 ? face : undefined,
+        free,
       });
       this.time = this.last.t;
     });

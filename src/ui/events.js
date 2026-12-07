@@ -1,3 +1,4 @@
+import { setGateHours } from "../dailySchedule.js";
 import { createStage } from "../events/stage.js";
 import { citation } from "./citation.js";
 
@@ -216,6 +217,7 @@ export function createEvents(
 
     stage = createStage(event, host);
     host.add(stage.group);
+    saved.gates = setGateHours(event.gates);
 
     saved.hours = dayNight.getHours();
     saved.playing = dayNight.isPlaying();
@@ -236,6 +238,7 @@ export function createEvents(
 
     stage.group.removeFromParent();
     if (saved.people) saved.people.add(people);
+    saved.gates();
 
     dayNight.setHours(saved.hours);
     dayNight.setPlaying(saved.playing);

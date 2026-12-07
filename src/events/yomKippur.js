@@ -635,4 +635,12 @@ export const yomKippur = {
   label: "עבודת יום הכיפורים",
   steps,
   build,
+  // Yoma 7:4: the service runs on to the evening; the gates stay open
+  // until the Kohen Gadol has gone out (the hours are reconstruction).
+  gates: {
+    heichalWicket: { closes: 18.3 },
+    heichalGate: { closes: 18.3 },
+    azarahGates: { closes: 18.4 },
+    mountGates: { closes: 18.5 },
+  },
 };

@@ -502,4 +502,7 @@ export const sukkot = {
   label: "שמחת בית השואבה וניסוך המים",
   steps,
   build,
+  // The kohanim stand in the upper gate at cockcrow and go out to the east
+  // gate (Sukkah 5:4): the Azarah's gates are open by then (reconstruction).
+  gates: { azarahGates: { opens: 4.5 } },
 };

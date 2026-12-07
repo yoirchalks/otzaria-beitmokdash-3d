@@ -17,6 +17,19 @@ export const HOURS = {
   menorah: { lit: 16, tended: 5.7 },
 };
 
+// While an event plays, its own hours for some gates (as { heichalGate:
+// { closes: 18.4 } }); the gates read HOURS as they swing. Returns what
+// puts the usual hours back.
+export function setGateHours(changes = {}) {
+  const saved = Object.entries(changes).map(([gate, hours]) => [gate, { ...HOURS[gate] }, hours]);
+
+  for (const [gate, , hours] of saved) Object.assign(HOURS[gate], hours);
+
+  return () => {
+    for (const [gate, usual] of saved) Object.assign(HOURS[gate], usual);
+  };
+}
+
 // How long a gate takes to swing while the day plays, in real seconds.
 export const SWING_SECONDS = 3;
 

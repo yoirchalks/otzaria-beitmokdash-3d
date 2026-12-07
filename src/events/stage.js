@@ -7,13 +7,15 @@ import { keepAllToGround } from "./paths.js";
 // them where they are at any second of it.
 //
 // An event (see events/index.js) is
-//   { id, label, steps, build(ctx) }
+//   { id, label, steps, build(ctx), gates }
 // where each step is
 //   { id, seconds, hours, title, text, sources, reconstruction, view }
 // `hours` is the time of day shown (or [from, to] across the step);
 // `sources` are [text, refs] as in the info panel; `view` is a camera
 // { position, target } in the model's frame. `build` gets `ctx` with the
 // steps' start and end times by id (ctx.T, ctx.E) and makes the cast.
+// `gates`, if given, are the hours the gates keep while it plays (see
+// setGateHours in dailySchedule.js).
 // `world` is the model's group the event plays in, before the event is
 // added to it: its people are kept to its floors and out of its walls.
 export function createStage(event, world) {

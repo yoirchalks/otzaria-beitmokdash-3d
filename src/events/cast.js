@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { bull, goat, lamb, ram } from "../buildings/props/animals.js";
+import { bull, dove, goat, lamb, ram } from "../buildings/props/animals.js";
 import { cymbals, harp, lyre } from "../buildings/props/instruments.js";
 import { P } from "../buildings/props/materials.js";
 import { add, box, lathe, place } from "../buildings/props/shapes.js";
@@ -299,3 +299,62 @@ export function menorahFlames(g, { height = 50 } = {}) {
     add(g, new THREE.ConeGeometry(0.5, 1.6, 8), coal, [Math.sin(a) * 2, height + 1.2, Math.cos(a) * 2]);
   }
 }
+
+// Bikkurim 3:8: the first fruits in a basket of peeled willow, or of silver
+// or gold for the rich; Bikkurim 3:5: doves on top of the baskets. In the
+// hands (y up, +Z ahead) or on the shoulder.
+const fruit = {
+  grapes: { color: new THREE.Color(0x4a2a4f), material: P.wood.material },
+  fig: { color: new THREE.Color(0x6b4a2e), material: P.wood.material },
+  pomegranate: { color: new THREE.Color(0x9c2a2a), material: P.wood.material },
+  olive: { color: new THREE.Color(0x5a6a2c), material: P.wood.material },
+};
+
+export const basket = ({ finish = P.wicker, doves = false } = {}) =>
+  thing((g) => {
+    add(g, lathe([[0, 0], [0.32, 0], [0.42, 0.42], [0.44, 0.44], [0, 0.04]], 12), finish);
+
+    const kinds = Object.values(fruit);
+
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+
+      add(g, new THREE.SphereGeometry(0.13, 8, 6), kinds[i % kinds.length], [
+        Math.sin(a) * 0.22,
+        0.46,
+        Math.cos(a) * 0.22,
+      ]);
+    }
+
+    if (doves) {
+      place(g, dove, [-0.12, 0.5, 0], 0.4, { material: P.dove });
+      place(g, dove, [0.14, 0.5, 0.05], -0.4, { material: P.dove });
+    }
+  });
+
+// Bikkurim 3:3: a flute, held before the mouth.
+export const flute = () =>
+  thing((g) => {
+    add(g, new THREE.CylinderGeometry(0.035, 0.05, 1.1, 8), P.wood, [0, 0.9, 0.35], {
+      rotation: [-1.1, 0, 0],
+    });
+  });
+
+// Bikkurim 3:3: the ox going before them, its horns overlaid with gold and
+// a crown of olive on its head (the bull of animals.js).
+export const crownedOx = () =>
+  thing((g) => {
+    bull(g);
+
+    const [y, z] = [2.76, 1.91];
+
+    for (const x of [-1, 1]) {
+      add(g, new THREE.ConeGeometry(1, 1, 6), C.gold, [x * 0.45, y, z], {
+        scale: [0.1, 0.53, 0.1],
+        rotation: [0, 0, -x * 1.1],
+      });
+    }
+    add(g, new THREE.TorusGeometry(0.36, 0.07, 6, 14), fruit.olive, [0, y - 0.05, z - 0.15], {
+      rotation: [Math.PI / 2 - 0.4, 0, 0],
+    });
+  });

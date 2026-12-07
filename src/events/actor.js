@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { finishFigure } from "../buildings/people/figure.js";
+import { BODY, RIGHT, finishFigure } from "../buildings/people/figure.js";
 
 // Someone, or something, that moves through an event on a script of its
 // own: where he is at each second of the event, which way he faces, what
@@ -18,6 +18,8 @@ const POSES = {
   // Tamid 7:2: in the Mikdash, the hands above their heads.
   bless: { left: [-2.95, 0.3], right: [-2.95, 0.3] },
   carry: { left: [-1, 0.05], right: [-1, 0.05] },
+  // The right hand up to what is on the shoulder.
+  steady: { right: [-2.4, 0.1] },
   // A hand raised (Yoma 4:1: "raise your right hand").
   raise: { right: [-2.7, 0.15] },
   // Both hands on the animal's head.
@@ -177,9 +179,10 @@ export class Actor {
     return this;
   }
 
-  // Something held from `from` to `to`: in the right hand, or before him in
-  // both hands (with the arms in the carrying pose).
-  hold(from, to, item, { both = false, hand = "right" } = {}) {
+  // Something held from `from` to `to`: in the right hand, before him in
+  // both hands (with the arms in the carrying pose), or on his right
+  // shoulder (steadied with the right hand).
+  hold(from, to, item, { both = false, hand = "right", shoulder = false } = {}) {
     for (const { figure } of this.looks) {
       if (!figure) continue;
 
@@ -187,6 +190,9 @@ export class Actor {
 
       if (both) {
         holder.position.set(0, 2.2, 0.95);
+        figure.root.add(holder);
+      } else if (shoulder) {
+        holder.position.set(RIGHT * BODY.shoulderX, BODY.shoulder + 0.15, 0);
         figure.root.add(holder);
       } else {
         holder.position.set(0, -1.18, 0);
@@ -198,6 +204,7 @@ export class Actor {
     }
 
     if (both) this.pose(from, to, "carry");
+    if (shoulder) this.pose(from, to, "steady");
 
     return this;
   }

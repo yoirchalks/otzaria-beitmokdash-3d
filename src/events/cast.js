@@ -257,3 +257,45 @@ export function kalpi(g) {
 export function kan(g) {
   add(g, lathe([[0.25, 0], [0.08, 0.1], [0.06, 1.1], [0.2, 1.2], [0.22, 1.25]], 10), C.gold);
 }
+
+// Sukkah 4:9: two silver bowls on the Mizbeach, for the water and the wine.
+export function silverBowls(g) {
+  for (const x of [-0.5, 0.5]) add(g, dish, C.silver, [x, 0, 0], { scale: [1.2, 1, 1.2] });
+}
+
+// Sukkah 5:2, 52b: a golden menorah fifty amot high, with four golden
+// bowls at its head and four ladders to it. Its form is reconstruction.
+export function tallMenorah(g, { height = 50 } = {}) {
+  add(g, new THREE.CylinderGeometry(2.2, 3, 2, 12), C.gold, [0, 1, 0]);
+  add(g, new THREE.CylinderGeometry(0.5, 0.8, height, 10), C.gold, [0, height / 2, 0]);
+
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    const [x, z] = [Math.sin(a) * 2, Math.cos(a) * 2];
+
+    box(g, [0.3, 0.3, 2], [x / 2, height - 0.3, z / 2], C.gold).rotation.y = a;
+    add(g, dish, C.gold, [x, height, z], { scale: [2.2, 2, 2.2] });
+
+    // A ladder leaning to the bowl.
+    const ladder = new THREE.Group();
+    const length = height + 2;
+
+    for (const s of [-0.6, 0.6]) box(ladder, [0.15, length, 0.15], [s, 0, 0], P.wood);
+    for (let r = 1; r < length; r += 1.2) box(ladder, [1.2, 0.1, 0.1], [0, r, 0], P.wood);
+
+    ladder.position.set(Math.sin(a) * 9, 0, Math.cos(a) * 9);
+    ladder.rotation.order = "YXZ";
+    ladder.rotation.y = a;
+    ladder.rotation.x = -Math.atan2(7, height);
+    g.add(ladder);
+  }
+}
+
+// The flames in the bowls, once lit.
+export function menorahFlames(g, { height = 50 } = {}) {
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+
+    add(g, new THREE.ConeGeometry(0.5, 1.6, 8), coal, [Math.sin(a) * 2, height + 1.2, Math.cos(a) * 2]);
+  }
+}

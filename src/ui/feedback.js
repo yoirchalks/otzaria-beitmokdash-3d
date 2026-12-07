@@ -148,24 +148,31 @@ export function createFeedback(container, panel) {
         status.textContent = `אם לא נפתח דבר, ${fallback}`;
         return;
       }
-      // Inside Otzaria the link only opens through the host.
+      // Inside Otzaria the link only opens through the host, and its
+      // app.openUrl takes http/https alone, so a mailto link cannot open:
+      // the email button copies the message for the user's own mail app.
       event.preventDefault();
+      if (link === mail) return copyText(`במייל אל ${EMAIL}`);
+
       const opened = await openUrl(link.href);
       status.textContent = opened ? "" : `הקישור לא נפתח. ${fallback}`;
     });
   }
 
-  copy.addEventListener("click", async () => {
-    if (copy.getAttribute("aria-disabled") === "true") return text.focus();
-
+  async function copyText(to = where) {
     const { subject, full } = compose();
     try {
       await navigator.clipboard.writeText(`${subject}\n\n${full}`);
-      status.textContent = `הועתק. שלחו אותו ${where}.`;
+      status.textContent = `הועתק. הדביקו ושלחו אותו ${to}.`;
     } catch {
       text.select();
-      status.textContent = `ההעתקה נכשלה; סמנו את הטקסט ושלחו אותו ${where}.`;
+      status.textContent = `ההעתקה נכשלה; סמנו את הטקסט ושלחו אותו ${to}.`;
     }
+  }
+
+  copy.addEventListener("click", () => {
+    if (copy.getAttribute("aria-disabled") === "true") return text.focus();
+    copyText();
   });
 
   text.addEventListener("input", update);

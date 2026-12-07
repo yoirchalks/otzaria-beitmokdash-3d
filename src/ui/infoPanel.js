@@ -3,7 +3,7 @@ import { createRaycaster } from "../scene/raycasting.js";
 import { CATALOG } from "../info/catalog.js";
 import { PEOPLE_CATALOG } from "../info/people.js";
 import { roomAt } from "./rooms.js";
-import { detectionHref, openRef, refQuery } from "../otzaria.js";
+import { citation } from "./citation.js";
 import {
   chooseOpinion,
   chosenOpinion,
@@ -81,34 +81,6 @@ export function createInfoPanel(
 
     wrapper.append(list);
     body.append(wrapper);
-  }
-
-  // Each reference ("a; b") as a link into the library.
-  function citation(refs) {
-    const cite = element("cite");
-
-    refs.split("; ").forEach((ref, i) => {
-      if (i) cite.append("; ");
-
-      const query = refQuery(ref);
-
-      if (!query) {
-        cite.append(ref);
-        return;
-      }
-
-      const link = element("a", "info-panel__ref", ref);
-      link.href = detectionHref(query);
-      link.title = "פתיחה בספרייה";
-      link.addEventListener("click", async (event) => {
-        event.preventDefault();
-
-        if (!(await openRef(query))) window.location.href = link.href;
-      });
-      cite.append(link);
-    });
-
-    return cite;
   }
 
   // The text, then its references.

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeStaticMeshes } from "../../scene/mergeStaticMeshes.js";
 import { HOURS, SWING_SECONDS, clockHours } from "../../dailySchedule.js";
 import { ELEVATIONS } from "../../layout/elevations.js";
 import { POSITIONS } from "../../layout/positions.js";
@@ -240,4 +241,8 @@ export function createPeople(scene) {
   });
 
   createCrowds(group);
+
+  // Merged on its own, so that the people can make way for an event's.
+  mergeStaticMeshes(group);
+  group.userData.skipBatching = true;
 }

@@ -7,7 +7,7 @@ import { HEICHAL as H } from "./dimensions.js";
 // Kamma as the Bartenura reads him, an amah each, with landings (revadim)
 // of three after the third and the fifth from the bottom and the top one
 // four, up to the Ulam; R. Yehuda, the top one five.
-const STEP_TREADS = {
+export const STEP_TREADS = {
   rambam: Array(H.stepCount).fill(H.stepTread),
   tannaKamma: [4, 1, 1, 1, 1, 3, 1, 1, 3, 1, 1, 1],
   rabbiYehuda: [5, 1, 1, 1, 1, 3, 1, 1, 3, 1, 1, 1],

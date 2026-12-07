@@ -7,6 +7,7 @@ import { createCoverings } from "./ui/coverings.js";
 import { createInfoPanel } from "./ui/infoPanel.js";
 import { createEraTabs } from "./ui/eraTabs.js";
 import { createWelcome } from "./ui/welcome.js";
+import { createEvents } from "./ui/events.js";
 import { createFeedback } from "./ui/feedback.js";
 
 const viewport = document.getElementById("viewport");
@@ -17,11 +18,16 @@ const viewModes = createViewModes(viewport, sceneSetup);
 const viewpoints = createViewpoints(viewModes.panel, sceneSetup, viewModes);
 const coverings = createCoverings(viewModes.panel, sceneSetup);
 const infoPanel = createInfoPanel(viewport, sceneSetup, viewModes);
+const events = createEvents(viewport, viewModes.panel, sceneSetup, {
+  viewModes,
+  viewpoints,
+});
 const eras = createEras(sceneSetup, materials, {
   viewModes,
   viewpoints,
   infoPanel,
   coverings,
+  events,
 });
 
 createEraTabs(viewport, sceneSetup, viewModes, eras);

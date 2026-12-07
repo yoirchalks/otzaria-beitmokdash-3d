@@ -51,5 +51,7 @@ export function createScene(viewport) {
     timeControls,
     gateSound,
     observer,
+    // Called on every frame with the seconds since the last.
+    tickers: [],
   };
 }

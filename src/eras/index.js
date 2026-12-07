@@ -34,7 +34,7 @@ const toScene = ([x, y, z]) => [x, y, -z];
 export function createEras(
   { scene, camera, controls, lights, dayNight, gateSound },
   materials,
-  { viewModes, viewpoints, infoPanel, coverings },
+  { viewModes, viewpoints, infoPanel, coverings, events },
 ) {
   const views = new Map();
   let current = null;
@@ -122,6 +122,7 @@ export function createEras(
 
     viewModes.setMode("orbit");
     infoPanel.hide();
+    events.setEra({});
 
     if (current) {
       current.position.copy(camera.position);
@@ -141,6 +142,11 @@ export function createEras(
     viewModes.setStart(current.spawn, current.heading);
     viewpoints.setViewpoints(current.viewpoints);
     coverings.setLayers(current.layers);
+    events.setEra({
+      events: MODELS[id].events,
+      group,
+      people: group.getObjectByName("people"),
+    });
     setShownDisputes(current.disputes);
     dayNight.setFollowers(current.followers);
     dayNight.setAnimators(current.animators);

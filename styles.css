@@ -602,3 +602,145 @@ canvas {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.view-modes .view-modes__events[hidden] {
+  display: none;
+}
+
+.event-bar {
+  position: absolute;
+  bottom: 16px;
+  inset-inline-end: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100% - 100px);
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-hud-panel);
+  color: var(--color-hud-text);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  backdrop-filter: blur(8px);
+}
+
+.event-bar[hidden] {
+  display: none;
+}
+
+.event-bar__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.event-bar__name {
+  margin: 0;
+  font-size: 1.143em;
+  color: var(--color-source-heading);
+}
+
+.event-bar__count {
+  flex: 1;
+  color: var(--color-hud-text-muted);
+  font-size: 0.857em;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-bar__close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-hud-hover);
+  color: inherit;
+  font-size: 1.286em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.event-bar__body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.event-bar__title {
+  margin: 0 0 4px;
+  font-size: 1em;
+  color: var(--color-reconstruction-heading);
+}
+
+.event-bar__text {
+  margin: 0 0 6px;
+}
+
+.event-bar__sources {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--color-hud-text-soft);
+  font-size: 0.929em;
+}
+
+.event-bar__sources li + li {
+  margin-top: 4px;
+}
+
+.event-bar__sources cite {
+  display: block;
+  color: var(--color-hud-text-muted);
+  font-size: 0.923em;
+  font-style: normal;
+}
+
+.event-bar__reconstruction {
+  margin: 6px 0 0;
+  color: var(--color-hud-text-muted);
+  font-size: 0.857em;
+}
+
+.event-bar__reconstruction[hidden] {
+  display: none;
+}
+
+.event-bar__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.event-bar__controls button,
+.event-bar__controls select {
+  height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-hud-button);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.event-bar__controls button:hover,
+.event-bar__close:hover {
+  background: var(--color-hud-button-hover);
+}
+
+.event-bar__controls option {
+  color: var(--color-text);
+}
+
+.event-bar__controls input[type="range"] {
+  flex: 1;
+  min-width: 60px;
+}
+
+.event-bar__camera[aria-pressed="true"] {
+  background: var(--color-hud-text);
+  color: var(--color-text);
+}
+
+.time-controls[hidden] {
+  display: none;
+}

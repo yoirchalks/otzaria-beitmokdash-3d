@@ -47,3 +47,68 @@ export function manger(g) {
   box(g, [2.2, 0.5, 0.7], [0, 0.2, 0], P.wood);
   box(g, [2, 0.2, 0.5], [0, 0.65, 0], P.wicker);
 }
+
+// Four-legged, facing +Z: a body, a head and four legs. Sizes and colours
+// are reconstruction.
+function beast(g, { coat, length, height, girth, head, horns }) {
+  const leg = height * 0.45;
+
+  add(g, ball, coat, [0, leg + girth * 0.9, 0], { scale: [girth * 0.85, girth, length / 2] });
+  add(g, ball, coat, [0, leg + girth * 1.5, length / 2 + head * 0.6], {
+    scale: [head * 0.55, head * 0.6, head],
+    rotation: [0.5, 0, 0],
+  });
+
+  for (const x of [-1, 1]) {
+    for (const z of [-1, 1]) {
+      box(g, [girth * 0.32, leg + girth * 0.4, girth * 0.32], [x * girth * 0.5, 0, z * length * 0.33], coat);
+    }
+  }
+
+  if (horns) horns(g, leg + girth * 1.5 + head * 0.45, length / 2 + head * 0.3);
+}
+
+export function bull(g) {
+  beast(g, {
+    coat: P.hide,
+    length: 3.4,
+    height: 2.6,
+    girth: 0.85,
+    head: 0.7,
+    horns: (h, y, z) => {
+      for (const x of [-1, 1]) {
+        add(h, cone, P.stone, [x * 0.45, y, z], { scale: [0.08, 0.5, 0.08], rotation: [0, 0, -x * 1.1] });
+      }
+    },
+  });
+}
+
+export function ram(g) {
+  beast(g, {
+    coat: P.wool,
+    length: 1.7,
+    height: 1.6,
+    girth: 0.48,
+    head: 0.4,
+    horns: (h, y, z) => {
+      for (const x of [-1, 1]) {
+        add(h, ball, P.stone, [x * 0.28, y, z - 0.1], { scale: [0.1, 0.18, 0.18] });
+      }
+    },
+  });
+}
+
+export function goat(g) {
+  beast(g, {
+    coat: P.dark,
+    length: 1.5,
+    height: 1.6,
+    girth: 0.4,
+    head: 0.36,
+    horns: (h, y, z) => {
+      for (const x of [-1, 1]) {
+        add(h, cone, P.stone, [x * 0.1, y + 0.2, z - 0.15], { scale: [0.04, 0.4, 0.04], rotation: [-0.5, 0, 0] });
+      }
+    },
+  });
+}

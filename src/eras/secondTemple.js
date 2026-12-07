@@ -14,6 +14,7 @@ import { ELEVATIONS, POSITIONS, placeStructure } from "../layout/index.js";
 import { HOURS } from "../dailySchedule.js";
 import { createTerrain } from "../scene/terrain.js";
 import { createPeople } from "../buildings/people/index.js";
+import { SECOND_TEMPLE_EVENTS } from "../events/index.js";
 
 const { heichal, azarah, mizbeach, ezratNashim, nikanor } = POSITIONS;
 const axis = heichal.z;
@@ -144,4 +145,5 @@ export const secondTemple = {
   // from any sun angle, or shadows get clipped as the sun moves.
   shadowExtent: 360,
   greatGate: HOURS.heichalGate,
+  events: SECOND_TEMPLE_EVENTS,
 };

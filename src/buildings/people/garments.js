@@ -55,8 +55,14 @@ export function michnasayim(figure) {
 // layer; the Kohen Gadol's of linen embroidered with wool (Yoma 12b). The
 // kohen hediot's as Rabbi, the same, or as R. Elazar b. R. Shimon, of
 // linen alone. The hanging ends are reconstruction.
-export function avnet(figure, { hediot = false } = {}) {
+// With `linen`, the Kohen Gadol's on Yom Kippur, all of linen (Yoma 12b).
+export function avnet(figure, { hediot = false, linen = false } = {}) {
   const own = piece(figure.body, "avnet");
+
+  if (linen) {
+    avnetBand(own, [C.linen]);
+    return;
+  }
 
   if (!hediot) {
     avnetBand(own, STRIPES);

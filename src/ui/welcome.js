@@ -1,4 +1,8 @@
-const STORAGE_KEY = "mikdash.hideWelcome";
+import { version } from "../../manifest.json";
+import { CHANGELOG, compareVersions } from "../changelog.js";
+
+const HIDE_KEY = "mikdash.hideWelcome";
+const VERSION_KEY = "mikdash.lastVersion";
 
 const CONTENT = `
   <h2 class="welcome__title">ברוכים הבאים למקדש בתלת ממד</h2>
@@ -68,8 +72,47 @@ const CONTENT = `
   </section>
 `;
 
-// An introduction shown on opening, until "don't show again" is ticked.
-// The guide button in the view panel opens it again.
+function read(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Kept for this visit only.
+  }
+}
+
+// A list of changes for each version, under its heading.
+function changes(entries) {
+  const fragment = document.createDocumentFragment();
+
+  for (const { version, items } of entries) {
+    const heading = document.createElement("h3");
+    const list = document.createElement("ul");
+
+    heading.textContent = `גרסה ${version}`;
+    for (const text of items) {
+      const li = document.createElement("li");
+
+      li.textContent = text;
+      list.append(li);
+    }
+
+    fragment.append(heading, list);
+  }
+
+  return fragment;
+}
+
+// On opening: what is new since the version last opened, then the
+// introduction, until "don't show again" is ticked. The guide button in the
+// view panel opens the introduction again, with every version's changes.
 export function createWelcome(container, panel) {
   const dialog = document.createElement("dialog");
   dialog.className = "welcome";
@@ -77,8 +120,6 @@ export function createWelcome(container, panel) {
 
   const body = document.createElement("div");
   body.className = "welcome__body";
-  body.innerHTML = CONTENT;
-  body.querySelector("h2").id = "welcome-title";
 
   const footer = document.createElement("footer");
   footer.className = "welcome__footer";
@@ -86,7 +127,7 @@ export function createWelcome(container, panel) {
   const hideLabel = document.createElement("label");
   const hide = document.createElement("input");
   hide.type = "checkbox";
-  hideLabel.append(hide, " אל תציג שוב");
+  hideLabel.append(hide, " אל תציג שוב את המדריך");
 
   const start = document.createElement("button");
   start.type = "button";
@@ -102,31 +143,55 @@ export function createWelcome(container, panel) {
   guideButton.textContent = "מדריך";
   panel.append(guideButton);
 
-  function hidden() {
-    try {
-      return localStorage.getItem(STORAGE_KEY) === "true";
-    } catch {
-      return false;
-    }
-  }
+  let showingGuide = false;
 
-  function open() {
-    hide.checked = hidden();
+  // `news`: versions to list as new; `guide`: the introduction too;
+  // `history`: every version, folded, after the introduction.
+  function open({ news = [], guide = false, history = false }) {
+    showingGuide = guide;
+    body.replaceChildren();
+
+    if (news.length) {
+      const section = document.createElement("section");
+      const title = document.createElement("h2");
+
+      section.className = "welcome__news";
+      title.className = "welcome__title";
+      title.textContent = "מה חדש";
+      section.append(title, changes(news));
+      body.append(section);
+    }
+
+    if (guide) body.insertAdjacentHTML("beforeend", CONTENT);
+
+    if (history) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+
+      details.className = "welcome__history";
+      summary.textContent = "מה נוסף בכל גרסה";
+      details.append(summary, changes(CHANGELOG));
+      body.append(details);
+    }
+
+    body.querySelector("h2").id = "welcome-title";
+    hide.checked = read(HIDE_KEY) === "true";
+    hideLabel.hidden = !guide;
+
     dialog.showModal();
     body.scrollTop = 0;
     start.focus();
   }
 
   start.addEventListener("click", () => dialog.close());
-  guideButton.addEventListener("click", open);
+  guideButton.addEventListener("click", () =>
+    open({ guide: true, history: true }),
+  );
 
   // Saved however the dialog closes, Esc included.
   dialog.addEventListener("close", () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, String(hide.checked));
-    } catch {
-      // Kept for this visit only.
-    }
+    if (showingGuide) write(HIDE_KEY, String(hide.checked));
+    write(VERSION_KEY, version);
   });
 
   // Keep keys typed in the dialog from moving the camera.
@@ -134,5 +199,19 @@ export function createWelcome(container, panel) {
     dialog.addEventListener(type, (event) => event.stopPropagation());
   }
 
-  if (!hidden()) open();
+  // Someone who has not opened this version before sees what it adds:
+  // everything since the version they last opened. Versions before this
+  // one did not record it; a setting they saved shows they had 3.9.3, the
+  // last of them released. Someone new starts with the guide alone.
+  const earlier = ["mikdash.showHelp", "mikdash.opinions", "mikdash.muted"];
+  const returning = earlier.some((key) => read(key));
+  const seen = read(VERSION_KEY) ?? (returning ? "3.9.3" : version);
+  const news = CHANGELOG.filter(
+    (entry) =>
+      compareVersions(entry.version, seen) > 0 &&
+      compareVersions(entry.version, version) <= 0,
+  );
+  const guide = read(HIDE_KEY) !== "true";
+
+  if (news.length || guide) open({ news, guide });
 }

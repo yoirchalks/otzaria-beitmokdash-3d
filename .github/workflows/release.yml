@@ -16,6 +16,9 @@ jobs:
           cache: npm
 
       - name: Build plugin
+        env:
+          # Address the feedback form's email button sends to (src/ui/feedback.js).
+          VITE_FEEDBACK_EMAIL: ${{ vars.FEEDBACK_EMAIL }}
         run: |
           npm ci
           npx vite build

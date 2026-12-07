@@ -67,7 +67,7 @@ function down(z) {
 const steps = [
   {
     id: "search",
-    seconds: 16,
+    seconds: 26,
     hours: [4.1, 4.3],
     title: "הבדיקה באבוקות",
     text: "הממונה פותח את הפשפש מבית המוקד לעזרה, והכהנים נכנסים אחריו בשתי אבוקות; כת אחת הולכת דרך המזרח ואחת דרך המערב, עד שנפגשות במקום עושי חביתין.",
@@ -82,7 +82,7 @@ const steps = [
   },
   {
     id: "terumah",
-    seconds: 22,
+    seconds: 28,
     hours: [4.3, 4.5],
     title: "תרומת הדשן",
     text: "מי שזכה בתרומת הדשן מקדש ידיו ורגליו מן הכיור, נוטל את מחתת הכסף ועולה לראש המזבח; חותה מן הגחלים המאוכלות הפנימיות, יורד, פונה לצפון וצובר אותן על הרצפה במזרחו של כבש.",
@@ -240,7 +240,7 @@ const steps = [
   },
   {
     id: "ketoret",
-    seconds: 24,
+    seconds: 30,
     hours: [6.1, 6.35],
     title: "הקטורת",
     text: "מי שזכה בקטורת נוטל את הכף, ומי שזכה במחתה חותה גחלים מן המזבח. בין האולם ולמזבח זורקים את המגרפה, והכהנים והלויים רצים ובאים. נכנסים להיכל, והמקטיר מקטיר כשהממונה אומר לו: הקטר. העם פורשים.",
@@ -327,22 +327,22 @@ function build({ T, E, actor, thing }) {
   const torem = actor(kohen(), MOKED, SOUTH)
     .show(T.terumah, E.maarachah)
     .at(T.terumah)
-    .go([[KIYOR.x + 3, YK, KIYOR.z + 2]], { until: T.terumah + 4 })
+    .go([[KIYOR.x + 3, YK, KIYOR.z + 2]], { until: T.terumah + 8 })
     .turn(WEST)
-    .pose(T.terumah + 4, T.terumah + 5.5, "pour")
-    .at(T.terumah + 5.5)
-    .go([[KIYOR.x + 3, YK, m.rampEnd - 3], machtaAt], { until: T.terumah + 8 })
+    .pose(T.terumah + 8, T.terumah + 9.5, "pour")
+    .at(T.terumah + 9.5)
+    .go([[KIYOR.x + 3, YK, m.rampEnd - 3], machtaAt], { until: T.terumah + 12 })
     .go([[m.up, YK, m.rampFoot - 1], ...rampUp(m.up).slice(1), [m.x, m.top, m.z - 3]], {
-      until: T.terumah + 14,
+      until: T.terumah + 18,
     })
-    .at(T.terumah + 15.5)
-    .go([[m.down, m.top, m.z - m.walk], ...rampDown(m.down).slice(1)], { until: T.terumah + 19 })
+    .at(T.terumah + 19.5)
+    .go([[m.down, m.top, m.z - m.walk], ...rampDown(m.down).slice(1)], { until: T.terumah + 23 })
     .go([[m.down, YK, m.rampFoot - 3], [pile[0], YK, m.rampFoot - 3], [pile[0], YK, pile[2] - 1.5]], {
       until: E.terumah - 0.5,
     })
     .turn(NORTH);
 
-  torem.hold(T.terumah + 8, E.terumah - 1, machta(C.silver), { both: true });
+  torem.hold(T.terumah + 12, E.terumah - 1, machta(C.silver), { both: true });
   thing((g) => heap(g, { radius: 0.6, height: 0.5, material: P.dark }), pile, { from: E.terumah - 1 });
 
   // Tamid 2:1-5: his brothers, with shovels, forks and logs.
@@ -491,38 +491,38 @@ function build({ T, E, actor, thing }) {
   });
 
   // Tamid 5:4-6:3: the incense and the coals, and all who come to bow.
-  const pan = actor(kohen(), [gazit.door[0] - 11, YK, gazit.door[2] - 5], NORTH)
+  const pan = actor(kohen(), [m.x - m.half - 6, YK, m.rampFoot + 6], EAST)
     .show(T.ketoret, E.ketoret)
     .at(T.ketoret)
     .go([[m.x - m.half - 6, YK, m.rampFoot + 2], [m.up, YK, m.rampFoot - 1], ...rampUp(m.up).slice(1)], {
-      until: T.ketoret + 6,
+      until: T.ketoret + 9,
     })
-    .at(T.ketoret + 7)
+    .at(T.ketoret + 10)
     .go([...rampDown(m.down).slice(1), [m.x - m.half - 4, YK, CZ - 1.5], ...upToUlam(CZ - 1.5), HEICHAL.inside], {
-      until: T.ketoret + 16,
+      until: T.ketoret + 19,
     })
-    .go([HEICHAL.goldenAltar.map((v, i) => v + [2, 0, -1][i])], { until: T.ketoret + 18 })
+    .go([HEICHAL.goldenAltar.map((v, i) => v + [2, 0, -1][i])], { until: T.ketoret + 21 })
     .turn(WEST)
-    .pose(T.ketoret + 18, T.ketoret + 20, "pour");
+    .pose(T.ketoret + 21, T.ketoret + 23, "pour");
 
-  pan.hold(T.ketoret + 6, T.ketoret + 20, machta(), { both: true });
+  pan.hold(T.ketoret + 9, T.ketoret + 23, machta(), { both: true });
 
   const incense = actor(kohen(), [gazit.door[0] + 11, YK, gazit.door[2] - 5], NORTH)
     .show(T.ketoret, E.ketoret)
     .at(T.ketoret + 4)
-    .go([[m.x - m.half - 4, YK, CZ + 1.5], ...upToUlam(CZ + 1.5), HEICHAL.inside], { until: T.ketoret + 16 })
-    .go([HEICHAL.goldenAltar.map((v, i) => v + [2, 0, 1][i])], { until: T.ketoret + 18.5 })
+    .go([[m.x - m.half - 4, YK, CZ + 1.5], ...upToUlam(CZ + 1.5), HEICHAL.inside], { until: T.ketoret + 19 })
+    .go([HEICHAL.goldenAltar.map((v, i) => v + [2, 0, 1][i])], { until: T.ketoret + 21.5 })
     .turn(WEST)
-    .pose(T.ketoret + 20, E.ketoret, "pour");
+    .pose(T.ketoret + 23, E.ketoret, "pour");
 
-  incense.hold(T.ketoret + 4, T.ketoret + 20, kaf(), { both: true });
+  incense.hold(T.ketoret + 4, T.ketoret + 23, kaf(), { both: true });
 
   // The smoke rising from the golden altar.
   thing(smoke, HEICHAL.goldenAltar, {
-    from: T.ketoret + 21,
+    from: T.ketoret + 24,
     to: E.ketoret + 6,
     animate: (t, object) => {
-      const u = Math.min((t - T.ketoret - 21) / 4, 1);
+      const u = Math.min((t - T.ketoret - 24) / 4, 1);
 
       object.scale.set(0.5 + u, 0.3 + u, 0.5 + u);
     },

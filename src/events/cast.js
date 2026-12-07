@@ -50,6 +50,10 @@ export function kohenGadolLinen() {
   return figure;
 }
 
+// Yoma 7:4: at the day's end, in his own clothes.
+export const kohenGadolOwn = () =>
+  dressed(yisrael({ tunic: C.linen, cloak: C.goldCloth }, "kohenGadol"));
+
 export const leviOf = (i) => dressed(levi("levi", colours(i)));
 export const yisraelOf = (i) => dressed(yisrael(colours(i)));
 export const womanOf = (i) => dressed(woman(colours(i)));
@@ -235,4 +239,21 @@ export function smoke(g, { puffs = 6, spread = 0.6, size = 1 } = {}) {
     mesh.scale.setScalar(size * (0.8 + i * 0.12));
     g.add(mesh);
   }
+}
+
+// Yoma 3:4: a sheet of linen spread between him and the people.
+export function sheet(g, { width = 5, height = 6 } = {}) {
+  box(g, [width, height, 0.06], [0, 0, 0], P.linen);
+  for (const x of [-1, 1]) box(g, [0.12, height + 0.2, 0.12], [(x * width) / 2, 0, 0], P.wood);
+}
+
+// Yoma 3:9: the kalpi, with the two lots in it.
+export function kalpi(g) {
+  box(g, [0.9, 1.6, 0.6], [0, 0, 0], P.wood);
+  box(g, [0.95, 0.08, 0.65], [0, 1.6, 0], C.gold);
+}
+
+// Yoma 5:3-4: a stand of gold in the Heichal, to set the blood on.
+export function kan(g) {
+  add(g, lathe([[0.25, 0], [0.08, 0.1], [0.06, 1.1], [0.2, 1.2], [0.22, 1.25]], 10), C.gold);
 }

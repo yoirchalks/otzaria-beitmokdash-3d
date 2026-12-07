@@ -10,6 +10,7 @@ import { finishFigure } from "../buildings/people/figure.js";
 // Amot a second when walking in an event: quicker than a real pace, so the
 // event does not drag. The order is the sources'; the pace is not.
 export const EVENT_PACE = 6;
+const MAX_PACE = 11;
 
 // Arms and body for each pose, as rotations: x lifts an arm forward (more
 // negative is higher), z spreads it outward; `tilt` bows the body forward.
@@ -122,7 +123,8 @@ export class Actor {
 
       return { p, leg };
     });
-    const speed = until ? length / Math.max(until - this.time, 0.1) : pace;
+    // Never faster than a brisk walk: if `until` is too soon, he is late.
+    const speed = until ? Math.min(length / Math.max(until - this.time, 0.1), MAX_PACE) : pace;
 
     legs.forEach(({ p, leg }, i) => {
       this.keys.push({

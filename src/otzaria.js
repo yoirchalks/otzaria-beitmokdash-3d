@@ -81,3 +81,18 @@ export async function openRef(query) {
     return false;
   }
 }
+
+// Open an http(s) or mailto link in the user's browser or mail app; the
+// plugin's web view does not follow target="_blank" links by itself. Null
+// when not inside Otzaria (let the link open normally), else whether the
+// host opened it.
+export async function openUrl(url) {
+  if (!window.Otzaria || !booted) return null;
+
+  try {
+    const res = await window.Otzaria.call("app.openUrl", { url });
+    return Boolean(res.success && res.data === true);
+  } catch {
+    return false;
+  }
+}

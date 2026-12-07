@@ -8,7 +8,7 @@
   "entrypoint": "index.html",
   "minAppVersion": "0.9.97",
   "sdkVersion": "1.x",
-  "permissions": ["library.books.read", "reader.open"],
+  "permissions": ["library.books.read", "reader.open", "app.open_url"],
   "network": {
     "enabled": false,
     "allowlist": []

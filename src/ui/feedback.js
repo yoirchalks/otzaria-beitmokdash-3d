@@ -1,4 +1,5 @@
 import { version } from "../../manifest.json";
+import { openUrl } from "../otzaria.js";
 
 // The address is set at build time in .env (VITE_FEEDBACK_EMAIL=...); without
 // it the email button is left out and GitHub and copying remain.
@@ -12,8 +13,9 @@ const KINDS = [
 ];
 
 // The plugin has no network access, so feedback leaves through a link the
-// user's own mail app or browser opens: a prefilled email, or a prefilled
-// GitHub issue. Copying the text is the fallback when neither opens.
+// user's own mail app or browser opens (inside Otzaria, through
+// app.openUrl): a prefilled email, or a prefilled GitHub issue. Copying the
+// text is the fallback when neither opens.
 export function createFeedback(container, panel) {
   const dialog = document.createElement("dialog");
   dialog.className = "welcome feedback";
@@ -134,13 +136,22 @@ export function createFeedback(container, panel) {
   }
 
   for (const link of links) {
-    link.addEventListener("click", (event) => {
+    link.addEventListener("click", async (event) => {
       if (link.getAttribute("aria-disabled") === "true") {
         event.preventDefault();
         text.focus();
         return;
       }
-      status.textContent = `אם לא נפתח דבר, לחצו „העתקה” ושלחו את הטקסט ${where}.`;
+      const fallback = `לחצו „העתקה” ושלחו את הטקסט ${where}.`;
+
+      if (!window.Otzaria) {
+        status.textContent = `אם לא נפתח דבר, ${fallback}`;
+        return;
+      }
+      // Inside Otzaria the link only opens through the host.
+      event.preventDefault();
+      const opened = await openUrl(link.href);
+      status.textContent = opened ? "" : `הקישור לא נפתח. ${fallback}`;
     });
   }
 

@@ -566,6 +566,10 @@ canvas {
   resize: vertical;
 }
 
+.feedback__reply {
+  margin-top: 8px;
+}
+
 .feedback__text::placeholder {
   color: var(--color-hud-text-muted);
 }

@@ -82,7 +82,40 @@ export async function openRef(query) {
   }
 }
 
-// Open an http(s) or mailto link in the user's browser or mail app; the
+// Send feedback through Otzaria's own report form: the host asks the user to
+// confirm, sends it to otzaria.org, which forwards it to the plugin's
+// developer, or queues it until there is a connection. Resolves to "sent",
+// "queued" or "cancelled"; null outside Otzaria; "failed" when the host
+// refused or the server rejected it.
+export async function sendReport(details, reportType, reporterEmail) {
+  if (!window.Otzaria || !booted) return null;
+
+  try {
+    const res = await window.Otzaria.call("feedback.report", {
+      details,
+      reportType,
+      ...(reporterEmail && { reporterEmail }),
+    });
+    return res.success ? res.data : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+// Whether Otzaria's settings hold the user's reply address, which the host
+// attaches to a report by itself (the address is not exposed to the plugin).
+export async function hasReporterEmail() {
+  if (!window.Otzaria || !booted) return false;
+
+  try {
+    const res = await window.Otzaria.call("feedback.hasReporterEmail", {});
+    return Boolean(res.success && res.data);
+  } catch {
+    return false;
+  }
+}
+
+// Open an http(s) link in the user's browser or mail app; the
 // plugin's web view does not follow target="_blank" links by itself. Null
 // when not inside Otzaria (let the link open normally), else whether the
 // host opened it.

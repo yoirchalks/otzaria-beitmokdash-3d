@@ -1,23 +1,24 @@
 import { version } from "../../manifest.json";
-import { openUrl } from "../otzaria.js";
+import { hasReporterEmail, openUrl, sendReport } from "../otzaria.js";
 
 // The address is set at build time in .env (VITE_FEEDBACK_EMAIL=...); without
 // it the email button is left out and GitHub and copying remain.
 const EMAIL = import.meta.env.VITE_FEEDBACK_EMAIL ?? "";
 const ISSUES = "https://github.com/yoirchalks/otzaria-beitmokdash-3d/issues/new";
-// Gmail's web compose page: an https address Otzaria's app.openUrl accepts.
-const GMAIL = "https://mail.google.com/mail/?view=cm&fs=1";
 
+// report: the type Otzaria's report form takes (bug, crash, content, other).
 const KINDS = [
-  { id: "message", label: "הודעה" },
-  { id: "suggestion", label: "הצעה" },
-  { id: "bug", label: "תקלה" },
+  { id: "message", label: "הודעה", report: "other" },
+  { id: "suggestion", label: "הצעה", report: "other" },
+  { id: "bug", label: "תקלה", report: "bug" },
 ];
 
-// The plugin has no network access, so feedback leaves through a link the
-// user's own mail app or browser opens (inside Otzaria, through
-// app.openUrl): a prefilled email, or a prefilled GitHub issue. Copying the
-// text is the fallback when neither opens.
+// The plugin has no network access. Inside Otzaria, feedback goes through
+// Otzaria's own report form (feedback.report), which sends it to otzaria.org
+// to forward to the developer; GitHub opens through app.openUrl. Outside
+// Otzaria it leaves through a link the user's mail app or browser opens: a
+// prefilled email, or a prefilled GitHub issue. Copying the text is the
+// fallback throughout.
 export function createFeedback(container, panel) {
   const dialog = document.createElement("dialog");
   dialog.className = "welcome feedback";
@@ -61,17 +62,34 @@ export function createFeedback(container, panel) {
   status.className = "feedback__status";
   status.setAttribute("aria-live", "polite");
 
-  body.append(kinds, text, status);
+  // Where to reply, for a report sent through Otzaria; shown only when
+  // Otzaria's settings hold no reply address of the user's.
+  const reply = document.createElement("input");
+  reply.type = "email";
+  reply.className = "feedback__text feedback__reply";
+  reply.placeholder = "כתובת מייל לתשובה (לא חובה)";
+  reply.setAttribute("aria-label", "כתובת מייל לתשובה");
+  reply.hidden = true;
+
+  body.append(kinds, text, reply, status);
 
   const footer = document.createElement("footer");
   footer.className = "welcome__footer feedback__footer";
+
+  const inOtzaria = Boolean(window.Otzaria);
+
+  const send = document.createElement("button");
+  send.type = "button";
+  send.className = "welcome__start";
+  send.textContent = "שליחה";
 
   const mail = document.createElement("a");
   mail.className = "welcome__start";
   mail.textContent = "שליחה במייל";
 
   const github = document.createElement("a");
-  github.className = EMAIL ? "feedback__secondary" : "welcome__start";
+  github.className =
+    inOtzaria || EMAIL ? "feedback__secondary" : "welcome__start";
   github.textContent = "פתיחה ב-GitHub";
 
   const copy = document.createElement("button");
@@ -84,14 +102,14 @@ export function createFeedback(container, panel) {
   close.className = "feedback__secondary";
   close.textContent = "סגירה";
 
-  const links = EMAIL ? [mail, github] : [github];
+  const links = EMAIL && !inOtzaria ? [mail, github] : [github];
 
   for (const link of links) {
     link.target = "_blank";
     link.rel = "noopener";
   }
 
-  footer.append(...links, copy, close);
+  footer.append(...(inOtzaria ? [send] : []), ...links, copy, close);
   dialog.append(body, footer);
   container.append(dialog);
 
@@ -132,7 +150,7 @@ export function createFeedback(container, panel) {
     mail.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(full)}`;
     github.href = `${ISSUES}?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(full)}`;
 
-    for (const control of [...links, copy]) {
+    for (const control of [send, ...links, copy]) {
       control.setAttribute("aria-disabled", empty);
     }
   }
@@ -150,55 +168,66 @@ export function createFeedback(container, panel) {
         status.textContent = `אם לא נפתח דבר, ${fallback}`;
         return;
       }
-      // Inside Otzaria the link only opens through the host, and its
-      // app.openUrl takes http/https alone, so a mailto link cannot open:
-      // the email button opens Gmail's web compose instead, and copies the
-      // message too for those who use another mail app.
+      // Inside Otzaria the link only opens through the host.
       event.preventDefault();
-      if (link === mail) {
-        const { subject, full } = compose();
-        const gmail = `${GMAIL}&to=${encodeURIComponent(EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(full)}`;
-        const opened = await openUrl(gmail);
-        const copied = await copyText(`במייל אל ${EMAIL}`);
-
-        if (opened && copied) {
-          status.textContent = `נפתח Gmail. ההודעה גם הועתקה – אם אתם משתמשים בתוכנת דואר אחרת, הדביקו ושלחו אותה אל ${EMAIL}.`;
-        }
-        return;
-      }
-
       const opened = await openUrl(link.href);
       status.textContent = opened ? "" : `הקישור לא נפתח. ${fallback}`;
     });
   }
 
-  async function copyText(to = where) {
+  send.addEventListener("click", async () => {
+    if (send.getAttribute("aria-disabled") === "true") return text.focus();
+    if (reply.value && !reply.checkValidity()) {
+      status.textContent = "כתובת המייל לתשובה אינה תקינה.";
+      return reply.focus();
+    }
+
+    const { subject, full } = compose();
+    send.setAttribute("aria-disabled", "true");
+    status.textContent = "";
+    const result = await sendReport(
+      `${subject}\n\n${full}`,
+      kind().report,
+      reply.value.trim(),
+    );
+    send.setAttribute("aria-disabled", "false");
+
+    if (result === "sent") {
+      text.value = "";
+      update();
+      status.textContent = "נשלח. תודה!";
+    } else if (result === "queued") {
+      text.value = "";
+      update();
+      status.textContent = "אין חיבור כרגע; המשוב יישלח אוטומטית כשיהיה.";
+    } else if (result !== "cancelled") {
+      status.textContent = `השליחה נכשלה. לחצו „העתקה” ושלחו את הטקסט ${where}.`;
+    }
+  });
+
+  copy.addEventListener("click", async () => {
+    if (copy.getAttribute("aria-disabled") === "true") return text.focus();
+
     const { subject, full } = compose();
     try {
       await navigator.clipboard.writeText(`${subject}\n\n${full}`);
-      status.textContent = `הועתק. הדביקו ושלחו אותו ${to}.`;
-      return true;
+      status.textContent = `הועתק. שלחו אותו ${where}.`;
     } catch {
       text.select();
-      status.textContent = `ההעתקה נכשלה; סמנו את הטקסט ושלחו אותו ${to}.`;
-      return false;
+      status.textContent = `ההעתקה נכשלה; סמנו את הטקסט ושלחו אותו ${where}.`;
     }
-  }
-
-  copy.addEventListener("click", () => {
-    if (copy.getAttribute("aria-disabled") === "true") return text.focus();
-    copyText();
   });
 
   text.addEventListener("input", update);
   kinds.addEventListener("change", update);
   close.addEventListener("click", () => dialog.close());
 
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     status.textContent = "";
     update();
     dialog.showModal();
     text.focus();
+    if (inOtzaria) reply.hidden = await hasReporterEmail();
   });
 
   // Keep keys typed in the dialog from moving the camera.

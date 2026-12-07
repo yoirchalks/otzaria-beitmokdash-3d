@@ -28,6 +28,7 @@ jobs:
           otzaria-user: ${{ secrets.OTZARIA_USER }}
           otzaria-password: ${{ secrets.OTZARIA_PASSWORD }}
           reports-consent: 'true'
+          update-screenshots: 'true'
           # Sent on the first publish; on later versions only if update-screenshots is 'true'.
           screenshots: |
             screenshots/מבט_כללי.png
@@ -35,3 +36,8 @@ jobs:
             screenshots/מחזור_יום_לילה.png
             screenshots/מקורות_רחוות.png
             screenshots/קישור_לכל_מקור.png
+            screenshots/מדריך_פתיחה.png
+            screenshots/כהן_גדול_ושיטות.png
+            screenshots/כהנים_במשכן.png
+            screenshots/היכל_שלמה.png
+            screenshots/בית_שלישי.png

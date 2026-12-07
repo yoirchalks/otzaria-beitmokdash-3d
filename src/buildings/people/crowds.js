@@ -8,10 +8,9 @@ import { chosenOpinion } from "../../opinions.js";
 import { AZARAH as A } from "../azarah/dimensions.js";
 import { MIZBEACH_BY_AMAH } from "../mizbeach/dimensions.js";
 import { lamb } from "../props/animals.js";
-import { lyre } from "../props/instruments.js";
 import { place } from "../props/shapes.js";
 import { CHULDAH } from "../templeMount/chuldah/dimensions.js";
-import { C, piece } from "./figure.js";
+import { C } from "./figure.js";
 import {
   EAST,
   kohenHediot,
@@ -20,6 +19,7 @@ import {
   woman,
   yisrael,
 } from "./dress.js";
+import { playChatzotzrah, playKinor, playNevel, playTziltzal } from "./music.js";
 import { during, lengthOf, startAlong, walk } from "./walking.js";
 
 // The many at the service: kohanim going up the Mizbeach and slaughtering
@@ -99,21 +99,41 @@ function slaughter(group) {
   });
 }
 
-// Arachin 2:6: no fewer than twelve Levi'im stood on the dukhan; 2:5: no
-// fewer than nine kinorot.
+// The dukhan, on the step between the Ezrat Yisrael and the Ezrat Kohanim
+// (Middot 2:6; Bartenura there). Arachin 2:6: no fewer than twelve Levi'im
+// stood on it, and sang by mouth; Rambam, Klei HaMikdash 3:3-4: others
+// stood there playing, not counted among the twelve, on no fewer than two
+// nevalim and nine kinorot (Arachin 2:3, 2:5), and one tziltzal. Tamid 7:3:
+// Ben Arza struck the tziltzal, and two kohanim with silver trumpets stood
+// beside him, one on his right and one on his left.
 function dukhan(group) {
+  const top = XE - A.ezratYisraelDepth;
+  const front = top + A.dukhanDepth - 0.6;
+  const back = top + 1;
+  const sides = (i) => (i % 2 ? 1 : -1) * (3.6 + Math.floor(i / 2) * 2.6);
+
   for (let i = 0; i < 12; i++) {
-    const figure = levi("levi", colours(i));
+    put(group, levi("levi", colours(i)), [front, YK, cz + sides(i)], EAST);
+  }
 
-    if (i % 4 !== 1) {
-      const own = piece(figure.body, figure.id);
-      const kinor = place(own, lyre, [0, 1.75, 0.4], 0);
+  // Behind the singers, in the gaps between them, so they are seen.
+  for (let i = 0; i < 11; i++) {
+    const player = levi("levi", colours(i + 5));
 
-      kinor.scale.setScalar(0.5);
-      kinor.rotation.x = -0.25;
-    }
+    (i < 2 ? playNevel : playKinor)(player);
+    put(group, player, [back, YK, cz + sides(i) + Math.sign(sides(i)) * 1.3], EAST);
+  }
 
-    put(group, figure, [XE - A.ezratYisraelDepth - 1, YK, cz - 16.5 + i * 3], EAST);
+  const benArza = levi("benArza", { tunic: C.linen, cloak: C.cloths[5] });
+
+  playTziltzal(benArza);
+  put(group, benArza, [front, YK, cz], EAST);
+
+  for (const side of [-1, 1]) {
+    const kohen = kohenHediot();
+
+    playChatzotzrah(kohen);
+    put(group, kohen, [front - 0.4, YK, cz + side * 1.7], EAST);
   }
 }
 
@@ -122,7 +142,7 @@ function dukhan(group) {
 function maamad(group) {
   let n = 0;
 
-  for (const x of [XE - 7, XE - 4]) {
+  for (const x of [XE - 5, XE - 2.5]) {
     for (const side of [-1, 1]) {
       for (let k = 0; k < 6; k++) {
         put(group, yisrael(colours(n++)), [x, YY, cz + side * (7 + k * 3)], WEST);

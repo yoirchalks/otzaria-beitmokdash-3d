@@ -18,7 +18,7 @@ export function lyre(g) {
   box(g, [1.2, 0.08, 0.08], [0, 1.46, 0], P.wood);
 
   for (let i = -3; i <= 3; i++) {
-    box(g, [0.018, 1.16, 0.018], [i * 0.1, 0.32, 0.11], P.white);
+    box(g, [0.03, 1.16, 0.03], [i * 0.1, 0.32, 0.11], P.white);
   }
 }
 
@@ -33,7 +33,7 @@ export function harp(g) {
   for (let i = 0; i < 10; i++) {
     const { x, y } = harpBack.getPoint(0.2 + i * 0.077);
 
-    box(g, [0.018, y - 0.1, 0.018], [x, 0.1, 0], P.white);
+    box(g, [0.03, y - 0.1, 0.03], [x, 0.1, 0], P.white);
   }
 }
 

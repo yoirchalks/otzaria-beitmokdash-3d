@@ -43,6 +43,12 @@ export const AZARAH = {
   // Reconstruction: the sources give no depth for the one-amah step.
   firstStepTread: 0.5,
 
+  // Bartenura: the dukhan of the Levi'im, built on the step like a bench
+  // (איצטבא), its top level with the Ezrat Kohanim. Its depth is not
+  // given: three amot here, room for the singers and the players behind
+  // them.
+  dukhanDepth: 3,
+
   // Bartenura: the one-amah step ran the full width of the Azarah.
   // The dukhan's own width is not given; full width is our reading.
   dukhanWidth: depth,

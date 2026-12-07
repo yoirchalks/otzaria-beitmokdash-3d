@@ -1,10 +1,11 @@
 import { createBlock } from "../../buildingBlocks.js";
+import { part } from "../../layout/placement.js";
 import { AZARAH as A } from "./dimensions.js";
 
 // The Ezrat Yisrael stays at the Azarah floor level. At its western
 // boundary, a one-amah step and the three steps of the dukhan rise to the
-// Ezrat Kohanim, and the raised level continues across the rest of the
-// Azarah.
+// dukhan itself, on which the Levi'im stand; beyond it the Ezrat Kohanim
+// continues at its level across the rest of the Azarah.
 export function createAzarahCourts(scene, materials) {
   const steps = [
     { rise: A.firstStepRise, tread: A.firstStepTread, width: A.depth },
@@ -19,10 +20,12 @@ export function createAzarahCourts(scene, materials) {
   const treads = steps.slice(0, -1);
   const run = treads.reduce((sum, step) => sum + step.tread, 0);
 
+  const dukhan = part(scene, "dukhan");
+
   // Eastern edge of the first step.
   let x =
     A.stepsPlacement === "ezratYisrael"
-      ? A.ezratYisraelWest + run
+      ? A.ezratYisraelWest + A.dukhanDepth + run
       : A.ezratYisraelWest;
 
   let height = 0;
@@ -31,7 +34,7 @@ export function createAzarahCourts(scene, materials) {
     height += step.rise;
 
     createBlock(
-      scene,
+      dukhan,
       step.tread,
       height,
       step.width,
@@ -43,6 +46,19 @@ export function createAzarahCourts(scene, materials) {
 
     x -= step.tread;
   }
+
+  // The dukhan's top, where the Levi'im stand.
+  createBlock(
+    dukhan,
+    A.dukhanDepth,
+    A.kohanimRise,
+    A.dukhanWidth,
+    x - A.dukhanDepth / 2,
+    A.kohanimRise / 2,
+    0,
+    materials.carvedStone,
+  );
+  x -= A.dukhanDepth;
 
   // Raised floor of the Ezrat Kohanim and the rest of the Azarah.
   createBlock(

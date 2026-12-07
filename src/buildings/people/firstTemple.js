@@ -8,10 +8,10 @@ import {
   PLATFORM,
 } from "../firstTemple/dimensions.js";
 import { lamb } from "../props/animals.js";
-import { lyre } from "../props/instruments.js";
 import { place } from "../props/shapes.js";
 import { byDay, colours, daytime, spread } from "./crowds.js";
-import { C, hold, piece } from "./figure.js";
+import { C } from "./figure.js";
+import { playChatzotzrah, playKinor, playNevel, playTziltzal } from "./music.js";
 import {
   EAST,
   NORTH,
@@ -115,12 +115,9 @@ function singers(day) {
 
     const figure = levi("firstLevi", { tunic: C.linen, cloak: C.cloths[2] });
 
-    if (i % 3 !== 1) {
-      const kinor = place(piece(figure.body, figure.id), lyre, [0, 1.75, 0.4], 0);
-
-      kinor.scale.setScalar(0.5);
-      kinor.rotation.x = -0.25;
-    }
+    if (i === 5) playTziltzal(figure);
+    else if (i % 3 === 0) playNevel(figure);
+    else if (i % 3 === 2) playKinor(figure);
 
     put(day, figure, [x, YI, z], WEST);
   }
@@ -128,7 +125,7 @@ function singers(day) {
   for (const z of [-18, -13, -8, 5, 9]) {
     const figure = kohenHediot("firstKohen");
 
-    hold(figure, "trumpet");
+    playChatzotzrah(figure);
     put(day, figure, [x + 3, YI, ALTAR.z + 7 + z], WEST);
   }
 }

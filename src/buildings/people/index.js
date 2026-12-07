@@ -40,8 +40,8 @@ const SOUTH_LANE = cz - 58.5;
 function down(z) {
   return [
     [XE - A.ezratYisraelDepth - 3, YK, z],
-    [XE - A.ezratYisraelDepth - 0.2, YK, z],
-    [XE - A.ezratYisraelDepth + 2.2, YY, z],
+    [XE - A.ezratYisraelDepth + A.dukhanDepth - 0.2, YK, z],
+    [XE - A.ezratYisraelDepth + A.dukhanDepth + 2.2, YY, z],
   ];
 }
 

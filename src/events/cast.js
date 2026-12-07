@@ -4,7 +4,7 @@ import { bull, dove, goat, lamb, ram } from "../buildings/props/animals.js";
 import { cymbals, harp, lyre } from "../buildings/props/instruments.js";
 import { P } from "../buildings/props/materials.js";
 import { add, box, lathe, place } from "../buildings/props/shapes.js";
-import { C, createFigure, hold } from "../buildings/people/figure.js";
+import { BODY, C, createFigure, hold } from "../buildings/people/figure.js";
 import {
   kohenGadol,
   kohenHediot,
@@ -358,3 +358,54 @@ export const crownedOx = () =>
       rotation: [Math.PI / 2 - 0.4, 0, 0],
     });
   });
+
+// Sotah 7:8: the king, in his own clothes, a crown on his head (its form
+// is reconstruction).
+export function king() {
+  const figure = dressed(yisrael({ tunic: C.linen, cloak: C.argaman }));
+  const crown = new THREE.Group();
+
+  add(crown, new THREE.CylinderGeometry(0.3, 0.27, 0.22, 12, 1, true), C.gold, [0, 0, 0]);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+
+    add(crown, new THREE.ConeGeometry(0.05, 0.16, 4), C.gold, [Math.sin(a) * 0.29, 0.18, Math.cos(a) * 0.29]);
+  }
+  crown.position.y = BODY.head + 0.28;
+  figure.root.add(crown);
+
+  return figure;
+}
+
+// Devarim 31:12: the little ones too.
+export function child(i) {
+  const figure = i % 2 ? yisraelOf(i) : womanOf(i);
+
+  figure.root.scale.setScalar(0.62);
+
+  return figure;
+}
+
+// Sotah 7:8, Rambam Chagigah 3:4: a great bimah of wood in the middle of
+// the Ezrat Nashim, stairs up its east side. Its size is reconstruction.
+export const BIMAH = { half: 4, height: 4, step: 0.5 };
+
+export function bimah(g) {
+  const { half, height, step } = BIMAH;
+
+  box(g, [half * 2, height, half * 2], [0, 0, 0], P.wood);
+
+  for (const [x, z, w, d] of [
+    [0, half - 0.1, half * 2, 0.15],
+    [0, -half + 0.1, half * 2, 0.15],
+    [-half + 0.1, 0, 0.15, half * 2],
+  ]) {
+    box(g, [w, 1.2, d], [x, height, z], P.wood);
+  }
+
+  const count = height / step;
+
+  for (let i = 0; i < count; i++) {
+    box(g, [step, height - i * step, 3], [half + step * (i + 0.5), 0, 0], P.wood);
+  }
+}

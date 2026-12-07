@@ -409,3 +409,26 @@ export function bimah(g) {
     box(g, [step, height - i * step, 3], [half + step * (i + 0.5), 0, 0], P.wood);
   }
 }
+
+// Menachot 11:4: a seder of six loaves of the lechem hapanim, one upon
+// another; Menachot 11:5: two bazichim of levonah. Held before him.
+export const seder = () =>
+  thing((g) => {
+    for (let i = 0; i < 6; i++) box(g, [0.85, 0.11, 1.6], [0, i * 0.12, 0], P.bread);
+  });
+
+export const bazichim = () =>
+  thing((g) => {
+    for (const x of [-0.25, 0.25]) {
+      add(g, lathe([[0, 0], [0.14, 0], [0.18, 0.14], [0.16, 0.14], [0, 0.03]], 10), C.gold, [x, 0, 0]);
+      add(g, new THREE.SphereGeometry(0.13, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), P.white, [x, 0.1, 0], {
+        scale: [1, 0.5, 1],
+      });
+    }
+  });
+
+// One loaf, in the hand.
+export const loaf = () =>
+  thing((g) => {
+    box(g, [0.4, 0.11, 0.8], [0, -0.1, 0.2], P.bread);
+  });

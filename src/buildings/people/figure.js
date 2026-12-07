@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { matte, metal, smooth } from "../props/materials.js";
 import { add, box } from "../props/shapes.js";
+import { mergeInPlace } from "../../scene/mergeStaticMeshes.js";
 
 // A person, in amot, standing on y = 0 and facing +Z. The form, the
 // proportions and the colours are reconstruction.
@@ -238,6 +238,31 @@ export function hold(figure, kind) {
   figure.holding = kind;
 }
 
+// The joined geometry of each set of meshes already seen. People dressed
+// alike, and the parts of them that are alike, share one, so that a crowd
+// is not joined again person by person.
+const joined = new Map();
+
+function joinedGeometry(meshes) {
+  const key = meshes
+    .map(({ geometry, matrix }) => `${geometry.id}:${matrix.elements.join()}`)
+    .join("|");
+
+  let geometry = joined.get(key);
+
+  if (!geometry) {
+    geometry = mergeInPlace(
+      meshes.map((mesh) => mesh.geometry),
+      meshes.map((mesh) => mesh.matrix),
+    );
+    // Kept when one person is merged away, as others still use it.
+    geometry.userData.shared = true;
+    joined.set(key, geometry);
+  }
+
+  return geometry;
+}
+
 // Joins each garment's meshes into one per material, so that a person
 // draws in a few calls. The groups and their ids stay.
 export function finishFigure(figure) {
@@ -251,22 +276,19 @@ export function finishFigure(figure) {
     for (const mesh of meshes) {
       mesh.updateMatrix();
 
-      const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrix);
       const list = byMaterial.get(mesh.material) ?? [];
 
-      list.push(geometry);
+      list.push(mesh);
       byMaterial.set(mesh.material, list);
       object.remove(mesh);
     }
 
-    for (const [material, geometries] of byMaterial) {
-      const merged = new THREE.Mesh(mergeGeometries(geometries), material);
+    for (const [material, list] of byMaterial) {
+      const merged = new THREE.Mesh(joinedGeometry(list), material);
 
       merged.castShadow = true;
       merged.receiveShadow = true;
       object.add(merged);
-
-      for (const geometry of geometries) geometry.dispose();
     }
   });
 

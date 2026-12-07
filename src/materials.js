@@ -149,7 +149,11 @@ export function createStoneTextures({
           ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2);
         }
 
-        // Small pores and chisel marks
+        // Small pores and chisel marks. The colours are set once: setting
+        // them on each of the hundreds of marks is slow.
+        ctx.fillStyle = "rgba(55,45,30,0.12)";
+        bump.fillStyle = "rgba(20,20,20,0.15)";
+
         for (let i = 0; i < 650; i++) {
           const px = x + localRandom() * blockWidth;
           const py = y + localRandom() * blockHeight;
@@ -157,10 +161,7 @@ export function createStoneTextures({
           const w = 1 + localRandom() * 3;
           const h = 1 + localRandom() * 2;
 
-          ctx.fillStyle = "rgba(55,45,30,0.12)";
           ctx.fillRect(px, py, w, h);
-
-          bump.fillStyle = "rgba(20,20,20,0.15)";
           bump.fillRect(px, py, w, h);
         }
 

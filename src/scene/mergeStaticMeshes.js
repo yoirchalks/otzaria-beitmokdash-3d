@@ -46,15 +46,13 @@ function removeFromScene(mesh, scene) {
   }
 }
 
-// One geometry of all the meshes' own, each moved to its place in `root`'s
-// frame. Written straight into the merged arrays, as copying thousands of
-// geometries first is slow. Null if their attributes do not match.
-function mergeInPlace(meshes, toRoot) {
+// One geometry of all the given ones, each moved by its matrix. Written
+// straight into the merged arrays, as copying thousands of geometries first
+// is slow. Null if their attributes do not match.
+export function mergeInPlace(geometries, matrices) {
   const merged = new THREE.BufferGeometry();
-  const geometries = meshes.map((mesh) => mesh.geometry);
   const first = geometries[0];
   const normalMatrix = new THREE.Matrix3();
-  const matrix = new THREE.Matrix4();
 
   for (const [name, { array, itemSize, normalized }] of Object.entries(
     first.attributes,
@@ -86,7 +84,7 @@ function mergeInPlace(meshes, toRoot) {
         itemSize,
         normalized,
       );
-      matrix.multiplyMatrices(toRoot, meshes[i].matrixWorld);
+      const matrix = matrices[i];
 
       if (name === "position") placed.applyMatrix4(matrix);
       if (name === "normal") {
@@ -173,7 +171,12 @@ export function mergeStaticMeshes(scene) {
   for (const meshes of batches.values()) {
     if (meshes.length < 2) continue;
 
-    const mergedGeometry = mergeInPlace(meshes, toRoot);
+    const mergedGeometry = mergeInPlace(
+      meshes.map((mesh) => mesh.geometry),
+      meshes.map((mesh) =>
+        new THREE.Matrix4().multiplyMatrices(toRoot, mesh.matrixWorld),
+      ),
+    );
 
     if (!mergedGeometry) {
       console.warn("mergeStaticMeshes: skipping incompatible batch");
@@ -207,6 +210,8 @@ export function mergeStaticMeshes(scene) {
   });
 
   geometriesToDispose.forEach((geometry) => {
-    if (!retainedGeometries.has(geometry)) geometry.dispose();
+    if (!retainedGeometries.has(geometry) && !geometry.userData.shared) {
+      geometry.dispose();
+    }
   });
 }

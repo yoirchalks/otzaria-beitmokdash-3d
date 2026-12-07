@@ -101,12 +101,15 @@ function weaveFinish(ctx, width, height, seed) {
     THREAD.techeletLight,
   ].map((hex) => new THREE.Color(hex));
 
+  const across = Float32Array.from({ length: width }, (_, x) =>
+    columns[Math.floor(x / pitch)],
+  );
+
   for (let y = 0; y < height; y++) {
     const row = rows[Math.floor(y / pitch)];
 
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4;
-      const k = row * columns[Math.floor(x / pitch)];
+    for (let x = 0, i = y * width * 4; x < width; x++, i += 4) {
+      const k = row * across[x];
 
       data[i] = Math.min(255, data[i] * k);
       data[i + 1] = Math.min(255, data[i + 1] * k);
@@ -135,6 +138,31 @@ function weaveFinish(ctx, width, height, seed) {
   }
 
   ctx.putImageData(image, 0, 0);
+}
+
+// Weaving the figures takes a while, so it waits until the model is open:
+// until then the cloth shows its ground colour. One piece at a time, when
+// the page is idle.
+const unwoven = [];
+
+function weaveLater(texture, weave) {
+  unwoven.push(() => {
+    weave();
+    texture.needsUpdate = true;
+  });
+
+  if (unwoven.length === 1) whenIdle(weaveNext);
+}
+
+function whenIdle(task) {
+  if (globalThis.requestIdleCallback) requestIdleCallback(task, { timeout: 500 });
+  else setTimeout(task, 50);
+}
+
+function weaveNext() {
+  unwoven.shift()();
+
+  if (unwoven.length) whenIdle(weaveNext);
 }
 
 function colourTexture(canvas, repeatX, repeatY) {
@@ -168,29 +196,33 @@ export function fieldTexture(figure, seed, tileWidth, tileHeight) {
   ctx.fillStyle = THREAD.techelet;
   ctx.fillRect(0, 0, width, height);
 
-  drawWrapped(
-    ctx,
-    [
-      ...fleuron([0, height / 2], PX * 0.14),
-      ...fleuron([width / 2, 0], PX * 0.14),
-    ],
-    width,
-    height,
-  );
-  drawWrapped(ctx, rosette([0, 0], PX * 0.2), width, height);
+  const texture = colourTexture(canvas, 1 / (width / PX), 1 / (height / PX));
 
-  const scale = (Math.min(width, height) * 0.8) / 1000;
+  weaveLater(texture, () => {
+    drawWrapped(
+      ctx,
+      [
+        ...fleuron([0, height / 2], PX * 0.14),
+        ...fleuron([width / 2, 0], PX * 0.14),
+      ],
+      width,
+      height,
+    );
+    drawWrapped(ctx, rosette([0, 0], PX * 0.2), width, height);
 
-  ctx.save();
-  ctx.translate(width / 2, height / 2);
-  ctx.scale(scale, scale);
-  ctx.translate(-500, -500);
-  drawLayers(ctx, figure);
-  ctx.restore();
+    const scale = (Math.min(width, height) * 0.8) / 1000;
 
-  weaveFinish(ctx, width, height, seed);
+    ctx.save();
+    ctx.translate(width / 2, height / 2);
+    ctx.scale(scale, scale);
+    ctx.translate(-500, -500);
+    drawLayers(ctx, figure);
+    ctx.restore();
 
-  return colourTexture(canvas, 1 / (width / PX), 1 / (height / PX));
+    weaveFinish(ctx, width, height, seed);
+  });
+
+  return texture;
 }
 
 // The border: a running vine between guard stripes, two amot to a repeat.
@@ -203,26 +235,30 @@ export function borderTexture() {
   ctx.fillStyle = THREAD.argaman;
   ctx.fillRect(0, 0, length, height);
 
-  const stripes = [
-    [THREAD.shaniDeep, 8],
-    [THREAD.shesh, 5],
-    [THREAD.argamanDeep, 4],
-    [THREAD.shani, 6],
-    [THREAD.argamanDeep, 4],
-  ];
-  let y = 0;
+  const texture = colourTexture(canvas, 1 / 2, 1 / BORDER);
 
-  for (const [colour, size] of stripes) {
-    ctx.fillStyle = colour;
-    ctx.fillRect(0, y, length, size);
-    ctx.fillRect(0, height - y - size, length, size);
-    y += size;
-  }
+  weaveLater(texture, () => {
+    const stripes = [
+      [THREAD.shaniDeep, 8],
+      [THREAD.shesh, 5],
+      [THREAD.argamanDeep, 4],
+      [THREAD.shani, 6],
+      [THREAD.argamanDeep, 4],
+    ];
+    let y = 0;
 
-  drawLayers(ctx, vineBand(length, height));
-  weaveFinish(ctx, length, height, 7);
+    for (const [colour, size] of stripes) {
+      ctx.fillStyle = colour;
+      ctx.fillRect(0, y, length, size);
+      ctx.fillRect(0, height - y - size, length, size);
+      y += size;
+    }
 
-  return colourTexture(canvas, 1 / 2, 1 / BORDER);
+    drawLayers(ctx, vineBand(length, height));
+    weaveFinish(ctx, length, height, 7);
+  });
+
+  return texture;
 }
 
 // Plain ground, for the gathered edge.
@@ -232,9 +268,12 @@ export function groundTexture() {
 
   ctx.fillStyle = THREAD.techelet;
   ctx.fillRect(0, 0, PX, PX);
-  weaveFinish(ctx, PX, PX, 11);
 
-  return colourTexture(canvas, 1, 1);
+  const texture = colourTexture(canvas, 1, 1);
+
+  weaveLater(texture, () => weaveFinish(ctx, PX, PX, 11));
+
+  return texture;
 }
 
 // The thread structure, shared by every surface: a normal map and an

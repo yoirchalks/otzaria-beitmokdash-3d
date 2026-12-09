@@ -1,4 +1,4 @@
-import { TEMPLE_DIMENSIONS } from "../../../constants.js";
+import { TEMPLE_DIMENSIONS } from "../../../layout/templeDimensions.js";
 import { STOA } from "../royalStoa/dimensions.js";
 import { GATE, undergroundGates } from "../gates/dimensions.js";
 

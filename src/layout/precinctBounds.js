@@ -1,6 +1,6 @@
 import { LAYOUT_DIMENSIONS as D } from "./dimensions.js";
 import { POSITIONS as P } from "./positions.js";
-import { TEMPLE_DIMENSIONS as T } from "../constants.js";
+import { TEMPLE_DIMENSIONS as T } from "./templeDimensions.js";
 
 const wallThickness = T.wallThickness;
 const helWidth = 10;

@@ -1,5 +1,5 @@
 import { ELEVATIONS } from "../../layout/elevations.js";
-import { TEMPLE_DIMENSIONS } from "../../constants.js";
+import { TEMPLE_DIMENSIONS } from "../../layout/templeDimensions.js";
 import { AZARAH } from "../azarah/dimensions.js";
 
 const {

@@ -1,6 +1,6 @@
 import { LAYOUT_DIMENSIONS as D } from "./dimensions.js";
 import { ELEVATIONS as Y } from "./elevations.js";
-import { TEMPLE_DIMENSIONS as T } from "../constants.js";
+import { TEMPLE_DIMENSIONS as T } from "./templeDimensions.js";
 
 function calculatePositions() {
   const mountHalfWidth = D.templeMount.width / 2;

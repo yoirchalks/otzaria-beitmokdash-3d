@@ -1,4 +1,4 @@
-import { TEMPLE_DIMENSIONS } from "../../../constants.js";
+import { TEMPLE_DIMENSIONS } from "../../../layout/templeDimensions.js";
 
 export const STOA = {
   length: TEMPLE_DIMENSIONS.templeMountSize,

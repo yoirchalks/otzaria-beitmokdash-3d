@@ -1,4 +1,4 @@
-import { TEMPLE_DIMENSIONS } from "../../../constants.js";
+import { TEMPLE_DIMENSIONS } from "../../../layout/templeDimensions.js";
 import { POSITIONS } from "../../../layout/positions.js";
 
 const { templeMountSize, templeMountWallHeight, templeMountWallThickness } =

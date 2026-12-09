@@ -1,6 +1,6 @@
 import { LAYOUT_DIMENSIONS } from "../../layout/dimensions.js";
 import { ELEVATIONS } from "../../layout/elevations.js";
-import { TEMPLE_DIMENSIONS } from "../../constants.js";
+import { TEMPLE_DIMENSIONS } from "../../layout/templeDimensions.js";
 
 const { width, depth } = LAYOUT_DIMENSIONS.azarah;
 const { wallThickness } = TEMPLE_DIMENSIONS;

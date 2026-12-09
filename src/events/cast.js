@@ -4,7 +4,7 @@ import { bull, dove, goat, lamb, ram } from "../buildings/props/animals.js";
 import { cymbals, harp, lyre } from "../buildings/props/instruments.js";
 import { P } from "../buildings/props/materials.js";
 import { add, box, lathe, place } from "../buildings/props/shapes.js";
-import { BODY, C, createFigure, hold } from "../buildings/people/figure.js";
+import { BODY, C, ball, createFigure, hold, piece, robe } from "../buildings/people/figure.js";
 import {
   kohenGadol,
   kohenHediot,
@@ -373,6 +373,48 @@ export function king() {
   }
   crown.position.y = BODY.head + 0.28;
   figure.root.add(crown);
+
+  return figure;
+}
+
+// Sukkah 5:2: "pirchei kehunah", young kohanim, beardless and smaller than
+// the men; their age and size are reconstruction.
+export function pirchaKehunah() {
+  const figure = dressed(kohenHediot("kohenHediot", { beard: false }));
+
+  figure.root.scale.setScalar(0.8);
+
+  return figure;
+}
+
+// Sukkah 5:4, 53a: the chasidim and anshei ma'aseh, the sages among them,
+// drawn as elders, white-bearded and wrapped in a white tallit over the
+// head. Their look is reconstruction.
+export function chacham(i) {
+  const figure = yisraelOf(i);
+  const own = piece(figure.body, figure.id);
+
+  add(own, ball, C.greyHair, [0, BODY.head - 0.24, 0.11], {
+    scale: [0.19, 0.32, 0.15],
+  });
+  add(own, ball, C.greyHair, [0, BODY.head + 0.03, -0.03], {
+    scale: [0.228, 0.252, 0.242],
+  });
+  robe(
+    own,
+    [
+      [0.5, 1.5],
+      [0.55, 2.4],
+      [0.6, 2.85],
+      [0.38, 3.05],
+      [0.28, 3.3],
+      [0.25, 3.5],
+      [0.12, 3.62],
+      [0.02, 3.64],
+    ],
+    C.linen,
+    { phiStart: Math.PI / 2 - 0.8, phiLength: Math.PI + 1.6 },
+  );
 
   return figure;
 }

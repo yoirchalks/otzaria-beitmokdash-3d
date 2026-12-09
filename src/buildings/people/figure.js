@@ -13,6 +13,7 @@ export const RIGHT = 1;
 export const C = {
   skin: matte(0xb98a66),
   hair: matte(0x2e2119),
+  greyHair: matte(0xb7b2a8),
   linen: matte(0xf3efe4),
   tekhelet: matte(0x2f4f8f),
   argaman: matte(0x8a2846),

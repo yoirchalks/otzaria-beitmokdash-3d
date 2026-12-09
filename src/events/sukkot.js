@@ -5,6 +5,7 @@ import { POSITIONS } from "../layout/positions.js";
 import { chosenOpinion } from "../opinions.js";
 import {
   aravah,
+  chacham,
   flask,
   holding,
   instrument,
@@ -13,6 +14,7 @@ import {
   leviOf,
   lulav,
   menorahFlames,
+  pirchaKehunah,
   silverBowls,
   tallMenorah,
   womanOf,
@@ -59,7 +61,11 @@ const LADDER_LEAN = 7 / MENORAH;
 const onLadder = ([x, , z], angle, h) => {
   const r = LADDER_FOOT - h * LADDER_LEAN + 0.8;
 
-  return [x + Math.sin(angle) * r, YN + Math.max(h, 0), z + Math.cos(angle) * r];
+  return [
+    x + Math.sin(angle) * r,
+    YN + Math.max(h, 0),
+    z + Math.cos(angle) * r,
+  ];
 };
 
 const MENOROT = [
@@ -72,7 +78,7 @@ const DANCE = [EN.x + 5, YN, CZ];
 // The light of the menorot, in candela (amot): bright enough to light the
 // whole Ezrat Nashim, as "no courtyard in Jerusalem" was without it (Sukkah
 // 5:3); its strength is reconstruction.
-const MENORAH_LIGHT = 1400;
+const MENORAH_LIGHT = 8000;
 const MENORAH_LIGHT_COLOUR = 0xffb45c;
 // The torches of the dancers, together, low over the dance.
 const TORCH_LIGHT = 90;
@@ -105,6 +111,7 @@ const steps = [
     reconstruction: [
       "ארבע מנורות, ומקומן בעזרה",
       "צורת המנורה והסולמות",
+      "גילם ומראם של פרחי הכהונה",
       "לשיטת רש״י, הלוחות על הזיזים מוצגים לשמחה",
       "השעה",
     ],
@@ -141,7 +148,11 @@ const steps = [
         "סוכה ה:ד",
       ],
     ],
-    reconstruction: ["מקום הרוקדים והעם", "כלי השיר ומספר הלויים"],
+    reconstruction: [
+      "מקום הרוקדים והעם",
+      "מראה הרוקדים: זקנים עטופים בטלית לבנה",
+      "כלי השיר ומספר הלויים",
+    ],
     view: view([NX + 22, YN + 4, CZ], [62, 30, -60]),
   },
   {
@@ -212,7 +223,11 @@ const steps = [
         "סוכה ד:ה",
       ],
     ],
-    reconstruction: ["מספר הערבות ומקומן", "הכהנים מביאים אותן דרך שער המים", "השעה"],
+    reconstruction: [
+      "מספר הערבות ומקומן",
+      "הכהנים מביאים אותן דרך שער המים",
+      "השעה",
+    ],
     view: () => {
       const { x, z } = m();
 
@@ -273,7 +288,9 @@ function aroundMizbeach() {
 
 // The way round from `s` amot along it, back to the same place.
 function loopFrom(loop, s) {
-  const lengths = loop.slice(1).map((p, i) => Math.hypot(p[0] - loop[i][0], p[2] - loop[i][2]));
+  const lengths = loop
+    .slice(1)
+    .map((p, i) => Math.hypot(p[0] - loop[i][0], p[2] - loop[i][2]));
   let i = 0;
 
   while (i < lengths.length - 1 && s > lengths[i]) s -= lengths[i++];
@@ -316,7 +333,8 @@ function crowdPlaces() {
 
       if (Math.abs(dx) > corner && Math.abs(dz) > corner) continue;
       if (Math.hypot(at[0] - DANCE[0], at[2] - DANCE[2]) < 15) continue;
-      if (MENOROT.some((m) => Math.hypot(at[0] - m[0], at[2] - m[2]) < 12)) continue;
+      if (MENOROT.some((m) => Math.hypot(at[0] - m[0], at[2] - m[2]) < 12))
+        continue;
       if (Math.hypot(at[0] - NX, at[2] - CZ) < stepsFoot) continue;
 
       places.push(at);
@@ -336,7 +354,11 @@ function build({ T, E, end, actor, thing, timed }) {
     thing(tallMenorah, at, { options: { height: MENORAH }, to: night });
     const lit = T.light + 3 + n * 0.6;
 
-    thing(menorahFlames, at, { options: { height: MENORAH }, from: lit, to: night });
+    thing(menorahFlames, at, {
+      options: { height: MENORAH },
+      from: lit,
+      to: night,
+    });
     menorahLight(timed, at, lit, night);
 
     for (let k = 0; k < 4; k++) {
@@ -347,7 +369,7 @@ function build({ T, E, end, actor, thing, timed }) {
       const start = [NX + 24 + n * 2, YN, CZ + (k - 1.5) * 2];
       const climb = T.menorot + 9 + k * 0.3;
 
-      actor(kohen(), start, EAST)
+      actor(pirchaKehunah(), start, EAST)
         .show(T.menorot, E.light)
         .go([foot], { until: climb - 0.5 })
         .turn(face)
@@ -370,11 +392,20 @@ function build({ T, E, end, actor, thing, timed }) {
   for (const side of [-1, 1]) {
     const z = CZ + side * (EN.half - BALCONY.inset);
 
-    if (chosenOpinion("gezuztra") === "rashi") thing(planks, [EN.x, balconyTop, z], { to: night });
+    if (chosenOpinion("gezuztra") === "rashi")
+      thing(planks, [EN.x, balconyTop, z], { to: night });
 
     const half = BALCONY.length / 2 - 1;
-    const front = row(26, [EN.x - half, balconyTop, z], [EN.x + half, balconyTop, z]);
-    const back = row(25, [EN.x - half + 1, balconyTop, z + side * 1.6], [EN.x + half - 1, balconyTop, z + side * 1.6]);
+    const front = row(
+      26,
+      [EN.x - half, balconyTop, z],
+      [EN.x + half, balconyTop, z],
+    );
+    const back = row(
+      25,
+      [EN.x - half + 1, balconyTop, z + side * 1.6],
+      [EN.x + half - 1, balconyTop, z + side * 1.6],
+    );
 
     [...front, ...back].forEach((at, i) => {
       actor(womanOf(i + (side > 0 ? 60 : 0)), at, side > 0 ? SOUTH : NORTH)
@@ -388,7 +419,8 @@ function build({ T, E, end, actor, thing, timed }) {
 
     // Some lift a hand to the song, each in his own time.
     if (i % 3 === 0) {
-      for (let s = T.simchah + 2 + (i % 7); s < night - 3; s += 9) a.pose(s, s + 2.5, "raise");
+      for (let s = T.simchah + 2 + (i % 7); s < night - 3; s += 9)
+        a.pose(s, s + 2.5, "raise");
     }
   });
 
@@ -404,9 +436,17 @@ function build({ T, E, end, actor, thing, timed }) {
 
     for (let i = 0; i < count; i++) {
       const first = Math.round((i * 16) / count) % 16;
-      const path = [...circle.slice(first + 1), ...circle, ...circle.slice(0, first + 1)];
+      const path = [
+        ...circle.slice(first + 1),
+        ...circle,
+        ...circle.slice(0, first + 1),
+      ];
 
-      actor(holding(yisraelOf(i + (flip ? 220 : 200)), "torch"), circle[first], EAST)
+      actor(
+        holding(chacham(i + (flip ? 220 : 200)), "torch"),
+        circle[first],
+        EAST,
+      )
         .show(T.simchah, night)
         .at(T.simchah + 1)
         .go(path, { until: night - 1 })
@@ -414,7 +454,12 @@ function build({ T, E, end, actor, thing, timed }) {
     }
   }
 
-  const torches = new THREE.PointLight(MENORAH_LIGHT_COLOUR, TORCH_LIGHT, 40, 2);
+  const torches = new THREE.PointLight(
+    MENORAH_LIGHT_COLOUR,
+    TORCH_LIGHT,
+    40,
+    2,
+  );
 
   torches.position.set(DANCE[0], DANCE[1] + 5, DANCE[2]);
   timed(torches, T.simchah + 1, night);
@@ -426,12 +471,14 @@ function build({ T, E, end, actor, thing, timed }) {
     const side = n % 2 ? 1 : -1;
     const at = nikanorStep(n, CZ + side * (5 + (n % 4) * 2.5));
     const kind = kinds[n % kinds.length];
-    const a = actor(kind === "trumpet" ? holding(leviOf(n), "trumpet") : leviOf(n), at, EAST).show(
-      T.menorot,
-      night,
-    );
+    const a = actor(
+      kind === "trumpet" ? holding(leviOf(n), "trumpet") : leviOf(n),
+      at,
+      EAST,
+    ).show(T.menorot, night);
 
-    if (kind !== "trumpet") a.hold(T.menorot, night, instrument(kind), { both: true });
+    if (kind !== "trumpet")
+      a.hold(T.menorot, night, instrument(kind), { both: true });
     if (kind === "cymbals") a.pose(T.simchah, night, "shake");
   }
 
@@ -446,7 +493,9 @@ function build({ T, E, end, actor, thing, timed }) {
       .at(T.shachar + 4)
       .go([nikanorStep(0, z), nikanorStep(10, z)], { until: T.shachar + 9 })
       .at(T.shachar + 11)
-      .go([nikanorStep(15, z).map((v, i) => (i ? v : v + 1.5))], { until: T.shachar + 13 })
+      .go([nikanorStep(15, z).map((v, i) => (i ? v : v + 1.5))], {
+        until: T.shachar + 13,
+      })
       .at(T.shachar + 15)
       .go([[EAST_GATE[0] - 3, YN, z]], { until: E.shachar - 1 })
       .turn(EAST)
@@ -472,19 +521,35 @@ function build({ T, E, end, actor, thing, timed }) {
   const southWest = [mz.x - mz.half + 2, mz.top, mz.z - mz.half + 2];
   const turnSW = -Math.PI * 0.75;
 
-  thing(silverBowls, [southWest[0] - 0.8, mz.top, southWest[2] - 0.8], { from: morning });
+  thing(silverBowls, [southWest[0] - 0.8, mz.top, southWest[2] - 0.8], {
+    from: morning,
+  });
 
   for (const dx of [-2, 2]) {
-    actor(holding(kohen(), "trumpet"), [waterGate + dx, YK, ZS + 4], SOUTH).show(T.nisuch, E.nisuch);
+    actor(
+      holding(kohen(), "trumpet"),
+      [waterGate + dx, YK, ZS + 4],
+      SOUTH,
+    ).show(T.nisuch, E.nisuch);
   }
 
   actor(kohen(), [waterGate, 0, ZS - 20], NORTH)
     .show(T.nisuch, E.hakafah)
     .at(T.nisuch + 1)
-    .go([[waterGate, YK, ZS - 2], [waterGate, YK, ZS + 6]], { until: T.nisuch + 8 })
+    .go(
+      [
+        [waterGate, YK, ZS - 2],
+        [waterGate, YK, ZS + 6],
+      ],
+      { until: T.nisuch + 8 },
+    )
     .at(T.nisuch + 10)
-    .go([[mz.up, YK, mz.rampFoot - 1], ...rampUp(mz.up).slice(1, 2)], { until: T.nisuch + 18 })
-    .go([[mz.down - 2, mz.top, mz.z - mz.walk], southWest], { until: T.nisuch + 22 })
+    .go([[mz.up, YK, mz.rampFoot - 1], ...rampUp(mz.up).slice(1, 2)], {
+      until: T.nisuch + 18,
+    })
+    .go([[mz.down - 2, mz.top, mz.z - mz.walk], southWest], {
+      until: T.nisuch + 22,
+    })
     .turn(turnSW)
     .pose(T.nisuch + 23, T.nisuch + 29, "raise")
     .hold(T.nisuch, T.nisuch + 29, flask());
@@ -505,7 +570,8 @@ function build({ T, E, end, actor, thing, timed }) {
           .hold(T.nisuch, end, lulav());
 
         a.pose(T.nisuch + 23, T.nisuch + 27, "raise");
-        for (const at of [6, 16]) a.pose(T.hakafah + at, T.hakafah + at + 3, "shake");
+        for (const at of [6, 16])
+          a.pose(T.hakafah + at, T.hakafah + at + 3, "shake");
       }
     }
   }
@@ -523,13 +589,16 @@ function build({ T, E, end, actor, thing, timed }) {
   aravot.forEach((at, i) => {
     const raised = T.aravah + 9 + i * 0.6;
     const north = at[2] - mz.z > mz.half;
-    const out = north ? [at[0], YK, at[2] + 2.5] : [at[0] + Math.sign(at[0] - mz.x) * 2.5, YK, at[2]];
+    const out = north
+      ? [at[0], YK, at[2] + 2.5]
+      : [at[0] + Math.sign(at[0] - mz.x) * 2.5, YK, at[2]];
     const face = toward(out, centre);
 
     thing((g) => g.add(aravah()), at, {
       turn: face,
       from: raised,
-      animate: (t, object) => object.scale.set(1, Math.min(0.15 + (t - raised) / 1.5, 1), 1),
+      animate: (t, object) =>
+        object.scale.set(1, Math.min(0.15 + (t - raised) / 1.5, 1), 1),
     });
 
     actor(kohen(), [waterGate + (i - 3) * 1.5, YK, ZS + 5], NORTH)
@@ -542,14 +611,22 @@ function build({ T, E, end, actor, thing, timed }) {
   });
 
   for (const dz of [-1, 1]) {
-    actor(holding(kohen(), "trumpet"), [mz.down - 9, YK, mz.rampFoot + 12 + dz], EAST)
-      .show(T.aravah + 12, E.aravah);
+    actor(
+      holding(kohen(), "trumpet"),
+      [mz.down - 9, YK, mz.rampFoot + 12 + dz],
+      EAST,
+    ).show(T.aravah + 12, E.aravah);
   }
 
   // Sukkah 4:5: once round the Mizbeach with the lulavim, and on parting,
   // "beauty is yours, O Mizbeach".
   const loop = aroundMizbeach();
-  const total = loop.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - loop[i][0], p[2] - loop[i][2]), 0);
+  const total = loop
+    .slice(1)
+    .reduce(
+      (s, p, i) => s + Math.hypot(p[0] - loop[i][0], p[2] - loop[i][2]),
+      0,
+    );
 
   for (let i = 0; i < 12; i++) {
     const { at, path } = loopFrom(loop, (i * total) / 12);

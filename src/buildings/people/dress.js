@@ -20,8 +20,8 @@ export const NORTH = 0;
 export const SOUTH = Math.PI;
 export const EAST = Math.PI / 2;
 
-export function kohenHediot(id = "kohenHediot") {
-  const figure = createFigure(id);
+export function kohenHediot(id = "kohenHediot", { beard = true } = {}) {
+  const figure = createFigure(id, { beard });
 
   michnasayim(figure);
   ktonet(figure);

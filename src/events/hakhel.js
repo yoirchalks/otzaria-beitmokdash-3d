@@ -102,7 +102,12 @@ const steps = [
   },
 ];
 
-function build({ T, E, end, actor, thing }) {
+function build({ T, E, end, actor, thing, sound }) {
+  // Rambam, Chagigah 3:4: trumpets through all Jerusalem.
+  sound("trumpets", T.kahal + 0.5);
+  sound("trumpets", T.kahal + 7, T.kahal + 7, { gain: 0.5 });
+  sound("trumpets", T.kahal + 13.5, T.kahal + 13.5, { gain: 0.3 });
+
   thing(bimah, CENTRE);
 
   // Those on the bimah, from its stairs to the king; the scroll from hand

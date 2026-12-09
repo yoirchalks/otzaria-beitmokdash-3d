@@ -95,7 +95,10 @@ const steps = [
   },
 ];
 
-function build({ T, E, end, actor, thing }) {
+function build({ T, E, end, actor, thing, sound }) {
+  // Tamid 7:4: the psalm for the Shabbat day, from the dukhan.
+  sound("song", T.shir, E.shir);
+
   const m = mizbeach();
   const [sx, , sz] = HEICHAL.shulchan;
   const along = [-1.8, -0.6, 0.6, 1.8];

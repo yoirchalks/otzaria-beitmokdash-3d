@@ -298,7 +298,17 @@ const steps = [
   },
 ];
 
-function build({ T, E, actor, thing }) {
+function build({ T, E, actor, thing, sound }) {
+  // Tamid 5:6: the magrefah thrown between the Ulam and the Mizbeach.
+  sound("magrefah", T.ketoret + 12);
+  // Tamid 7:3: the trumpets as the wine is given; the cymbal as the sgan
+  // waves the cloths, and the song; a tekiah at each section.
+  sound("trumpets", T.nisuch + 8);
+  sound("cymbal", T.nisuch + 14);
+  sound("song", T.nisuch + 14.3, E.nisuch);
+  sound("tekiah", T.nisuch + 16.5, T.nisuch + 16.5, { gain: 0.8 });
+  sound("tekiah", T.nisuch + 20.5, T.nisuch + 20.5, { gain: 0.8 });
+
   const m = mizbeach();
   const gazit = chamber("lishkatHagazit");
   const end = E.nisuch;

@@ -345,7 +345,19 @@ function crowdPlaces() {
   return places;
 }
 
-function build({ T, E, end, actor, thing, timed }) {
+function build({ T, E, end, actor, thing, timed, sound }) {
+  // Sukkah 5:1-4: the rejoicing, with kinorot, nevalim, cymbals and the
+  // chalil; tekiah, teruah, tekiah at the cock's crow, at the tenth step
+  // and at the court, and on to the east gate.
+  sound("rejoicing", T.simchah, E.simchah);
+  sound("trumpets", T.shachar + 1);
+  sound("trumpets", T.shachar + 8.6);
+  sound("trumpets", T.shachar + 14);
+  sound("trumpets", T.shachar + 20, T.shachar + 20, { gain: 0.6 });
+  // Sukkah 4:9: at the water gate; 4:5: as the aravot are stood up.
+  sound("trumpets", T.nisuch + 2);
+  sound("trumpets", T.aravah + 13);
+
   const night = E.simchah;
   const morning = T.shachar;
   const mz = m();

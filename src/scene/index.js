@@ -8,6 +8,7 @@ import { createLighting } from "./lighting.js";
 import { createDayNight } from "./dayNight.js";
 import { createTimeControls } from "./timeControls.js";
 import { createGateSound } from "./gateSound.js";
+import { createAudio } from "./audio.js";
 import { createResizeHandler } from "./resize.js";
 import { startRenderLoop } from "./renderLoop.js";
 
@@ -36,7 +37,8 @@ export function createScene(viewport) {
 
   const dayNight = createDayNight({ scene, lights, camera });
   const timeControls = createTimeControls(viewport, dayNight);
-  const gateSound = createGateSound(timeControls.panel, dayNight);
+  const audio = createAudio();
+  const gateSound = createGateSound(timeControls.panel, dayNight, audio);
 
   const observer = createResizeHandler(viewport, camera, renderer);
 
@@ -49,6 +51,7 @@ export function createScene(viewport) {
     lights,
     dayNight,
     timeControls,
+    audio,
     gateSound,
     observer,
     // Called on every frame with the seconds since the last.

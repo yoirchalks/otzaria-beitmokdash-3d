@@ -96,6 +96,10 @@ const steps = [
         "קראו את ההלל. אם גמרו שנו, ואם שנו שלשו, אף על פי שלא שלשו מימיהם",
         "פסחים ה:ז",
       ],
+      [
+        "ובשנים עשר יום בשנה החליל מכה לפני המזבח. בשחיטת פסח ראשון, ובשחיטת פסח שני, וביום טוב ראשון של פסח, וביום טוב של עצרת, ובשמונת ימי החג, ולא היה מכה באבוב של נחשת אלא באבוב של קנה, מפני שקולו ערב",
+        "ערכין ב:ג",
+      ],
     ],
     reconstruction: ["הלויים קוראים על הדוכן"],
     view: () => {
@@ -186,7 +190,12 @@ function stick(g) {
   hung(g);
 }
 
-function build({ T, E, end, actor, thing }) {
+function build({ T, E, end, actor, thing, sound }) {
+  // Pesachim 5:5: tekiah, teruah, tekiah as the doors are locked; 5:7 and
+  // Arachin 2:3: the Hallel, with the chalil before the Mizbeach.
+  sound("trumpets", T.rows + 0.5);
+  sound("hallel", T.shechitah, E.shechitah);
+
   const m = mizbeach();
   const centre = [m.x, YK, m.z];
   const gates = [southGate("שער המים"), southGate("שער הבכורות")];

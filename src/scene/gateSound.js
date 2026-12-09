@@ -5,10 +5,6 @@ import { SWING_SECONDS, openness } from "../dailySchedule.js";
 // reconstruction: the bolt drawn back (Tamid 3:7), the leaves groaning on
 // their hinges, and the thud as they come to rest.
 const SECONDS = 4.5;
-const ECHO_SECONDS = 3;
-
-const STORAGE_KEY = "mikdash.muted";
-
 // Resonances of the leaves: [Hz, ring time in seconds, level].
 const RESONANCES = [
   [74, 0.09, 1],
@@ -72,98 +68,27 @@ export function synthesizeGate(sampleRate) {
   return samples.map((value) => value / peak);
 }
 
-function createBuffer(context, samples) {
-  const buffer = context.createBuffer(1, samples.length, context.sampleRate);
-
-  buffer.getChannelData(0).set(samples);
-  return buffer;
-}
-
-function createEcho(context) {
-  const { sampleRate } = context;
-  const samples = Float32Array.from(
-    { length: ECHO_SECONDS * sampleRate },
-    (_, i) => (Math.random() * 2 - 1) * Math.exp((-i / sampleRate) * 2.5),
-  );
-  const echo = context.createConvolver();
-
-  echo.buffer = createBuffer(context, samples);
-  return echo;
-}
-
 // Sounds when the gate on view begins to open, with a button in `panel` to
 // mute it.
-export function createGateSound(panel, dayNight) {
-  const button = document.createElement("button");
-
-  button.type = "button";
-  panel.append(button);
-
-  let muted = localStorage.getItem(STORAGE_KEY) === "true";
-  let context = null;
-  let output = null;
+export function createGateSound(panel, dayNight, audio) {
+  const button = audio.muteButton(panel);
   let recording = null;
   let sounding = false;
   let gate = null;
   let wasShut = false;
 
-  function refresh() {
-    const label = muted ? "הפעלת צליל" : "השתקה";
-
-    button.textContent = muted ? "🔇" : "🔊";
-    button.title = label;
-    button.setAttribute("aria-label", label);
-    if (output) output.gain.value = muted ? 0 : 1;
-  }
-
-  // Browsers allow sound only once the user has clicked or pressed a key.
-  function unlock() {
-    if (!context) {
-      context = new AudioContext();
-      output = context.createGain();
-      output.connect(context.destination);
-
-      const dry = context.createGain();
-      const wet = context.createGain();
-
-      dry.gain.value = 0.6;
-      wet.gain.value = 0.9;
-      dry.connect(output);
-      wet.connect(createEcho(context)).connect(output);
-
-      recording = {
-        buffer: createBuffer(context, synthesizeGate(context.sampleRate)),
-        outputs: [dry, wet],
-      };
-      refresh();
-    }
-
-    if (context.state !== "running") context.resume().catch(() => {});
-  }
-
-  for (const event of ["pointerdown", "click", "keydown"]) {
-    window.addEventListener(event, unlock, { capture: true });
-  }
-
-  function play() {
-    if (!context || sounding) return;
-
-    const source = context.createBufferSource();
-
-    source.buffer = recording.buffer;
-    for (const node of recording.outputs) source.connect(node);
-    source.onended = () => (sounding = false);
-    sounding = true;
-    source.start();
-  }
-
-  button.addEventListener("click", () => {
-    muted = !muted;
-    localStorage.setItem(STORAGE_KEY, String(muted));
-    refresh();
+  audio.whenReady((context) => {
+    recording = audio.buffer(synthesizeGate(context.sampleRate));
   });
 
-  refresh();
+  function play() {
+    if (!recording || sounding) return;
+
+    sounding = true;
+    audio.play(recording, { dry: 0.6, wet: 0.9 });
+    setTimeout(() => (sounding = false), recording.duration * 1000);
+  }
+
   button.hidden = true;
 
   return {

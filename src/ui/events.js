@@ -1,6 +1,7 @@
 import { setGateHours } from "../dailySchedule.js";
 import { createStage } from "../events/stage.js";
 import { citation } from "./citation.js";
+import { createEventSound } from "./eventSound.js";
 
 const SPEEDS = [0.5, 1, 2, 4];
 
@@ -36,7 +37,7 @@ function button(text, label) {
 export function createEvents(
   container,
   panel,
-  { dayNight, timeControls, tickers },
+  { dayNight, timeControls, tickers, audio },
   { viewModes, viewpoints },
 ) {
   const select = element("select", "view-modes__viewpoints view-modes__events");
@@ -72,6 +73,7 @@ export function createEvents(
   const progress = element("input");
   const speed = element("select");
   const camera = button("מצלמה", "המצלמה עוברת עם כל שלב");
+  const sound = createEventSound(audio);
 
   progress.type = "range";
   progress.min = "0";
@@ -85,6 +87,7 @@ export function createEvents(
   camera.className = "event-bar__camera";
 
   controls.append(prev, play, next, progress, speed, camera);
+  audio.muteButton(controls).className = "event-bar__mute";
   bar.append(header, body, controls);
   container.append(bar);
 
@@ -188,7 +191,10 @@ export function createEvents(
 
   // Puts everything where it is at `time`.
   function seek(time, dt = 0, jump = true) {
+    const before = t;
+
     t = Math.min(Math.max(time, 0), stage.end);
+    sound.update(before, t, jump ? null : dt > 0);
 
     const i = stepAt(t);
     const hours = hoursAt(stage.steps[i], t);
@@ -217,6 +223,7 @@ export function createEvents(
 
     stage = createStage(event, host);
     host.add(stage.group);
+    sound.setCues(stage.sounds);
     saved.gates = setGateHours(event.gates);
 
     saved.hours = dayNight.getHours();
@@ -237,6 +244,7 @@ export function createEvents(
     if (!stage) return;
 
     stage.group.removeFromParent();
+    sound.stop();
     if (saved.people) saved.people.add(people);
     saved.gates();
 

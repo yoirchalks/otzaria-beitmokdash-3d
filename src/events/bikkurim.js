@@ -121,7 +121,11 @@ const steps = [
 
 const FINISHES = [P.wicker, P.wicker, C.silver, P.wicker, C.gold, P.wicker];
 
-function build({ T, E, end, actor, thing }) {
+function build({ T, E, end, actor, thing, sound }) {
+  // Bikkurim 3:3: the chalil before them; 3:4: the Levi'im's song.
+  sound("chalil", T.olim + 1, E.olim, { gain: 0.7 });
+  sound("song", T.azarah + 4, E.azarah);
+
   const m = mizbeach();
 
   // The way from the Chuldah gates to the Ezrat Nashim, through it and up

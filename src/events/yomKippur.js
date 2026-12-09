@@ -313,7 +313,12 @@ const steps = [
   },
 ];
 
-function build({ T, E, end, actor, thing }) {
+function build({ T, E, end, actor, thing, sound }) {
+  // Yoma 3:8, 4:2, 6:2: they answer him, Baruch shem kevod malchuto.
+  sound("answer", T.vidui1 + 11);
+  sound("answer", T.vidui2 + 11);
+  sound("answer", T.mishtaleach + 16);
+
   const m = mizbeach();
   const parvah = chamber("lishkatHaparvah");
   const waterGate = southGate("שער המים");

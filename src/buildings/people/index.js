@@ -33,10 +33,14 @@ const YH = ELEVATIONS.heichal;
 // the kohanim come in and go out. Not shown while there.
 const MOKED = [XE - 100, YK, cz + 58.5];
 
-// Along the north and south walls, clear of the chambers, the Mizbeach's
-// ramp and the Heichal; and down from the Ezrat Kohanim by the dukhan.
-const NORTH_LANE = cz + 56;
+// Along the north and south walls, clear of the chambers (and of Beit
+// HaMoked's doors, open into the Azarah), the Mizbeach's ramp and the
+// Heichal; and down from the Ezrat Kohanim by the dukhan.
+const NORTH_LANE = cz + 54;
 const SOUTH_LANE = cz - 58.5;
+
+// Out from Beit HaMoked between its open doors, to the lane.
+const OUT_OF_MOKED = [MOKED[0], YK, NORTH_LANE];
 
 function down(z) {
   return [
@@ -48,15 +52,27 @@ function down(z) {
 
 // Tamid 1:3: with torches in their hands, they split in two: these go by
 // the east and those by the west, searching, until they meet at the place
-// of the chavitin makers (here, inside the Nikanor gate).
+// of the chavitin makers (here, inside the Nikanor gate). Down from the
+// dukhan short of the chambers beside the gate (nikanor/rooms.js), which
+// fill the Ezrat Yisrael from 16 to 28 amot out.
+const NEAR_NIKANOR = 13;
+
 function searchers(group) {
   const routes = [
-    [MOKED, [XE - 100, YK, NORTH_LANE], ...down(NORTH_LANE), [XE - 5, YY, cz + 4]],
     [
       MOKED,
+      OUT_OF_MOKED,
+      [XE - A.ezratYisraelDepth - 3, YK, NORTH_LANE],
+      ...down(cz + NEAR_NIKANOR),
+      [XE - 5, YY, cz + 4],
+    ],
+    [
+      MOKED,
+      OUT_OF_MOKED,
       [XW + 3, YK, NORTH_LANE],
       [XW + 3, YK, SOUTH_LANE],
-      ...down(SOUTH_LANE),
+      [XE - A.ezratYisraelDepth - 3, YK, SOUTH_LANE],
+      ...down(cz - NEAR_NIKANOR),
       [XE - 5, YY, cz - 4],
     ],
   ];
@@ -81,20 +97,22 @@ function searchers(group) {
 function heichalOpener(group) {
   const at = (x, z) => [HX + x, YH, cz + z];
   const passage = 17.9;
+  const wicket = at(H.ulamWest + 1.5, passage);
   const route = [
     MOKED,
-    [HX + H.east + 8, YK, cz + 56],
+    OUT_OF_MOKED,
+    [HX + H.east + 8, YK, NORTH_LANE],
     [HX + H.east + 8, YK, cz + 4],
     [HX + H.east + 6.5, YK, cz + 3],
     at(H.east, 3),
     at(H.east - 6, 3),
-    at(H.ulamWest + 1.5, passage),
+    wicket,
     at(H.heichalEast - 1, passage),
     at(23, passage),
     at(23, H.interiorWidth / 2 - 1),
     at(H.heichalEast - 3, 7),
   ];
-  const WICKET = 6;
+  const WICKET = route.indexOf(wicket);
   const GATE = route.length - 1;
   const { opens } = HOURS.heichalWicket;
 
@@ -129,10 +147,20 @@ function gatekeepers(group) {
     const x = XE - gate.fromEast;
     const sill = AZ.y + A.floorLevelAt(gate.fromEast);
     const post = [x + A.gateWidth / 2 + 3, 0, cz + sign * (out + 17)];
+    // Out of the post by its open side (to the north, see guardPosts.js),
+    // round it clear of its walls, to the foot of the gate's stairs (see
+    // azarah/approaches.js) and up them.
+    const rise = A.floorLevelAt(gate.fromEast) + A.foundationHeight;
+    const foot = out + gate.start + (Math.round(rise / A.approachRise) - 1) * A.approachTread;
+    const beside = x + A.gateWidth / 2 + 0.8;
     const route = [
       post,
-      [x + 2, 0, cz + sign * (out + 16.5)],
-      [x + 2, sill, cz + sign * (out + 0.6)],
+      [post[0], 0, post[2] + 2],
+      ...(sign > 0
+        ? [[x + 2, 0, post[2] + 2]]
+        : [[beside, 0, post[2] + 2], [beside, 0, cz - foot - 1]]),
+      [x + 2, 0, cz + sign * foot],
+      [x + 2, sill - A.approachRise, cz + sign * (out + 0.6)],
     ];
     const { opens, closes } = HOURS.azarahGates;
     const facing = sign > 0 ? SOUTH : NORTH;
@@ -140,17 +168,18 @@ function gatekeepers(group) {
     kept.push(post);
 
     const figure = put(group, levi(), post, facing);
+    const atGate = route.length - 1;
 
     walk(figure, {
       route,
       plan(hours, setOut) {
         for (const at of [opens, closes]) {
-          if (during(hours, setOut(at, 2), at + swingHours(0.15))) return 2;
+          if (during(hours, setOut(at, atGate), at + swingHours(0.15))) return atGate;
         }
 
         return 0;
       },
-      face: { 0: facing, 2: facing },
+      face: { 0: facing, [atGate]: facing },
     });
   }
 
@@ -170,7 +199,8 @@ function watches(group, kept) {
 function rounds(group) {
   const W = P.west - 21;
   const E = P.east + 21;
-  const N = P.north + 21;
+  // Clear of the stairs down from Beit HaMoked's gate.
+  const N = P.north + 26;
   const S = P.south - 21;
   const plan = (hours) => (during(hours, 19, 4.5) ? "round" : 0);
 
@@ -200,8 +230,8 @@ function rounds(group) {
 function kohenGadolWalk(group) {
   const route = [
     MOKED,
-    [XE - 100, YK, cz + 55.5],
-    [HX + H.east + 9, YK, cz + 55.5],
+    OUT_OF_MOKED,
+    [HX + H.east + 9, YK, NORTH_LANE],
     [HX + H.east + 9, YK, cz + 12],
     [HX + H.east + 9, YK, cz - 17],
     [HX + H.east + 17, YK, cz - 17],
@@ -236,7 +266,8 @@ export function createPeople(scene) {
   const kiyor = POSITIONS.kiyor;
 
   byDay(group, (day) => {
-    put(day, kohenHediot(), [kiyor.x, YK, kiyor.z - 4.5], NORTH);
+    // North of the Kiyor: its pit and the mukheni's frame are to the south.
+    put(day, kohenHediot(), [kiyor.x, YK, kiyor.z + 3], SOUTH);
     put(day, kohenHediot(), [POSITIONS.mizbeach.x - 11, YK, cz - 52], EAST);
   });
 

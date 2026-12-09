@@ -138,14 +138,15 @@ function dukhan(group) {
 }
 
 // Taanit 4:2: the ma'amad of Yisraelim stood over the offering. In two
-// rows in the Ezrat Yisrael, clear of the way in from Nikanor.
+// rows in the Ezrat Yisrael, clear of the way in from Nikanor and of the
+// two chambers beside it (nikanor/rooms.js, 16 to 28 amot out).
 function maamad(group) {
   let n = 0;
 
   for (const x of [XE - 5, XE - 2.5]) {
     for (const side of [-1, 1]) {
-      for (let k = 0; k < 6; k++) {
-        put(group, yisrael(colours(n++)), [x, YY, cz + side * (7 + k * 3)], WEST);
+      for (const dz of [7, 10, 13, 31, 34, 37]) {
+        put(group, yisrael(colours(n++)), [x, YY, cz + side * dz], WEST);
       }
     }
   }
@@ -178,9 +179,11 @@ function pilgrims(group) {
   const plaza = C_.wallOuter - 8;
   const [west, east] = [-70, 70];
   const E = P.east + 21;
-  const N = P.north + 21;
+  // Clear of the stairs that come down from Beit HaMoked's gate.
+  const N = P.north + 26;
   const W = P.west - 21;
   const S = P.south - 33;
+  // The Hel's twelve steps up to the Ezrat Nashim (hel/stairs.js).
   const stairs = P.east + 12 * 0.5;
   const route = [
     [west, deep, plaza],
@@ -191,10 +194,14 @@ function pilgrims(group) {
     [E, 0, -140],
     [E, 0, cz + 2],
     [stairs + 1, 0, cz + 2],
+    [stairs, 0, cz + 2],
+    [P.east, YN, cz + 2],
     [P.east - 0.5, YN, cz + 2],
     [POSITIONS.ezratNashim.x - 20, YN, cz + 2],
     [POSITIONS.ezratNashim.x - 20, YN, cz - 2],
     [P.east - 0.5, YN, cz - 2],
+    [P.east, YN, cz - 2],
+    [stairs, 0, cz - 2],
     [stairs + 1, 0, cz - 2],
     [E - 3, 0, cz - 2],
     [E - 3, 0, N],

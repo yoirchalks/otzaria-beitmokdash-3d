@@ -53,11 +53,12 @@ function ramp(group) {
   });
 }
 
-// Aharon, between the entrance of the tent and the altar.
+// Aharon, between the entrance of the tent and the altar. Out through the
+// screen midway between two of its pillars, two amot apart.
 function aharon(group) {
   const route = [
-    [M.entranceX - 4, 0, 0],
-    [M.entranceX + 2.5, 0, 2],
+    [M.entranceX - 4, 0, 1],
+    [M.entranceX + 2.5, 0, 1],
     [M.entranceX + 9, 0, 3],
     [M.mizbeach.x - 6, 0, 8.5],
     [M.mizbeach.x + 6, 0, 8.5],

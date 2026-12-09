@@ -6,6 +6,7 @@ import {
   KIYOR,
   LEVELS,
   PLATFORM,
+  STEP,
 } from "../firstTemple/dimensions.js";
 import { lamb } from "../props/animals.js";
 import { place } from "../props/shapes.js";
@@ -55,9 +56,9 @@ function ramp(group) {
   spread(group, () => kohenHediot("firstKohen"), route, 4, daytime(6.2, 17));
 }
 
-// The Kohen Gadol, between the Ulam and the altar.
+// The Kohen Gadol, between the foot of the Ulam's steps and the altar.
 function kohenGadolWalk(group) {
-  const x0 = HOUSE.east + 7;
+  const x0 = HOUSE.east + HOUSE.ulamLanding + (HOUSE.ulamSteps - 1) * STEP + 1.5;
   const x1 = ALTAR.x - ALTAR.half - 5;
   const route = [
     [x0, YI, 12],
@@ -77,7 +78,7 @@ function kohenGadolWalk(group) {
 // I Divrei HaYamim 26:17: to the east six Levi'im, to the north four a
 // day, to the south four a day; at the outer court's gates.
 function gatekeepers(group) {
-  const out = wall + 1 + (YO / 0.5) * 0.5 + 1;
+  const out = wall + 1 + (YO / STEP) * STEP + 1;
   const beside = gate.half + gate.pier;
   let n = 0;
 
@@ -133,15 +134,20 @@ function singers(day) {
 // Israel in the outer court, before the inner court's gate, and coming up
 // to it by the eastern gate (Devarim 16:16; 31:12).
 function israel(group, day) {
-  const before = inner.east + wall + 1 + ((YI - YO) / 0.5) * 0.5 + 2;
+  const before = inner.east + wall + 1 + ((YI - YO) / STEP) * STEP + 2;
+  // The gate's steps, from their foot up to the threshold (see courts.js).
+  const top = outer.east + wall + 1;
+  const foot = top + (YO / STEP) * STEP;
   const route = [
     [outer.east + 30, 0, 2],
-    [outer.east + wall + 1 + (YO / 0.5) * 0.5, 0, 2],
+    [foot, 0, 2],
+    [top, YO, 2],
     [outer.east - 1, YO, 2],
     [before, YO, 2],
     [before, YO, -2],
     [outer.east - 1, YO, -2],
-    [outer.east + wall + 1 + (YO / 0.5) * 0.5, 0, -2],
+    [top, YO, -2],
+    [foot, 0, -2],
     [outer.east + 30, 0, -2],
     [outer.east + 30, 0, 2],
   ];

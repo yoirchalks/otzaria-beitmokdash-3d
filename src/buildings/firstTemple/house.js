@@ -203,9 +203,9 @@ function createUlam(house, materials) {
   );
 
   // Reconstruction, from Middot 3:6: a landing and twelve steps.
-  const landing = H.east + 4;
+  const landing = H.east + H.ulamLanding;
 
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < H.ulamSteps; i++) {
     const x = i ? landing + (i - 1) * STEP : H.east;
 
     blockOf(

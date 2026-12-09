@@ -62,6 +62,10 @@ export const HOUSE = {
   devirDoor: { half: 2, height: 8 },
   // Reconstruction.
   ulamHeight: 50,
+  // Reconstruction, from Middot 3:6: before the Ulam a landing of four amot,
+  // then eleven steps down to the court.
+  ulamLanding: 4,
+  ulamSteps: 12,
 
   // 6:6, 6:10: five, six and seven wide, each five high; Rashi: the House's
   // wall draws in an amah at each storey. Reconstruction: an amah of ceiling.

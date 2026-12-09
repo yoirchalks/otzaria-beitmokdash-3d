@@ -82,6 +82,7 @@ const MENORAH_LIGHT = 8000;
 const MENORAH_LIGHT_COLOUR = 0xffb45c;
 // The torches of the dancers, together, low over the dance.
 const TORCH_LIGHT = 90;
+const TORCH_LIGHT_COLOUR = 0xff5a28;
 // The balcony round the Ezrat Nashim (see ezratNashim/balcony.js).
 const BALCONY = { height: 6, inset: 2.5, length: 55 };
 
@@ -455,7 +456,7 @@ function build({ T, E, end, actor, thing, timed }) {
   }
 
   const torches = new THREE.PointLight(
-    MENORAH_LIGHT_COLOUR,
+    TORCH_LIGHT_COLOUR,
     TORCH_LIGHT,
     40,
     2,

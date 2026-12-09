@@ -41,6 +41,11 @@ export const C = {
     color: new THREE.Color(0xffb347),
     material: new THREE.MeshBasicMaterial({ vertexColors: true }),
   },
+  // A torch burns redder than the oil lamps, so it shows in their light.
+  torchFlame: {
+    color: new THREE.Color(0xff3a14),
+    material: new THREE.MeshBasicMaterial({ vertexColors: true }),
+  },
 };
 
 export const BODY = {
@@ -221,9 +226,9 @@ export function hold(figure, kind) {
       scale: [0.05, 1.3, 0.05],
     });
     add(own, ball, C.rope, [0, 0, 1.12], { scale: [0.1, 0.1, 0.14] });
-    add(own, cone, C.flame, [0, 0, 1.35], {
+    add(own, cone, C.torchFlame, [0, 0, 1.45], {
       rotation: [Math.PI / 2, 0, 0],
-      scale: [0.12, 0.45, 0.12],
+      scale: [0.16, 0.65, 0.16],
     });
   } else if (kind === "trumpet") {
     // Bamidbar 10:2: of silver. Held forward from the mouth; its size is

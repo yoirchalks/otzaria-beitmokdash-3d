@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { P } from "../buildings/props/materials.js";
 import { box } from "../buildings/props/shapes.js";
 import { POSITIONS } from "../layout/positions.js";
@@ -68,6 +69,13 @@ const MENOROT = [
   [EN.x + 22, YN, CZ + 24],
 ];
 const DANCE = [EN.x + 5, YN, CZ];
+// The light of the menorot, in candela (amot): bright enough to light the
+// whole Ezrat Nashim, as "no courtyard in Jerusalem" was without it (Sukkah
+// 5:3); its strength is reconstruction.
+const MENORAH_LIGHT = 1400;
+const MENORAH_LIGHT_COLOUR = 0xffb45c;
+// The torches of the dancers, together, low over the dance.
+const TORCH_LIGHT = 90;
 // The balcony round the Ezrat Nashim (see ezratNashim/balcony.js).
 const BALCONY = { height: 6, inset: 2.5, length: 55 };
 
@@ -278,7 +286,47 @@ function loopFrom(loop, s) {
   return { at, path: [...rest, at] };
 }
 
-function build({ T, E, end, actor, thing }) {
+// The light of one menorah, over its bowls, rising as it is lit.
+function menorahLight(timed, [x, y, z], from, to) {
+  const light = new THREE.PointLight(MENORAH_LIGHT_COLOUR, 0, 0, 2);
+
+  light.position.set(x, y + MENORAH + 3, z);
+
+  return timed(light, from, to, (t, object) => {
+    object.intensity = MENORAH_LIGHT * Math.min((t - from) / 1.5, 1);
+  });
+}
+
+// The men standing in the Ezrat Nashim, filling it, but for the dance, the
+// ladders, the steps of the Levi'im and the corner chambers.
+function crowdPlaces() {
+  const places = [];
+  const corner = EN.half - EN.corner - 2;
+  const stepsFoot = nikanorStep(15, CZ)[0] - NX + 4;
+  let k = 0;
+
+  for (let dx = -52; dx <= 54; dx += 5) {
+    for (let dz = -54; dz <= 54; dz += 5) {
+      // A little out of line, the same each time.
+      const jx = Math.sin(k * 12.9898) * 1.2;
+      const jz = Math.cos(k * 78.233) * 1.2;
+      const at = [EN.x + dx + jx, YN, CZ + dz + jz];
+
+      k++;
+
+      if (Math.abs(dx) > corner && Math.abs(dz) > corner) continue;
+      if (Math.hypot(at[0] - DANCE[0], at[2] - DANCE[2]) < 15) continue;
+      if (MENOROT.some((m) => Math.hypot(at[0] - m[0], at[2] - m[2]) < 12)) continue;
+      if (Math.hypot(at[0] - NX, at[2] - CZ) < stepsFoot) continue;
+
+      places.push(at);
+    }
+  }
+
+  return places;
+}
+
+function build({ T, E, end, actor, thing, timed }) {
   const night = E.simchah;
   const morning = T.shachar;
   const mz = m();
@@ -286,7 +334,10 @@ function build({ T, E, end, actor, thing }) {
   // Sukkah 5:2: the menorot, and the youths with the oil up their ladders.
   MENOROT.forEach((at, n) => {
     thing(tallMenorah, at, { options: { height: MENORAH }, to: night });
-    thing(menorahFlames, at, { options: { height: MENORAH }, from: T.light + 3 + n * 0.6, to: night });
+    const lit = T.light + 3 + n * 0.6;
+
+    thing(menorahFlames, at, { options: { height: MENORAH }, from: lit, to: night });
+    menorahLight(timed, at, lit, night);
 
     for (let k = 0; k < 4; k++) {
       const angle = (k * Math.PI) / 2;
@@ -321,35 +372,52 @@ function build({ T, E, end, actor, thing }) {
 
     if (chosenOpinion("gezuztra") === "rashi") thing(planks, [EN.x, balconyTop, z], { to: night });
 
-    row(10, [EN.x - 22, balconyTop, z], [EN.x + 22, balconyTop, z]).forEach((at, i) => {
-      actor(womanOf(i + (side > 0 ? 10 : 0)), at, side > 0 ? SOUTH : NORTH)
+    const half = BALCONY.length / 2 - 1;
+    const front = row(26, [EN.x - half, balconyTop, z], [EN.x + half, balconyTop, z]);
+    const back = row(25, [EN.x - half + 1, balconyTop, z + side * 1.6], [EN.x + half - 1, balconyTop, z + side * 1.6]);
+
+    [...front, ...back].forEach((at, i) => {
+      actor(womanOf(i + (side > 0 ? 60 : 0)), at, side > 0 ? SOUTH : NORTH)
         .show(T.menorot, night)
         .asWritten();
     });
   }
 
-  const men = [
-    ...row(9, [EN.x + 38, YN, CZ - 16], [EN.x + 38, YN, CZ + 16]),
-    ...row(9, [EN.x - 26, YN, CZ - 14], [EN.x - 26, YN, CZ + 14]),
-  ];
+  crowdPlaces().forEach((at, i) => {
+    const a = actor(yisraelOf(i), at, toward(at, DANCE)).show(T.menorot, night);
 
-  men.forEach((at, i) => {
-    actor(yisraelOf(i), at, toward(at, DANCE)).show(T.menorot, night);
+    // Some lift a hand to the song, each in his own time.
+    if (i % 3 === 0) {
+      for (let s = T.simchah + 2 + (i % 7); s < night - 3; s += 9) a.pose(s, s + 2.5, "raise");
+    }
   });
 
-  // Sukkah 5:4: the dancers with torches, round and round.
-  const circle = ring(16, DANCE, 8);
+  // Sukkah 5:4: the dancers with torches, round and round, an inner ring
+  // one way and an outer ring the other.
+  for (const [radius, count, flip] of [
+    [7, 12, false],
+    [11.5, 20, true],
+  ]) {
+    const circle = ring(16, DANCE, radius);
 
-  for (let i = 0; i < 12; i++) {
-    const first = Math.round((i * 16) / 12);
-    const path = [...circle.slice(first + 1), ...circle, ...circle.slice(0, first + 1)];
+    if (flip) circle.reverse();
 
-    actor(holding(yisraelOf(i + 20), "torch"), circle[first], EAST)
-      .show(T.simchah, night)
-      .at(T.simchah + 1)
-      .go(path, { until: night - 1 })
-      .pose(T.simchah + 1, night, "dance");
+    for (let i = 0; i < count; i++) {
+      const first = Math.round((i * 16) / count) % 16;
+      const path = [...circle.slice(first + 1), ...circle, ...circle.slice(0, first + 1)];
+
+      actor(holding(yisraelOf(i + (flip ? 220 : 200)), "torch"), circle[first], EAST)
+        .show(T.simchah, night)
+        .at(T.simchah + 1)
+        .go(path, { until: night - 1 })
+        .pose(T.simchah + 1, night, "dance");
+    }
   }
+
+  const torches = new THREE.PointLight(MENORAH_LIGHT_COLOUR, TORCH_LIGHT, 40, 2);
+
+  torches.position.set(DANCE[0], DANCE[1] + 5, DANCE[2]);
+  timed(torches, T.simchah + 1, night);
 
   // Sukkah 5:4: the Levi'im on the fifteen steps, a lane left in the middle.
   const kinds = ["lyre", "harp", "cymbals", "lyre", "trumpet"];

@@ -523,6 +523,18 @@ canvas {
   margin-top: 16px;
 }
 
+.welcome__link {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-reconstruction-heading);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .welcome__history summary {
   color: var(--color-reconstruction-heading);
   font-weight: 600;

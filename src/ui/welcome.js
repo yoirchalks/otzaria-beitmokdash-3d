@@ -67,7 +67,7 @@ const CONTENT = `
       <li>הכפתור לפירוק הכיסויים מסיר את יריעות המשכן בזו אחר זו, עד הקרשים והבריחים.</li>
       <li>בפינה התחתונה – שעון היום: גררו את השעה או הפעילו את מהלך היום ובחרו מהירות. בבית שני השערים נפתחים עם שחר וננעלים לעת ערב, והמנורה מודלקת בין הערביים.</li>
       <li>פתיחת השער הגדול של ההיכל נשמעת; הכפתור 🔊 משתיק.</li>
-      <li>הכפתור <strong>?</strong> מציג או מסתיר את תזכורת המקשים, והכפתור <strong>מדריך</strong> פותח את ההסבר הזה שוב.</li>
+      <li>הכפתור <strong>?</strong> מציג או מסתיר את תזכורת המקשים, והכפתור <strong>מדריך</strong> פותח את ההסבר הזה שוב, והכפתור <strong>יומן שינויים</strong> מציג מה נוסף בכל גרסה.</li>
     </ul>
   </section>
 `;
@@ -112,7 +112,9 @@ function changes(entries) {
 
 // On opening: what is new since the version last opened, then the
 // introduction, until "don't show again" is ticked. The guide button in the
-// view panel opens the introduction again, with every version's changes.
+// view panel opens the introduction again, with every version's changes
+// folded; the changelog button, and the link under "what's new", open every
+// version's changes alone.
 export function createWelcome(container, panel) {
   const dialog = document.createElement("dialog");
   dialog.className = "welcome";
@@ -141,13 +143,19 @@ export function createWelcome(container, panel) {
   const guideButton = document.createElement("button");
   guideButton.type = "button";
   guideButton.textContent = "מדריך";
-  panel.append(guideButton);
+  const logButton = document.createElement("button");
+  logButton.type = "button";
+  logButton.textContent = "יומן שינויים";
+  panel.append(guideButton, logButton);
 
   let showingGuide = false;
 
   // `news`: versions to list as new; `guide`: the introduction too;
-  // `history`: every version, folded, after the introduction.
-  function open({ news = [], guide = false, history = false }) {
+  // `history`: every version, folded, after the introduction;
+  // `log`: every version, open, alone.
+  function open({ news = [], guide = false, history = false, log = false }) {
+    // Keep a "don't show again" ticked before moving to the changelog.
+    if (showingGuide && dialog.open) write(HIDE_KEY, String(hide.checked));
     showingGuide = guide;
     body.replaceChildren();
 
@@ -158,8 +166,22 @@ export function createWelcome(container, panel) {
       section.className = "welcome__news";
       title.className = "welcome__title";
       title.textContent = "מה חדש";
-      section.append(title, changes(news));
+      const all = document.createElement("button");
+      all.type = "button";
+      all.className = "welcome__link";
+      all.textContent = "לכל הגרסאות";
+      all.addEventListener("click", () => open({ log: true }));
+
+      section.append(title, changes(news), all);
       body.append(section);
+    }
+
+    if (log) {
+      const title = document.createElement("h2");
+
+      title.className = "welcome__title";
+      title.textContent = "יומן שינויים";
+      body.append(title, changes(CHANGELOG));
     }
 
     if (guide) body.insertAdjacentHTML("beforeend", CONTENT);
@@ -178,7 +200,7 @@ export function createWelcome(container, panel) {
     hide.checked = read(HIDE_KEY) === "true";
     hideLabel.hidden = !guide;
 
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
     body.scrollTop = 0;
     start.focus();
   }
@@ -187,6 +209,7 @@ export function createWelcome(container, panel) {
   guideButton.addEventListener("click", () =>
     open({ guide: true, history: true }),
   );
+  logButton.addEventListener("click", () => open({ log: true }));
 
   // Saved however the dialog closes, Esc included.
   dialog.addEventListener("close", () => {

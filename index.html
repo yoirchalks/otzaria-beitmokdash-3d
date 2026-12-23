@@ -5,9 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>מקדש בתלת ממד</title>
     <link rel="stylesheet" href="./styles.css" />
+    <script src="/startup.js"></script>
   </head>
 
   <body>
+    <section id="startup-status" role="status" aria-live="polite">
+      <div class="startup-status__card">
+        <h1 id="startup-title">טוען את דגם המקדש…</h1>
+        <p id="startup-hint">אם הטעינה אינה מסתיימת, נסו לסגור ולפתוח את התוסף מחדש.</p>
+        <pre id="startup-error" dir="ltr" hidden></pre>
+      </div>
+    </section>
     <div id="viewport"></div>
 
     <script type="module" src="./app.js"></script>

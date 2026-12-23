@@ -14,9 +14,7 @@ export function startRenderLoop({
 }) {
   const clock = new THREE.Clock();
 
-  function animate() {
-    requestAnimationFrame(animate);
-
+  function renderFrame() {
     // Cap the step so a long pause (e.g. a hidden tab) does not jump.
     const delta = Math.min(clock.getDelta(), 0.1);
 
@@ -30,5 +28,16 @@ export function startRenderLoop({
     renderer.render(scene, camera);
   }
 
-  animate();
+  function animate() {
+    requestAnimationFrame(animate);
+    renderFrame();
+  }
+
+  // Render the initial frame synchronously; do not schedule a failing startup
+  // frame over and over. Subsequent frames retain the existing loop behaviour.
+  renderFrame();
+  if (renderer.getContext().isContextLost()) {
+    throw new Error("WebGL context lost during initialization");
+  }
+  requestAnimationFrame(animate);
 }

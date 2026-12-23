@@ -35,3 +35,5 @@ createWelcome(document.body, viewModes.panel);
 createFeedback(document.body, viewModes.panel);
 
 startRenderLoop(sceneSetup);
+// Only remove the static status after the first frame and startup UI succeed.
+document.getElementById("startup-status")?.remove();

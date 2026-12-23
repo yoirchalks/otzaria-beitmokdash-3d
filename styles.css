@@ -47,6 +47,37 @@ body {
   background: var(--color-background);
 }
 
+#startup-status {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 1rem;
+  color: var(--color-text);
+  background: var(--color-background);
+  text-align: center;
+}
+
+.startup-status__card {
+  width: min(36rem, 100%);
+}
+
+.startup-status__card h1 {
+  font-size: 1.4em;
+}
+
+#startup-error {
+  padding: 1em;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+  user-select: text;
+}
+
 #viewport {
   flex: 1;
   width: 100vw;
